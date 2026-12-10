@@ -457,6 +457,12 @@ button.haupt { background: var(--wald); border-color: var(--wald); color: white;
 .sammelkarte .silhouette { width: 52%; opacity: .4; }
 .artenillustration { display: block; width: min(94%, 290px); height: auto; overflow: visible; filter: drop-shadow(0 4px 3px #363d3214); }
 .sammelkarte .artenillustration { width: 100%; max-height: 128px; }
+.sammelkarte.verdeckt { background: #f5f4ed; }
+.sammelkarte.verdeckt .kartenbild { background: linear-gradient(145deg,#eeefe6,#e2e8de); }
+.artenillustration-verborgen { filter: grayscale(.66) saturate(.62) drop-shadow(0 3px 2px #29372a20); }
+.sammelkarte { transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+.sammelkarte:active { transform: scale(.985); }
+.sammelkarte:focus-visible { outline: 3px solid #849b79; outline-offset: 3px; }
 .kartenfuss strong { font: 600 16px/1.2 var(--anzeige); overflow-wrap: anywhere; }
 .kartenfuss small { color: var(--dezent); }
 .album-leer { padding: 18px; color: var(--dezent); text-align: center; }
@@ -529,8 +535,14 @@ dialog::backdrop { background: #17231ccc; backdrop-filter: blur(3px); }
 .faktenkachel { display: grid; align-content: start; gap: 4px; padding: 11px; border-radius: 12px; background: #E8EFEA; }
 .faktenkachel span { color: var(--dezent); font-size: 10px; }
 .faktenkachel strong { font-size: 12px; }
-.gesang-link { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 10px 14px; border-radius: 12px; background: var(--wald); color: white; font-weight: 650; }
-.gesang-symbol { margin-left: auto; color: #dbe8dd; font-size: 21px; letter-spacing: 2px; }
+.gesangspieler { display: grid; gap: 7px; margin-top: 16px; }
+.gesang-link { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 58px; padding: 10px 14px; border: 0; border-radius: 15px; background: #4a6b53; color: white; text-align: left; box-shadow: 0 3px 8px #314c3517; }
+.gesang-link:disabled { opacity: .8; cursor: wait; }
+.gesang-playicon { width: 24px; height: 24px; flex: 0 0 24px; color: #f2c079; }
+.gesang-status { margin-left: auto; color: #dbe8dd; font-size: 12px; font-weight: 500; text-align: right; }
+.gesang-credit,.gesang-alternative { padding: 0 4px; color: var(--dezent); font-size: 11px; text-decoration: underline; text-underline-offset: 2px; }
+.gesang-credit:not([hidden]) { display: block; }
+.gesang-alternative { justify-self: start; }
 .detail-notizen { margin-top: 15px; }
 .detail-notizen textarea { width: 100%; margin-top: 4px; }
 .fundort-detail { padding: 9px 12px; border-radius: 10px; background: #f6f5ee; color: var(--dezent); font-size: 12px; }
