@@ -20,4 +20,4 @@ Die GitHub-Pages-Kopie behält das Sicherungsformat und die bisherigen Speichers
 
 ## Hinweise
 
-Die Vogelerkennung läuft auf dem Gerät. Automatische Treffer können unsicher sein und lassen sich manuell korrigieren; Korrekturen können als Lernbeispiele gespeichert werden. Ohne Kamera oder KI bleiben manuelle Sichtungen und Fotozuordnungen verfügbar. Ein physisches Smartphone und eine vollständige Modellinferenz sind nicht Teil dieser vorbereiteten Kopie-Prüfung.
+Die Vogelerkennung läuft auf dem Gerät und startet beim Beginn der Überwachung automatisch. Sie zeigt auch unsichere Vorschläge an; Bestimmungen lassen sich manuell korrigieren und als Lernbeispiele speichern. Während der Aufnahme-Pause prüft die Kamera erkannte Bewegungen auf Arten, die noch nicht im Album sind. Kamerafotos werden vor dem Speichern verkleinert, damit sie auf Smartphones weniger Gerätespeicher belegen. Ohne Kamera oder Internet für den ersten Modell-Download bleiben manuelle Sichtungen und Fotozuordnungen verfügbar.
