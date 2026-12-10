@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="Vogelbuch">
 <meta name="theme-color" content="#f7f5ed">
 <link rel="icon" href="./img/feder.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./album.css">
+<link rel="stylesheet" href="./album.css?v=2">
 </head>
 <body>
 <svg class="symbole" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
@@ -498,7 +498,7 @@ function starteErkennung(){
   if(ladevorgang)return ladevorgang;
   $('#ki').disabled=true;$('#kitaste').textContent='Vogelerkennung lädt …';
   $('#kistand').textContent='Beim ersten Laden ist eine Internetverbindung nötig.';
-  ladevorgang=import('./vogelerkennung.js').then(({ladeVogelerkennung})=>ladeVogelerkennung(ARTEN)).then(pruefen=>{
+  ladevorgang=import('./vogelerkennung.js?v=2').then(({ladeVogelerkennung})=>ladeVogelerkennung(ARTEN)).then(pruefen=>{
     ki=pruefen;
     kette=kette.then(async()=>{for(const [id,aufnahme] of fotos)if(meta[id]?.hand&&meta[id]?.art)await ki.lernen(aufnahme.blob,meta[id].art,id)}).catch(()=>{});
     $('#kitaste').textContent='Arterkennung ist bereit';
