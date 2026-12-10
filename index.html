@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./album.css?v=6">
+<link rel="stylesheet" href="./album.css?v=7">
 </head>
 <body>
 <svg class="symbole" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
@@ -30,6 +30,8 @@
   <symbol id="i-unten" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   <symbol id="i-liste" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
   <symbol id="i-sichtung" viewBox="0 0 24 24"><path d="M2.5 12s3.4-5.7 9.5-5.7 9.5 5.7 9.5 5.7-3.4 5.7-9.5 5.7S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.5"/></symbol>
+  <symbol id="i-abspielen" viewBox="0 0 24 24"><path d="m8 5 12 7-12 7z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-pause-audio" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM15 5h4v14h-4z" fill="currentColor" stroke="none"/></symbol>
   <symbol id="i-abzeichen" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5.5"/><path d="m8.6 13.4-2.1 7.1 5.5-2.6 5.5 2.6-2.1-7.1m-4.9-4.3 1 1 2-2"/></symbol>
   <symbol id="i-schloss" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2.3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4.8v1.8"/></symbol>
   <symbol id="i-haken" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
@@ -224,11 +226,11 @@ Mehrere Futterstellen in verschiedener Höhe, Wasser und Sträucher als Deckung 
   <p class="rubrik"><span></span> Meilensteine</p><h2 id="abzeichentitel">Deine Abzeichen</h2>
   <ul id="abzeichen"></ul>
 </dialog>
-<script src="./album.js?v=6"></script>
+<script src="./album.js?v=7"></script>
 <script>
 const $=s=>document.querySelector(s);
 const video=$('video'),zone=$('#zone'),status=t=>$('#status').textContent=t;
-let z={x:.25,y:.3,w:.5,h:.4},start=null,aktiv=false,belegt=false,vorher=null,treffer=0,pauseBis=0,db,sperre,box,kameraErwuenscht=false,naechsteArtprobe=0,fotoaufnahme=null,fotoAufloesung=null;
+let z={x:.25,y:.3,w:.5,h:.4},start=null,aktiv=false,belegt=false,vorher=null,treffer=0,pauseBis=0,db,sperre,box,kameraErwuenscht=false,naechsteArtprobe=0,fotoaufnahme=null,fotoAufloesung=null,letzteFokussierung=0;
 let dbBereitAufloesen;const dbBereit=new Promise(resolve=>dbBereitAufloesen=resolve);
 async function speichereFoto(id,blob){await dbBereit;if(!db)throw new Error('Der Fotospeicher ist nicht verfügbar');return new Promise((ok,nein)=>{let tx;try{tx=db.transaction('f','readwrite');tx.objectStore('f').put(blob,id)}catch(e){nein(e);return}tx.oncomplete=()=>ok(true);tx.onerror=tx.onabort=()=>nein(tx.error||new Error('Speichern fehlgeschlagen'))})}
 async function fotoKomprimieren(blob,maxKante=4096,qualität=.94){
@@ -296,7 +298,8 @@ async function starteKamera(){
     const bildbreite=fotoAufloesung?.imageWidth?.max||einstellung.width, bildhoehe=fotoAufloesung?.imageHeight?.max||einstellung.height;
     const bildmass=bildbreite&&bildhoehe?` · ${bildbreite} × ${bildhoehe}`:'';
     $('#aufnahmeInfo').textContent=fotoaufnahme?'Hochauflösende Fotoaufnahme aktiv'+bildmass+'. Die App behält automatisch das schärfste Bild.':'Kamera bereit'+bildmass+'. Die App wählt das schärfste von bis zu drei Bildern.';
-    status('Kamera bereit. Rahmen auf Sitzstange und Hintergrund begrenzen hilft bei Erkennung und Bildausschnitt.');
+      const fokusText=moeglichkeiten.focusMode?.includes('continuous')?'Autofokus und Belichtung folgen nach Möglichkeit dem Vogel. ':'';
+      status('Kamera bereit. '+fokusText+'Der Rahmen hilft bei Erkennung und Bildausschnitt.');
     navigator.storage?.persist?.();
   }catch(e){kameraErwuenscht=false;status('Kamera nicht verfügbar. Öffne die Seite über HTTPS oder localhost und erlaube den Kamerazugriff.');$('#kamera').disabled=false;$('#foto').disabled=true}
   laedt=false;
@@ -307,6 +310,17 @@ $('#dunkel').onclick=()=>$('#dunkel').style.display='none';
 $('#dunkel').hidden=false;
 
 async function wachhalten(){try{if('wakeLock'in navigator)sperre=await navigator.wakeLock.request('screen')}catch(e){}}
+async function fokussiereVogel(feld){
+  const spur=video.srcObject?.getVideoTracks?.()[0],jetzt=Date.now();if(!spur||jetzt-letzteFokussierung<900)return;letzteFokussierung=jetzt;
+  const faehigkeiten=spur.getCapabilities?.()||{},einstellung=spur.getSettings?.()||{},advanced=[];
+  if(faehigkeiten.pointsOfInterest){const bildbreite=einstellung.width||video.videoWidth,bildhoehe=einstellung.height||video.videoHeight;
+    const x=Math.round((z.x+(feld.x+feld.w/2)*z.w)*bildbreite),y=Math.round((z.y+(feld.y+feld.h/2)*z.h)*bildhoehe);
+    advanced.push({pointsOfInterest:[{x,y}]})}
+  if(faehigkeiten.focusMode?.includes('single-shot'))advanced.push({focusMode:'single-shot'});
+  else if(faehigkeiten.focusMode?.includes('continuous'))advanced.push({focusMode:'continuous'});
+  if(faehigkeiten.exposureMode?.includes('continuous'))advanced.push({exposureMode:'continuous'});
+  if(advanced.length)try{await spur.applyConstraints({advanced})}catch{}
+}
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){sperre?.release?.();sperre=null;return}
   if(!kameraErwuenscht)return;
@@ -342,7 +356,7 @@ setInterval(()=>{
     let n=0,x0=80,y0=60,x1=0,y1=0;
     for(let i=0;i<g.length;i++)if(Math.abs(g[i]-vorher[i]-licht)>25){
       n++;const x=i%80,y=i/80|0;x0=Math.min(x0,x);x1=Math.max(x1,x+1);y0=Math.min(y0,y);y1=Math.max(y1,y+1)}
-    if(n)box={x:(x0+x1)/160,y:(y0+y1)/120,w:(x1-x0)/80,h:(y1-y0)/60};
+    if(n){box={x:(x0+x1)/160,y:(y0+y1)/120,w:(x1-x0)/80,h:(y1-y0)/60};if(n>5)fokussiereVogel(box)}
     treffer=n/g.length>(11-$('#empf').value)*.012?treffer+1:0;
     const jetzt=Date.now(),inPause=jetzt<pauseBis;
     if(treffer>=2&&jetzt>=naechsteArtprobe){naechsteArtprobe=jetzt+(inPause?10000:1800);knipsen(true)}
@@ -581,7 +595,57 @@ Stockente|Anas platyrhynchos|mallard|50–65 cm|Männchen mit grünem Kopf, brei
 Fasan|Phasianus colchicus|common pheasant|70–90 cm|Männchen bunt mit langem Schwanz|Feldränder, Hecken|Samen, Beeren|Dichte Hecken als Deckung erhalten.
 Graureiher|Ardea cinerea|grey heron|84–102 cm|groß, graues Gefieder, langer Schnabel|Gewässer, Wiesen|Fische, Kleintiere|Abstand halten und ruhig beobachten.
 Sperber|Accipiter nisus|eurasian sparrowhawk|28–38 cm|kurze Flügel, langer Schwanz, gebänderter Bauch|Gärten, Wälder|Kleinvögel|Ein natürlicher Besucher am Futterhaus.`.split('\n').map(z=>z.split('|')));
-const GRUPPEN={'Meisen':/meise/,'Finken':/fink|Stieglitz|Gimpel|zeisig|Hänfling|Kreuzschnabel|Kernbeißer/,'Drosseln':/Amsel|drossel/,'Spechte & Kletterer':/specht|Kleiber|baumläufer/,'Rabenvögel':/Elster|häher|krähe|Dohle|Kolkrabe/,'Tauben & Sperlinge':/taube|sperling/,'Weitere':/./};
+ARTEN.push(...`Hohltaube|Columba oenas|stock dove|32–34 cm|schiefergrau, dunkle Flügelbinden|Wälder, Parks|Samen, Knospen|Alte Bäume mit Höhlen erhalten.
+Turteltaube|Streptopelia turtur|european turtle dove|26–28 cm|fein geschuppt, rostbraune Flügel|Hecken, lichte Wälder|Samen|Wildkräuter und dichte Hecken fördern.
+Nebelkrähe|Corvus cornix|hooded crow|44–51 cm|grauer Körper, schwarze Flügel und Kopf|Städte, Felder|Allesfresser|Futterreste sicher verschließen.
+Tannenhäher|Nucifraga caryocatactes|spotted nutcracker|32 cm|braun mit weißen Flecken, kräftiger Schnabel|Nadelwälder|Samen, Nüsse|Nadelbäume und Haselsträucher erhalten.
+Mäusebussard|Buteo buteo|common buzzard|51–57 cm|breite Flügel, variable braune Färbung|Wälder, Felder|Kleinsäuger|Aus respektvoller Entfernung beobachten.
+Turmfalke|Falco tinnunculus|common kestrel|32–35 cm|spitze Flügel, rüttelt im Flug|Städte, Felder|Mäuse, Insekten|Nistplätze an Gebäuden erhalten.
+Habicht|Accipiter gentilis|northern goshawk|48–62 cm|kräftig, gebänderter Bauch|Wälder, größere Gärten|Vögel, Kleinsäuger|Ruhige Rückzugsorte bewahren.
+Rotmilan|Milvus milvus|red kite|60–66 cm|rostrot, tief gegabelter Schwanz|Offene Landschaft|Kleintiere, Aas|Nur aus der Ferne beobachten.
+Waldkauz|Strix aluco|tawny owl|37–39 cm|runder Kopf, dunkle Augen|Wälder, Parks|Kleinsäuger|Alte Höhlenbäume erhalten.
+Schleiereule|Tyto alba|barn owl|33–39 cm|herzförmiger Gesichtsschleier|Offene Landschaft, Scheunen|Kleinsäuger|Störungsfreie Brutplätze bewahren.
+Waldohreule|Asio otus|long-eared owl|35–40 cm|lange Federohren, orange Augen|Wälder, Feldgehölze|Kleinsäuger|Schlafplätze in Nadelbäumen schützen.
+Feldlerche|Alauda arvensis|eurasian skylark|16–18 cm|braun gestreift, kleine Federhaube|Felder, Wiesen|Samen, Insekten|Blütenreiche Flächen erhalten.
+Rauchschwalbe|Hirundo rustica|barn swallow|17–19 cm|lange Schwanzspieße, rostrote Kehle|Dörfer, Gewässer|Fluginsekten|Offene Einflugmöglichkeiten erhalten.
+Mehlschwalbe|Delichon urbicum|common house martin|13–15 cm|weißer Bürzel, kurzer gegabelter Schwanz|Siedlungen|Fluginsekten|Lehmige Pfützen und Nistplätze schützen.
+Gartenrotschwanz|Phoenicurus phoenicurus|common redstart|13–15 cm|rostrote Brust und Schwanz|Gärten, lichte Wälder|Insekten|Höhlenreiche alte Bäume erhalten.
+Gartengrasmücke|Sylvia borin|garden warbler|13–14 cm|unauffällig braun, heller Bauch|Gebüsch, Gärten|Insekten, Beeren|Dichte beerentragende Sträucher pflanzen.
+Dorngrasmücke|Curruca communis|common whitethroat|13–15 cm|grauer Kopf, rostbraune Flügel|Hecken, Brachen|Insekten|Dornige Hecken stehen lassen.
+Fitis|Phylloscopus trochilus|willow warbler|11–12 cm|olivgrün, helle Unterseite|Gehölze, Gärten|Insekten|Heimische Sträucher erhalten.
+Grauschnäpper|Muscicapa striata|spotted flycatcher|14 cm|grau, feine Strichelung an der Brust|Gärten, lichte Wälder|Fluginsekten|Insektenreiche Gärten fördern.
+Trauerschnäpper|Ficedula hypoleuca|european pied flycatcher|12–13 cm|schwarz-weißes Männchen, weiße Flügelfelder|Wälder, Parks|Insekten|Nistkästen mit passendem Einflugloch anbringen.
+Braunkehlchen|Saxicola rubetra|whinchat|12–14 cm|helle Augenbraue, orange Brust|Wiesen, Weiden|Insekten|Blütenreiche Wiesen erhalten.
+Schwarzkehlchen|Saxicola rubicola|european stonechat|11–13 cm|schwarzer Kopf, orange Brust|Heide, Brachen|Insekten|Strukturreiche Säume stehen lassen.
+Neuntöter|Lanius collurio|red-backed shrike|16–18 cm|schwarze Augenmaske, kräftiger Haken­schnabel|Hecken, Offenland|Insekten, Kleintiere|Dornige Hecken erhalten.
+Pirol|Oriolus oriolus|eurasian golden oriole|22–25 cm|leuchtend gelbes Männchen, schwarze Flügel|Laubwälder, Parks|Insekten, Beeren|Alte Laubbäume bewahren.
+Schafstelze|Motacilla flava|western yellow wagtail|15–17 cm|gelbe Unterseite, langer Schwanz|Feuchte Wiesen|Insekten|Feuchte Wiesen und Säume schützen.
+Baumpieper|Anthus trivialis|tree pipit|15–16 cm|gestreift, heller Augenring|Lichte Wälder, Wiesen|Insekten, Samen|Lichtungen und Feldgehölze erhalten.
+Wiesenpieper|Anthus pratensis|meadow pipit|14–15 cm|fein gestrichelt, zierlich|Wiesen, Moore|Insekten, Samen|Naturnahe Wiesen schützen.
+Rotdrossel|Turdus iliacus|redwing|20–24 cm|helle Augenbraue, rostrote Flanken|Wälder, Gärten im Winter|Beeren, Würmer|Beerentragende Sträucher pflanzen.
+Wasseramsel|Cinclus cinclus|white-throated dipper|17–20 cm|dunkel mit weißer Brust, kurzer Schwanz|Schnelle Bäche|Wasserinsekten|Saubere, strukturreiche Bachläufe bewahren.
+Nachtigall|Luscinia megarhynchos|common nightingale|16–17 cm|schlicht braun, kräftiger Gesang|Dichte Gebüsche|Insekten|Dichte Hecken in Ruhe lassen.
+Sprosser|Luscinia luscinia|thrush nightingale|16–17 cm|braun, graue Brust|Feuchte Gebüsche|Insekten|Ufergebüsche erhalten.
+Mittelspecht|Dendrocoptes medius|middle spotted woodpecker|20–22 cm|rote Scheitelkappe, gestreifte Flanken|Alte Eichenwälder|Insekten|Alte Eichen und Totholz erhalten.
+Kleinspecht|Dryobates minor|lesser spotted woodpecker|14–16 cm|sehr klein, schwarz-weiß, roter Scheitel|Laubwälder, Parks|Insekten|Totholz stehen lassen.
+Schwarzspecht|Dryocopus martius|black woodpecker|45–57 cm|groß, schwarz mit roter Kappe|Wälder|Ameisen, Käferlarven|Alte Bäume und Höhlen erhalten.
+Wendehals|Jynx torquilla|eurasian wryneck|16–18 cm|braun gemustert, Tarngefieder|Streuobstwiesen|Ameisen|Höhlenreiche Streuobstwiesen pflegen.
+Teichhuhn|Gallinula chloropus|common moorhen|30–38 cm|dunkel, roter Schnabel mit gelber Spitze|Teiche, Ufer|Pflanzen, Kleintiere|Ufervegetation schützen.
+Blässhuhn|Fulica atra|eurasian coot|36–38 cm|schwarz mit weißem Schnabel und Stirnschild|Seen, Teiche|Wasserpflanzen|Wasservögel nicht mit Brot füttern.
+Silberreiher|Ardea alba|great egret|85–100 cm|groß, schneeweiß, langer Hals|Feuchtgebiete|Fische, Kleintiere|Ungestörte Ufer bewahren.
+Kormoran|Phalacrocorax carbo|great cormorant|80–100 cm|dunkel, langer Hals, hakenförmiger Schnabel|Seen, Küsten|Fische|Ruhige Rastplätze schützen.
+Haubentaucher|Podiceps cristatus|great crested grebe|46–51 cm|lange Halslinie, auffällige Federhaube|Seen, Teiche|Fische, Wasserinsekten|Schilfgürtel erhalten.
+Lachmöwe|Chroicocephalus ridibundus|black-headed gull|35–39 cm|im Sommer dunkler Kopf, rote Beine|Seen, Städte|Kleintiere, Insekten|Keine Abfälle oder Brot füttern.
+Graugans|Anser anser|greylag goose|74–84 cm|groß, graubraun, orangefarbener Schnabel|Seen, Wiesen|Gräser, Wasserpflanzen|Wasservögel nicht mit Brot füttern.
+Kanadagans|Branta canadensis|canada goose|90–100 cm|schwarzer Hals, weißer Wangenfleck|Seen, Parks|Gräser, Wasserpflanzen|Abstand halten und nicht füttern.
+Nilgans|Alopochen aegyptiaca|egyptian goose|63–73 cm|hellbraun, dunkler Augenfleck|Seen, Parks|Gräser, Samen|Gewässer und Ufer natürlich belassen.
+Ringdrossel|Turdus torquatus|ring ouzel|23–24 cm|schwarzes Männchen mit hellem Brusthalbmond|Bergwälder|Beeren, Insekten|Heimische Beersträucher erhalten.
+Zippammer|Emberiza cia|rock bunting|15–16 cm|grauer Kopf mit dunklen Streifen|Felsige Hänge|Samen, Insekten|Offene Felslandschaften bewahren.
+Zaunammer|Emberiza cirlus|cirl bunting|15–16 cm|gelber Bauch, dunkle Kopfstreifen|Hecken, Weinberge|Samen, Insekten|Hecken und Blühstreifen erhalten.
+Grauammer|Emberiza calandra|corn bunting|16–19 cm|kräftig, schlicht braun gestreift|Felder, Wiesen|Samen, Insekten|Samenreiche Feldränder fördern.
+Schlagschwirl|Locustella fluviatilis|river warbler|14–16 cm|olivbraun, fein gestrichelte Flanken|Feuchte Gebüsche|Insekten|Ufergebüsche erhalten.
+Waldschnepfe|Scolopax rusticola|eurasian woodcock|33–38 cm|lange Schnabelspitze, Tarnstreifen|Feuchte Wälder|Würmer, Insekten|Ruhige, feuchte Waldböden schützen.`.split('\n').map(z=>z.split('|')));
+const GRUPPEN={'Meisen':/meise/,'Finken':/fink|Stieglitz|Gimpel|zeisig|Hänfling|Kreuzschnabel|Kernbeißer/,'Drosseln':/Amsel|drossel/,'Spechte & Kletterer':/specht|Kleiber|baumläufer/,'Rabenvögel':/Elster|häher|krähe|Dohle|Kolkrabe/,'Tauben & Sperlinge':/taube|sperling/,'Greifvögel & Eulen':/[Bb]ussard|[Ff]alke|Habicht|[Mm]ilan|[Ee]ule|Kauz|Sperber/,'Wasservögel':/ente|gans|huhn|Blässhuhn|reiher|Kormoran|taucher|möwe|schnepfe|Wasseramsel/,'Schwalben & Lerchen':/schwalbe|Lerche|Mauersegler/,'Sänger & Stelzen':/grasmücke|rotschwanz|schnäpper|kehlchen|Nachtigall|Sprosser|pieper|stelze|schwirl|würger|töter|Pirol|Wendehals/,'Ammern':/Ammer/,'Weitere':/./};
 const gruppe=n=>Object.keys(GRUPPEN).find(g=>GRUPPEN[g].test(n));
 let bekannt=null;try{bekannt=JSON.parse(localStorage.getItem('vg'))}catch(e){}
 function melden(namen){
