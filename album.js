@@ -251,8 +251,8 @@ const sammelbuch = (() => {
   };
 
   function vogelpalette(name, art) {
-    const taxon=art[1]||'',h=Array.from(name).reduce((sum,zeichen)=>sum+zeichen.charCodeAt(0),0)%360;
-    let basis=34,sat=25,hell=48;
+    const taxon=art[1]||'',h=Array.from(name).reduce((sum,zeichen)=>sum+zeichen.charCodeAt(0),0)%19-9;
+    let basis=34,sat=38,hell=51;
     if(/Accipiter|Buteo|Falco|Milvus|Lanius/.test(taxon)){basis=27;sat=31;hell=40}
     else if(/Strix|Tyto|Asio/.test(taxon)){basis=31;sat=27;hell=45}
     else if(/Anas|Anser|Branta|Alopochen|Gallinula|Fulica/.test(taxon)){basis=38;sat=22;hell=51}
@@ -266,72 +266,74 @@ const sammelbuch = (() => {
     return [farbe(0,sat,hell),farbe(-8,sat,hell-11),farbe(20,sat+7,hell+24),farbe(-3,sat,hell+31),farbe(2,sat+12,hell-4),farbe(-6,13,28)];
   }
 
-  function vogelillustration(art, verborgen = false) {
-    const [name] = art, palette = federfarben[name] || vogelpalette(name, art);
-    const farben=verborgen?['#8e998c','#69766d','#b7c0b2','#cbd1c4','#718073','#60665e']:palette;
-    const [koerper,fluegel,brust,kopf,akzent,schnabel]=farben;
-    const svg=document.createElementNS(svgNS,'svg');svg.setAttribute('viewBox','0 0 240 160');svg.setAttribute('class','artenillustration');svg.setAttribute('role','img');svg.setAttribute('aria-label',`Illustration: ${name}`);
-    const defs=document.createElementNS(svgNS,'defs'),gradient=document.createElementNS(svgNS,'linearGradient');gradient.id=`gefieder-${Math.random().toString(36).slice(2)}`;gradient.setAttribute('x1','0');gradient.setAttribute('y1','0');gradient.setAttribute('x2','1');gradient.setAttribute('y2','1');
-    for(const [offset,color] of [['0%',kopf],['100%',koerper]]){const stop=document.createElementNS(svgNS,'stop');stop.setAttribute('offset',offset);stop.setAttribute('stop-color',color);gradient.append(stop)}defs.append(gradient);svg.append(defs);
+  function vogelillustration(art) {
+    const [name]=art,[koerper,fluegel,brust,kopf,akzent,schnabel]=federfarben[name]||vogelpalette(name,art);
+    const svg=document.createElementNS(svgNS,'svg');svg.setAttribute('viewBox','0 0 240 160');svg.setAttribute('class','artenillustration');svg.setAttribute('role','img');svg.setAttribute('aria-label',`Feldbuchzeichnung: ${name}`);
     const add=(tag,attrs)=>{const e=document.createElementNS(svgNS,tag);for(const[k,v]of Object.entries(attrs))e.setAttribute(k,v);svg.append(e);return e};
-    add('path',{d:'M48 124 Q64 117 79 105 M139 126 Q147 133 156 137 M153 125 Q162 132 171 136',fill:'none',stroke:'#746d59','stroke-width':'2','stroke-linecap':'round'});
-    add('path',{d:'M73 87 C78 62 100 44 128 43 C146 42 161 52 165 67 C181 69 192 76 202 82 L179 90 C174 109 155 122 129 125 C105 128 85 116 76 103 L46 123 L54 101 L43 96 Z',fill:`url(#${gradient.id})`,stroke:'#544f43','stroke-width':'2','stroke-linejoin':'round'});
-    add('path',{d:'M85 91 C101 68 129 64 153 77 C151 95 137 108 113 111 C101 108 91 101 85 91 Z',fill:fluegel,stroke:'#544f43','stroke-width':'1.4'});
-    add('path',{d:'M110 91 C123 81 140 81 153 88 C150 104 138 114 121 117 C113 110 110 100 110 91 Z',fill:brust,opacity:'.96'});
-    add('path',{d:'M122 47 C136 38 151 43 160 54 C165 62 164 72 159 79 C145 78 132 72 123 61 Z',fill:akzent,stroke:'#544f43','stroke-width':'1.2'});
-    add('path',{d:'M147 59 C154 54 160 57 164 63 C160 69 153 70 147 66 Z',fill:'#f2eadc',opacity:'.9'});
-    add('path',{d:'M170 68 L201 81 L170 83 Z',fill:schnabel,stroke:'#544f43','stroke-width':'1'});
-    add('circle',{cx:'155',cy:'56',r:'3.2',fill:'#232925'});add('circle',{cx:'156',cy:'55',r:'1',fill:'#fffdf7'});
-    add('path',{d:'M58 103 L46 123 M67 107 L57 127',fill:'none',stroke:'#544f43','stroke-width':'1.3'});
-    for(let i=0;i<3;i++)add('path',{d:`M${100+i*9} ${83+i*2} q12 3 19 10`,fill:'none',stroke:'#ffffff','stroke-width':'1.5',opacity:'.46','stroke-linecap':'round'});
-    add('path',{d:'M74 89 Q78 67 97 55',fill:'none',stroke:'#fff8e9','stroke-width':'2',opacity:'.42','stroke-linecap':'round'});
-    const merkmal=(d,fill=akzent,stroke='#544f43',width=1.2)=>add('path',{d,fill,stroke,'stroke-width':String(width),'stroke-linejoin':'round','stroke-linecap':'round'});
-    if(name==='Eisvogel')merkmal('M168 69 L229 83 L168 84 Z',schnabel,'#40382f',1.5);
-    if(name==='Kernbeißer')merkmal('M168 69 Q193 70 202 83 Q185 86 168 82 Z',schnabel);
-    if(name==='Fichtenkreuzschnabel'){merkmal('M168 69 Q185 72 194 82 L168 80 Z',schnabel);merkmal('M168 81 Q183 82 192 88 L168 84 Z',schnabel)}
-    if(['Schwanzmeise','Fasan','Rotmilan'].includes(name))merkmal('M76 101 L9 134 L74 111 Z',fluegel,'#544f43',1.4);
-    if(name==='Zaunkönig')merkmal('M79 101 Q67 74 75 58 Q91 72 87 101 Z',fluegel);
-    if(['Haubenmeise','Seidenschwanz','Waldkauz','Waldohreule'].includes(name))merkmal('M127 48 Q140 23 153 43 L159 51 Q144 47 127 54 Z',akzent);
+    const linie=(d,stroke='#685c48',width=1.2)=>add('path',{d,fill:'none',stroke,'stroke-width':String(width),'stroke-linecap':'round','stroke-linejoin':'round'});
+    const fleck=(d,fill)=>add('path',{d,fill,stroke:'none'});
+    // A soft wash and small botanical details make each card read like a field guide.
+    add('ellipse',{cx:'119',cy:'82',rx:'96',ry:'64',fill:'#d9e3ce',opacity:'.42'});
+    linie('M18 132 C64 123 108 128 148 121 S198 117 222 109','#806b4e',2.2);
+    linie('M53 128 Q45 115 38 111 M190 119 Q198 106 207 102','#806b4e',1.5);
+    fleck('M35 113 Q31 102 21 104 Q24 115 35 113 M207 103 Q209 92 221 91 Q220 102 207 103','#85956e');
+    linie('M78 118 Q84 127 92 121 M142 119 Q147 126 155 120','#635941',1.7);
+    fleck('M75 100 Q57 95 41 110 L27 126 Q50 118 75 111 Z',fluegel);
+    fleck('M67 98 C72 76 94 60 119 58 C141 56 158 70 165 89 C171 91 181 94 189 98 L169 105 C162 120 142 128 118 128 C96 128 77 118 67 106 Z',koerper);
+    fleck('M75 101 C91 77 122 70 148 86 C145 104 129 116 106 118 C93 115 82 109 75 101 Z',fluegel);
+    fleck('M115 94 C129 86 146 91 158 103 C151 116 137 122 122 121 C114 114 112 104 115 94 Z',brust);
+    fleck('M126 69 C128 52 143 43 157 50 C169 56 171 72 164 84 C152 86 138 81 126 69 Z',kopf);
+    // Family-specific field marks retain the bird's identity even before it is discovered.
+    if(['Haubenmeise','Seidenschwanz','Waldkauz','Waldohreule'].includes(name))fleck('M132 54 Q139 34 151 47 L159 51 Q147 48 132 59 Z',akzent);
+    if(name==='Stockente')fleck('M135 54 Q150 46 163 56 L164 64 Q149 59 136 62 Z','#3a7865');
+    if(['Buntspecht','Grünspecht','Mittelspecht','Kleinspecht','Schwarzspecht'].includes(name))fleck('M139 48 Q151 39 161 49 L161 56 Q150 52 139 57 Z','#c64d3e');
+    if(['Buntspecht','Mittelspecht','Kleinspecht'].includes(name)){
+      fleck('M78 96 Q98 74 119 77 L111 83 Q94 83 83 101 Z','#f6f1e4');
+      for(const [x,y] of [[91,94],[103,87],[112,97],[126,88],[137,100]])add('ellipse',{cx:String(x),cy:String(y),rx:'2.2',ry:'3',fill:'#292d2a'});
+      fleck('M105 118 Q84 127 62 146 L94 128 Z','#272c29');
+    }
+    if(name==='Schwarzspecht'){
+      fleck('M78 96 Q100 73 121 78 L111 85 Q94 85 83 102 Z','#252a28');
+      fleck('M134 49 Q150 35 164 48 L161 55 Q149 51 137 57 Z','#c64d3e');
+      fleck('M104 117 Q82 128 59 148 L94 127 Z','#252a28');
+    }
+    if(name==='Pirol')fleck('M79 91 Q99 84 114 90 L106 111 Q88 108 79 102 Z','#27302d');
+    if(name==='Rotkehlchen'||name==='Gartenrotschwanz')fleck('M121 84 Q140 76 158 90 L153 111 Q137 117 122 104 Z','#c67550');
+    if(name==='Stieglitz')fleck('M139 51 Q153 47 163 59 L160 68 Q148 64 139 59 Z','#bd4d3e');
+    if(name==='Blaumeise')fleck('M132 48 Q148 39 160 51 L161 57 Q146 53 134 59 Z','#557da0');
+    if(name==='Kohlmeise')fleck('M139 69 L143 111 L149 70 Z','#252a27');
     if(['Graureiher','Silberreiher'].includes(name)){
-      merkmal('M146 58 C160 53 161 36 151 27 C143 20 145 13 154 8 C150 23 167 26 169 39 C172 54 164 67 157 74 Z',kopf);
-      merkmal('M156 12 L192 9 L160 17 Z',schnabel,'#544f43',1);
-      add('path',{d:'M94 118 L91 147 M137 121 L134 147 M87 147 L96 147 M130 147 L139 147',fill:'none',stroke:verborgen?'#69766d':'#776950','stroke-width':'2','stroke-linecap':'round'});
+      fleck('M153 56 C167 49 166 32 156 25 C149 20 151 13 159 8 C155 22 174 27 174 40 C174 54 167 64 160 72 Z',koerper);
+      fleck('M163 12 L201 10 L166 18 Z',schnabel);
+      linie('M98 123 L94 147 M141 123 L138 147 M91 147 L99 147 M135 147 L143 147','#71644d',1.6);
+    }else{
+      linie('M96 121 L94 133 M140 121 L142 133 M90 133 L98 133 M138 133 L146 133','#71644d',1.5);
     }
-    if(['Stockente','Graugans','Kanadagans','Nilgans'].includes(name)){
-      merkmal('M169 69 Q190 69 202 75 L201 81 L170 82 Z',schnabel,'#554838',1);
-      if(name==='Stockente')merkmal('M125 48 Q142 39 157 48 L160 60 Q142 55 126 60 Z',verborgen?'#aab4a8':'#397768','none',0);
-    }
-    if(['Buntspecht','Grünspecht','Mittelspecht','Kleinspecht','Schwarzspecht','Wendehals'].includes(name)){
-      merkmal('M143 43 Q153 34 162 44 L159 52 Q150 48 143 50 Z',verborgen?'#a9afa7':'#cf4f40','none',0);
-      if(name!=='Schwarzspecht')for(let i=0;i<3;i++)merkmal(`M${95+i*10} 90 l7 3`,'none',verborgen?'#e1e5dc':'#f7f3e8',1.1);
-    }
-    if(['Mauersegler','Rauchschwalbe','Mehlschwalbe'].includes(name))merkmal('M109 81 L46 54 L96 91 L139 97 L202 69 L153 103 Z',fluegel,'#544f43',1.2);
-    if(['Amsel','Singdrossel','Wacholderdrossel','Misteldrossel','Rotdrossel','Ringdrossel'].includes(name)){
-      for(const [x,y] of [[121,82],[132,91],[143,81],[151,95],[117,101]])add('ellipse',{cx:String(x),cy:String(y),rx:'2.1',ry:'3.2',fill:verborgen?'#e1e5dc':'#6b5545',transform:`rotate(-20 ${x} ${y})`});
-    }
+    // A soft facial disk, hooked bill, long bill or crest is more useful than a generic lock icon.
     if(['Waldkauz','Schleiereule','Waldohreule'].includes(name)){
-      add('ellipse',{cx:'145',cy:'56',rx:'15',ry:'19',fill:'none',stroke:verborgen?'#aab4a8':'#e3d6b7','stroke-width':'3'});
-      add('ellipse',{cx:'145',cy:'56',rx:'8',ry:'12',fill:'none',stroke:verborgen?'#778378':'#b89c71','stroke-width':'1.4'});
+      add('ellipse',{cx:'151',cy:'64',rx:'15',ry:'18',fill:'none',stroke:brust,'stroke-width':'3'});
+      add('ellipse',{cx:'151',cy:'64',rx:'8',ry:'11',fill:'none',stroke:koerper,'stroke-width':'1.4'});
     }
-    if(['Kohlmeise','Blaumeise','Buchfink','Stieglitz','Grünfink','Gimpel','Erlenzeisig','Bergfink','Goldammer','Zaunammer','Zippammer','Grauammer'].includes(name)){
-      const dick=name==='Kernbeißer'||name==='Gimpel';
-      if(dick)merkmal('M168 69 L193 72 L201 82 L168 84 Z',schnabel);
-    }
+    if(['Eisvogel','Gartenbaumläufer'].includes(name))fleck('M169 63 L226 76 L168 80 Z',schnabel);
+    else if(name==='Kernbeißer')fleck('M168 61 Q188 61 199 73 Q187 83 168 78 Z',schnabel);
+    else if(name==='Fichtenkreuzschnabel'){
+      fleck('M168 61 Q187 64 195 74 L168 72 Z',schnabel);fleck('M168 72 Q187 74 194 80 L168 77 Z',schnabel);
+    }else if(['Mäusebussard','Turmfalke','Habicht','Rotmilan','Sperber','Neuntöter'].includes(name))fleck('M169 61 Q181 61 181 69 Q177 76 170 73 Q177 71 174 67 Z',schnabel);
+    else if(['Stockente','Graugans','Kanadagans','Nilgans'].includes(name))fleck('M169 61 Q189 61 201 67 L200 73 L169 74 Z',schnabel);
+    else fleck('M168 61 L191 68 L168 73 Z',schnabel);
+    add('circle',{cx:'159',cy:'59',r:'2.3',fill:'#292923'});
+    add('circle',{cx:'159.7',cy:'58.3',r:'.7',fill:'#fff8e8'});
+    // Distinct tail shapes and plumage patterns.
+    if(['Schwanzmeise'].includes(name))fleck('M76 103 L5 132 L72 112 Z',fluegel);
+    if(['Fasan','Rotmilan'].includes(name))fleck('M74 102 L12 139 L73 112 L30 151 L82 117 Z',fluegel);
+    if(name==='Zaunkönig')fleck('M76 103 Q62 79 72 63 Q88 78 84 105 Z',fluegel);
+    if(['Amsel','Singdrossel','Wacholderdrossel','Misteldrossel','Rotdrossel','Ringdrossel'].includes(name))
+      for(const [x,y] of [[122,92],[133,102],[144,93],[148,108],[117,109]])add('ellipse',{cx:String(x),cy:String(y),rx:'2',ry:'3',fill:'#5a4739',transform:`rotate(-20 ${x} ${y})`});
     if(['Ringeltaube','Türkentaube','Hohltaube','Turteltaube'].includes(name)){
-      merkmal('M89 87 Q114 72 146 82', 'none', verborgen?'#e1e5dc':'#eee7d7', 2);
-      if(name==='Ringeltaube')merkmal('M146 61 Q151 57 157 61 L158 67 Q152 64 147 67 Z',verborgen?'#aab4a8':'#eee8d8','none',0);
+      linie('M84 91 Q111 77 144 87','#eee6d4',2.3);
+      if(name==='Ringeltaube')fleck('M149 72 Q154 68 160 72 L160 78 Q154 75 149 78 Z','#e8e2d4');
     }
-    if(['Mäusebussard','Turmfalke','Habicht','Rotmilan','Sperber','Neuntöter'].includes(name))merkmal('M167 68 Q179 68 180 77 Q176 83 170 81 Q176 80 174 75 Z',schnabel,'#40382f',1);
-    if(['Rotmilan'].includes(name))merkmal('M47 119 L5 138 L48 126 L17 151 L58 128 Z',fluegel,'#544f43',1.2);
-    if(['Pirol'].includes(name)){
-      merkmal('M85 90 L112 87 L106 106 L78 110 Z',verborgen?'#aab4a8':'#252a2b','none',0);
-      merkmal('M169 69 L205 82 L170 83 Z',schnabel);
-    }
-    if(name==='Rotkehlchen'||name==='Gartenrotschwanz')merkmal('M119 67 Q139 55 159 66 L156 95 Q137 106 120 93 Z',verborgen?'#9ca69a':'#bd806f','none',0);
-    if(name==='Kohlmeise')merkmal('M132 68 L137 102 L143 69 Z',verborgen?'#737f74':'#343a34','none',0);
-    if(name==='Blaumeise')merkmal('M125 41 Q143 32 157 45 L157 54 Q141 49 126 55 Z',verborgen?'#aab4a8':'#6885a0','none',0);
-    if(name==='Stieglitz')merkmal('M141 49 Q154 44 163 57 L157 69 Q146 65 139 59 Z',verborgen?'#aab4a8':'#b55045','none',0);
-    if(verborgen){svg.classList.add('artenillustration-verborgen');svg.setAttribute('aria-label',`Silhouette: ${name}`)}
+    if(['Mauersegler','Rauchschwalbe','Mehlschwalbe'].includes(name))fleck('M108 87 L42 58 L96 94 L140 100 L205 69 L156 107 Z',fluegel);
     return svg;
   }
 
@@ -343,7 +345,7 @@ const sammelbuch = (() => {
       foto.alt = '';
       fenster.append(foto);
     } else {
-      fenster.append(vogelillustration(art, !eintrag));
+      fenster.append(vogelillustration(art));
     }
     return fenster;
   }
@@ -358,9 +360,11 @@ const sammelbuch = (() => {
     taste.dataset.lebensraum = art[5].toLocaleLowerCase('de');
     taste.dataset.entdeckt = String(Boolean(eintrag));
     const kopf = element('span', 'kartenkopf');
-    kopf.append(element('span', '', `#${nummer(id)}`), icon(eintrag ? 'haken' : 'schloss'));
+    const marke = element('span', 'artenmarke', eintrag ? '✓' : '✦');
+    marke.setAttribute('aria-hidden', 'true');
+    kopf.append(element('span', '', `#${nummer(id)}`), marke);
     const fuss = element('span', 'kartenfuss');
-    fuss.append(element('strong', '', art[0]), element('small', '', eintrag ? `${eintrag.besuche} ${eintrag.besuche === 1 ? 'Besuch' : 'Besuche'}` : 'Noch nicht entdeckt'));
+    fuss.append(element('strong', '', art[0]), element('small', '', eintrag ? `${eintrag.besuche} ${eintrag.besuche === 1 ? 'Besuch' : 'Besuche'}` : 'Noch zu entdecken'));
     taste.append(kopf, artbild(eintrag, art), fuss);
     taste.addEventListener('click', () => oeffneKarte(karte, abschnitt));
     return taste;
