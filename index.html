@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./album.css?v=8">
+<link rel="stylesheet" href="./album.css?v=9">
 </head>
 <body>
 <svg class="symbole" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
@@ -106,7 +106,7 @@
 
   <section class="app-screen" id="screen-entdecken" aria-label="Entdecken" hidden>
   <section class="werkstatt" id="vogelkamera" aria-labelledby="kameratitel">
-    <div class="abschnittskopf"><div><p class="rubrik">Am Futterplatz</p><h2 id="kameratitel">Vogelkamera</h2><p>Die Kamera verfolgt den Vogel automatisch und hält mehrere Momente für die schärfste Aufnahme fest.</p></div></div>
+    <div class="abschnittskopf"><div><p class="rubrik">Am Futterplatz</p><h2 id="kameratitel">Vogelkamera</h2><p>Die App erkennt Vögel im Kamerabild und wählt aus einer kurzen Serie die schärfste Aufnahme.</p></div></div>
     <div class="kamerapanel">
       <div id="sucher"><div class="sucherhinweis" aria-hidden="true"><svg class="icon"><use href="#i-kamera"/></svg></div><video playsinline muted autoplay aria-label="Kamerabild"></video><span class="sucher-live" aria-hidden="true">● LIVE</span></div>
       <div class="kamerasteuerung">
@@ -117,7 +117,7 @@
         <label>Bewegungserkennung<input type="range" id="empf" min="1" max="10" value="5"></label>
         <label id="belichtungLabel" hidden>Belichtungskorrektur <span id="belichtungWert">0 EV</span><input type="range" id="belichtung" min="-1" max="1" step="0.1" value="0"></label>
         <label for="fotoAnzahl">Bilder pro Besuch <select id="fotoAnzahl"><option value="1">1 Bild</option><option value="3">3 Bilder</option><option value="5" selected>5 Bilder</option><option value="8">8 Bilder</option></select></label>
-        <p class="kameratipp">Pro Besuch nimmt die Kamera mehrere Bilder auf und behält standardmäßig das schärfste. Bekannte Arten werden weiter fotografiert; nur fast gleiche Bilder derselben Art werden in der gewählten Pause übersprungen.</p>
+        <p class="kameratipp">Pro Besuch nimmt die Kamera mehrere Bilder auf. Mit „Alle Bilder der Serie im Archiv behalten“ speicherst du jedes davon; sonst bleibt nur das schärfste. Bekannte Arten werden weiter fotografiert, fast gleiche Bilder derselben Art nur einmal pro Pause.</p>
         <label for="pause">Gleiche Aufnahme frühestens wieder speichern <select id="pause"><option value="5">nach 5 Minuten</option><option value="10" selected>nach 10 Minuten</option><option value="15">nach 15 Minuten</option><option value="30">nach 30 Minuten</option></select></label>
         <p><label><input type="checkbox" id="serienfotos"> Alle Bilder der Serie im Archiv behalten</label></p>
         <p><label><input type="checkbox" id="film"> Dazu ein kurzes Video aufnehmen</label></p>
