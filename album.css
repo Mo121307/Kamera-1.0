@@ -1,4 +1,5 @@
 :root {
+  color-scheme: light;
   color-scheme: light dark;
   --grund: #f7f5ed;
   --papier: #fdfbf4;
@@ -376,23 +377,13 @@ h1 em { color: #e6d9b8; font-weight: 400; }
 .erkennungsfeld { background: #f0f2ec; border-color: #e0e4d9; border-radius: 7px; }
 .tipps details { background: var(--papier); border-radius: 6px; }
 button, .taste, select { border-radius: 6px; font-weight: 600; }
+button:not(.haupt):not(.gold), .taste, select, input:not([type=checkbox], [type=range]), textarea { background: var(--papier); border-color: var(--linie); color: var(--tinte); }
+dialog { background: var(--papier); color: var(--tinte); }
 button.haupt { background: #405846; border-color: #405846; }
 button.haupt:not(:disabled):hover { background: #354a3a; border-color: #354a3a; }
 .gold { background: #e6ddc3 !important; border-color: #e6ddc3 !important; color: #303b31 !important; }
 .meldung:not(:empty) { background: #e9eee5; border: 1px solid #d8e1d3; }
 .rueckseite b { color: var(--moos); }
-
-@media (prefers-color-scheme: dark) {
-  :root { --grund: #1d211d; --papier: #272c27; --tinte: #e8e9df; --wald: #a4baa1; --moos: #b1bca8; --dezent: #b8bdb2; --linie: #3d463d; }
-  .kopf, .fortschritt, .listengruppe, .tipps details, .erkennungsfeld { background: var(--papier); }
-  .navigation a:hover, .navigation a[aria-current] { background: #333b33; }
-  .buch { background: #343a32; border-color: var(--linie); }
-  .buchseite, .buchseite-rechts { background: #f2f0e6; color: #2b342e; }
-  .sammelkarte { background: #f7f5eb; color: #2b342e; }
-  .sammelkarte.entdeckt { background: #fff9e9; color: #2b342e; }
-  .kapitelwahl select { background: #272c27; color: var(--tinte); }
-  .titelbild::before { background: linear-gradient(90deg, #111b16ef 0%, #111b16ba 38%, #111b1640 68%, #111b1610 100%); }
-}
 
 @media (max-width: 650px) {
   .titelbild::before { background: linear-gradient(180deg, #172b23f2 0%, #172b23d9 35%, #172b2370 58%, #172b2320 100%); }
