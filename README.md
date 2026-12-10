@@ -1,6 +1,6 @@
 # Vogelbuch
 
-Mobile-firstes, digitales Vogelsammelalbum mit Kamera, Archiv und KI-Erkennung. Diese Kopie ist für GitHub Pages vorbereitet: alle eigenen Dateien werden relativ geladen und funktionieren auch unter einer Projektadresse wie `https://BENUTZER.github.io/REPOSITORY/`.
+Mobile-firstes, digitales Vogelsammelalbum mit Kamera, Archiv und KI-Erkennung. Die Oberfläche verbindet ein warmes Feldbuch-Design mit klaren, großen Bedienelementen für Smartphones. Album, Entdecken, Fundnotiz und Profil sind über die feste Tab-Leiste erreichbar. Diese Kopie ist für GitHub Pages vorbereitet: alle eigenen Dateien werden relativ geladen und funktionieren auch unter einer Projektadresse wie `https://BENUTZER.github.io/REPOSITORY/`.
 
 ## Auf GitHub veröffentlichen
 
@@ -17,6 +17,14 @@ Es gibt keinen Build-Schritt und keine Paketabhängigkeiten. Die Kamera und Wake
 Fotos, Sichtungen und Einstellungen werden lokal im Browser gespeichert. GitHub Pages hat eine andere Website-Adresse als Netlify oder localhost, daher erscheinen vorhandene lokale Daten dort nicht automatisch. Vor dem Wechsel in der bisherigen App **Sicherung speichern** und anschließend auf der GitHub-Pages-Seite **Sicherung laden** verwenden.
 
 Die GitHub-Pages-Kopie behält das Sicherungsformat und die bisherigen Speicherschlüssel bei. Die Sicherung ergänzt vorhandene Einträge und löscht sie nicht. Große Fotoarchive erzeugen große JSON-Dateien.
+
+## Bedienung
+
+- Im Album lassen sich Arten suchen und nach Entdeckungen, Wald oder Garten filtern. Das bestehende blätterbare Sammelbuch bleibt zusätzlich verfügbar.
+- Über das Plus oder „Sichtung eintragen“ erfasst du Art, Datum, Notizfoto und optional einen Ort. Die App merkt sich grob gerundete GPS-Koordinaten nur nach deiner ausdrücklichen Eingabe über „Standort ergänzen“; es werden keine Kartenkacheln oder Standortdaten an einen Kartendienst übertragen.
+- Das Profil zeigt Sammelstatistik, verdiente Abzeichen und eine schematische Übersicht selbst eingetragener Fundorte.
+- Ein Fund bleibt auch dann erhalten, wenn das zugehörige optionale Foto nicht gespeichert werden kann.
+- In der Vogelkarte öffnet „Gesang anhören“ Aufnahmen der jeweiligen Art bei Xeno-canto; dafür ist eine Internetverbindung erforderlich.
 
 ## Hinweise
 
