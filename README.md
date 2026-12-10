@@ -20,13 +20,13 @@ Die GitHub-Pages-Kopie behält das Sicherungsformat und die bisherigen Speichers
 
 ## Bedienung
 
-- Im Album lassen sich Arten suchen und nach Entdeckungen, Wald oder Garten filtern. Das bestehende blätterbare Sammelbuch bleibt zusätzlich verfügbar.
-- Das Artenbuch enthält jetzt 54 typische Arten am Futterhaus. Das Erkennungsmodell kann insgesamt 964 Vogelklassen vorschlagen; die zusätzlichen lokalen Karten sind auf häufige mitteleuropäische Besucher ausgerichtet.
-- Die Kamera fordert bis zu 4K an, hält den Fokus nach Möglichkeit kontinuierlich, vergleicht kurze Bildserien auf Schärfe und verwendet auf unterstützten Handys `ImageCapture` für native Fotos. Bei älteren Browsern oder fehlender Unterstützung bleibt der hochauflösende Videobild-Fallback verfügbar. Digitalzoom kann Details kosten; eine feste Halterung und gutes Licht helfen am meisten.
+- Im Album lassen sich Arten suchen und nach Entdeckungen, Wald oder Garten filtern. Jede Karte zeigt schon vor der Entdeckung den Artnamen und eine zurückhaltende, artspezifische Silhouette. Eine Aufnahme kann im Kartenfenster direkt abgespielt werden. Das bestehende blätterbare Sammelbuch bleibt zusätzlich verfügbar.
+- Das Artenbuch enthält jetzt 104 benannte Arten aus Garten, Wald, Offenland und Gewässern. Das Erkennungsmodell kann insgesamt 964 Vogelklassen vorschlagen; die zusätzlichen lokalen Karten sind auf häufige mitteleuropäische Besucher ausgerichtet.
+- Die Kamera fordert bis zu 4K an, passt Fokus und Belichtung bei erkannter Bewegung nach Möglichkeit auf den Vogel an, vergleicht kurze Bildserien auf Schärfe und verwendet auf unterstützten Handys `ImageCapture` für native Fotos. Bei älteren Browsern oder fehlender Unterstützung bleibt der hochauflösende Videobild-Fallback verfügbar. Digitalzoom kann Details kosten; eine feste Halterung und gutes Licht helfen am meisten.
 - Über das Plus oder „Sichtung eintragen“ erfasst du Art, Datum, Notizfoto und optional einen Ort. Die App merkt sich grob gerundete GPS-Koordinaten nur nach deiner ausdrücklichen Eingabe über „Standort ergänzen“; es werden keine Kartenkacheln oder Standortdaten an einen Kartendienst übertragen.
 - Das Profil zeigt Sammelstatistik, verdiente Abzeichen und eine schematische Übersicht selbst eingetragener Fundorte.
 - Ein Fund bleibt auch dann erhalten, wenn das zugehörige optionale Foto nicht gespeichert werden kann.
-- In der Vogelkarte öffnet „Gesang abspielen“ die Aufnahmen der jeweiligen Art bei Xeno-canto; dafür ist eine Internetverbindung erforderlich.
+- Jede Vogelkarte hat eine Play-Taste: Sie sucht eine frei verfügbare Aufnahme in Wikimedia Commons und spielt sie direkt in der App ab. Ein Quellenlink nennt Aufnahme und Urheber; weitere Hörproben lassen sich bei Xeno-canto öffnen. Internet ist nötig.
 
 ## Hinweise
 
