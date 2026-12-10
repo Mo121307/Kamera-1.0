@@ -622,7 +622,7 @@ fotoart.add(new Option('Art wählen / unbekannt',''));
 ARTEN.forEach(([name])=>fotoart.add(new Option(name)));
 fotoart.onchange=()=>{
   if(!fotos.has(offen))return;
-  meta[offen]={art:fotoart.value,hand:true};
+  meta[offen]={...meta[offen],art:fotoart.value,hand:true};
   speichern();if(fotoart.value&&ki?.lernen){const id=offen,blob=fotos.get(id)?.blob;kette=kette.then(()=>blob&&ki.lernen(blob,fotoart.value,id)).catch(()=>{})}album();aktualisiereArtwahl(offen);
 };
 $('#fotopruefung').onclick=async()=>{
