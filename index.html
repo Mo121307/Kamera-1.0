@@ -13,11 +13,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Vogelbuch">
 <meta name="theme-color" content="#f7f5ed">
-<link rel="icon" href="/img/feder.svg" type="image/svg+xml">
+<link rel="icon" href="./img/feder.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/album.css">
+<link rel="stylesheet" href="./album.css">
 </head>
 <body>
 <svg class="symbole" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
@@ -39,7 +39,7 @@
 <a class="sprunglink" href="#sammelalbum">Zum Sammelalbum</a>
 <header class="kopf">
   <div class="rahmen kopfzeile">
-    <a class="marke" href="#start"><img src="/img/feder.svg" alt="" width="38" height="38"><span>Vogelbuch<small>Das digitale Sammelalbum</small></span></a>
+    <a class="marke" href="#start"><img src="./img/feder.svg" alt="" width="38" height="38"><span>Vogelbuch<small>Das digitale Sammelalbum</small></span></a>
     <nav class="navigation" aria-label="Bereiche">
       <a href="#sammelalbum" aria-current="location"><svg class="icon"><use href="#i-buch"/></svg><span>Sammelalbum</span></a>
       <a href="#vogelkamera"><svg class="icon"><use href="#i-kamera"/></svg><span>Vogelkamera</span></a>
@@ -51,8 +51,8 @@
 <main class="rahmen" id="start">
   <section class="titelbild" aria-labelledby="seitentitel">
     <picture class="titelillustration" aria-hidden="true">
-      <source media="(max-width: 650px)" srcset="/.netlify/images?url=/img/waldvogel.webp&amp;w=800&amp;fm=webp">
-      <img src="/.netlify/images?url=/img/waldvogel.webp&amp;w=1500&amp;fm=webp" alt="" fetchpriority="high">
+      
+      <img src="./img/waldvogel.webp" alt="" fetchpriority="high">
     </picture>
     <div class="titelinhalt">
       <p class="rubrik titelrubrik"><span></span> Feldnotizen <b>·</b> Band 01</p>
@@ -109,6 +109,7 @@
         <label>Empfindlichkeit<input type="range" id="empf" min="1" max="10" value="5"></label>
         <label for="pause">Pause nach Bewegung <select id="pause"><option value="10">10 Sekunden</option><option value="60" selected>1 Minute</option><option value="180">3 Minuten</option><option value="300">5 Minuten</option></select></label>
         <p><label><input type="checkbox" id="auto" checked> Automatisch auf den Vogel zuschneiden</label></p>
+        <p><label><input type="checkbox" id="serienfotos"> Bis zu 5 scharfe Bilder pro Serie speichern</label></p>
         <p><label><input type="checkbox" id="film"> Zusätzlich ein Video aufnehmen (8 Sekunden)</label></p>
         <div class="reihe"><button id="sparen">Bildschirm abdunkeln</button></div>
         <div class="erkennungsfeld">
@@ -127,11 +128,13 @@ Haferflocken, Rosinen, Äpfel bodennah: Amsel, Drosseln, Rotkehlchen, Heckenbrau
 Feine Sämereien und Distelsamen: Stieglitz, Zeisig.
 Mehrere Futterstellen in verschiedener Höhe, Wasser und Sträucher als Deckung helfen.</p></details>
       <details><summary>Vögeln helfen</summary><p>Futterstelle regelmäßig reinigen, kein Brot und nichts Gesalzenes füttern, Wasser täglich wechseln, Futterplatz für Katzen unzugänglich aufstellen, heimische Sträucher pflanzen.</p></details>
+      <details><summary>Persönliche Gartentipps</summary><p id="fuerdich">Sammle Beobachtungen, damit die Tipps zu deinem Garten passen.</p></details>
+      <details><summary>Sicherung und Umzug</summary><p>Die Sicherung enthält deine lokalen Einstellungen, Sichtungen, Notizen, Lerndaten und Archivfotos. Bewahre die JSON-Datei an einem sicheren Ort auf.</p><div class="reihe"><button id="raus" type="button">Sicherung speichern</button><label class="taste" for="rein">Sicherung laden</label><input id="rein" type="file" accept="application/json,.json" hidden></div><p id="sicherungsstand" role="status"></p></details>
     </div>
   </section>
 
   <section class="werkstatt" id="aufnahmen" aria-labelledby="aufnahmentitel">
-    <div class="abschnittskopf"><div><p class="rubrik"><span></span> Das Archiv</p><h2 id="aufnahmentitel">Aufnahmen <small id="anzahl">0</small></h2><p>Öffne ein Foto, um es prüfen zu lassen oder selbst eine Art zu wählen.</p></div><button id="sichern" disabled>Alle sichern</button></div>
+    <div class="abschnittskopf"><div><p class="rubrik"><span></span> Das Archiv</p><h2 id="aufnahmentitel">Aufnahmen <small id="anzahl">0</small></h2><p>Öffne ein Foto, um es prüfen zu lassen oder selbst eine Art zu wählen.</p></div><div class="reihe"><label class="taste" for="datei">Foto hinzufügen</label><input id="datei" type="file" accept="image/*" hidden><button id="sichern" disabled>Alle sichern</button></div></div>
     <p id="aufnahmeleer" class="leeres-archiv">Noch keine Aufnahmen. Sobald die Vogelkamera ein Foto macht, erscheint es hier.</p>
     <div id="galerie"></div>
   </section>
@@ -170,11 +173,13 @@ Mehrere Futterstellen in verschiedener Höhe, Wasser und Sträucher als Deckung 
   <p class="rubrik"><span></span> Meilensteine</p><h2 id="abzeichentitel">Deine Abzeichen</h2>
   <ul id="abzeichen"></ul>
 </dialog>
-<script src="/album.js"></script>
+<script src="./album.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const video=$('video'),zone=$('#zone'),status=t=>$('#status').textContent=t;
-let z={x:.25,y:.3,w:.5,h:.4},start=null,aktiv=false,belegt=false,vorher=null,treffer=0,pauseBis=0,db,sperre,box;
+let z={x:.25,y:.3,w:.5,h:.4},start=null,aktiv=false,belegt=false,vorher=null,treffer=0,pauseBis=0,db,sperre,box,kameraErwuenscht=false;
+let dbBereitAufloesen;const dbBereit=new Promise(resolve=>dbBereitAufloesen=resolve);
+async function speichereFoto(id,blob){await dbBereit;if(!db)throw new Error('Lokaler Speicher nicht verfügbar');return new Promise((ok,nein)=>{const tx=db.transaction('f','readwrite');tx.objectStore('f').put(blob,id);tx.oncomplete=ok;tx.onerror=tx.onabort=()=>nein(tx.error||new Error('Speichern fehlgeschlagen'))})}
 const fotos=new Map();
 
 function male(){
@@ -191,20 +196,21 @@ video.onresize=()=>{vorher=null;male()};
 onresize=male;
 
 let stand={};try{stand=JSON.parse(localStorage.getItem('vk'))||{}}catch(e){}
-if(stand.z)z=stand.z;if(stand.empf)$('#empf').value=stand.empf;if('auto'in stand)$('#auto').checked=stand.auto;
-const merken=()=>{try{localStorage.setItem('vk',JSON.stringify({z,empf:$('#empf').value,auto:$('#auto').checked,zoom:stand.zoom}))}catch(e){}};
+if(stand.z)z=stand.z;if(stand.empf)$('#empf').value=stand.empf;if('auto'in stand)$('#auto').checked=stand.auto;if('serienfotos'in stand)$('#serienfotos').checked=stand.serienfotos;if(stand.pause)$('#pause').value=stand.pause;
+const merken=()=>{try{localStorage.setItem('vk',JSON.stringify({z,empf:$('#empf').value,auto:$('#auto').checked,serienfotos:$('#serienfotos').checked,pause:$('#pause').value,zoom:stand.zoom}))}catch(e){}};
 addEventListener('change',merken);zone.addEventListener('pointerup',merken);
 
 let laedt=false;
 async function starteKamera(){
-  if(laedt)return;laedt=true;
+  if(laedt||document.hidden)return;laedt=true;kameraErwuenscht=true;
   try{
     video.srcObject?.getTracks().forEach(t=>t.stop());
-    video.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:3840},height:{ideal:2160}},audio:false});
+    if(!navigator.mediaDevices?.getUserMedia)throw new Error('Kamera-API nicht verfügbar');
+    video.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});
     await video.play();$('#sucher').classList.add('kamera-an');male();vorher=null;
     const spur=video.srcObject.getVideoTracks()[0];
     if(spur.getCapabilities?.().focusMode?.includes('continuous'))spur.applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(()=>{});
-    spur.onended=()=>setTimeout(starteKamera,2000);
+    spur.onended=()=>{if(kameraErwuenscht&&!document.hidden)setTimeout(()=>{if(kameraErwuenscht&&!document.hidden)starteKamera()},1200)};
     const k=spur.getCapabilities?.().zoom;
     if(k){const feld=$('#zoomfeld');feld.textContent='';feld.hidden=false;
       for(const f of [1,2,3,5].filter(f=>f<=k.max)){
@@ -215,7 +221,7 @@ async function starteKamera(){
     $('#los').disabled=false;$('#foto').disabled=belegt;$('#kamera').disabled=true;
     status('Rahmen um die Sitzstange ziehen, dann Überwachung starten.');
     navigator.storage?.persist?.();
-  }catch(e){status('Kamera nicht verfügbar. Seite über https öffnen und Kamerazugriff erlauben.');$('#kamera').disabled=false;$('#foto').disabled=true}
+  }catch(e){kameraErwuenscht=false;status('Kamera nicht verfügbar. Öffne die Seite über HTTPS oder localhost und erlaube den Kamerazugriff.');$('#kamera').disabled=false;$('#foto').disabled=true}
   laedt=false;
 }
 $('#kamera').onclick=starteKamera;
@@ -223,19 +229,20 @@ $('#sparen').onclick=()=>$('#dunkel').style.display='grid';
 $('#dunkel').onclick=()=>$('#dunkel').style.display='none';
 $('#dunkel').hidden=false;
 
-async function wachhalten(){try{sperre=await navigator.wakeLock.request('screen')}catch(e){}}
-document.onvisibilitychange=()=>{
-  if(document.hidden||!video.srcObject)return;
-  const spur=video.srcObject.getVideoTracks()[0];
-  if(spur.readyState!=='live'||spur.muted)starteKamera();else video.play();
-  if(aktiv)wachhalten();
-};
+async function wachhalten(){try{if('wakeLock'in navigator)sperre=await navigator.wakeLock.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){sperre?.release?.();sperre=null;return}
+  if(!kameraErwuenscht)return;
+  const spur=video.srcObject?.getVideoTracks?.()[0];
+  if(!spur||spur.readyState!=='live'){starteKamera();return}
+  video.play().catch(()=>{});if(aktiv)wachhalten();
+});
 
 $('#los').onclick=()=>{
   aktiv=!aktiv;vorher=null;treffer=0;
   $('#los').textContent=aktiv?'Überwachung stoppen':'Überwachung starten';
   if(aktiv){pauseBis=Date.now()+10000;wachhalten();status('Läuft. Erstes Foto frühestens in 10 Sekunden.')}
-  else{sperre?.release();status('Gestoppt.')}
+  else{sperre?.release?.();sperre=null;status('Gestoppt.')}
 };
 $('#foto').onclick=()=>knipsen(false);
 
@@ -280,7 +287,7 @@ async function knipsen(bewegung){
   const mitFilm=bewegung&&$('#film').checked&&fotos.size<199;
   if(mitFilm)filmen();
   status('Aufnahmeserie läuft …');
-  const serie=[],gruppen=ki?3:1,feld=bewegung&&$('#auto').checked?box:null;
+  const serie=[],gruppen=$('#serienfotos').checked?5:(ki?3:1),feld=bewegung&&$('#auto').checked?box:null;
   try{
     bild.width=video.videoWidth;bild.height=video.videoHeight;
     const kontext=bild.getContext('2d');
@@ -297,14 +304,16 @@ async function knipsen(bewegung){
     }
     if(!serie.length)throw new Error('Kein Bild erfasst');
     serie.sort((links,rechts)=>rechts.schaerfe-links.schaerfe);
-    const {blob}=serie[0],id=Date.now();
-    db?.transaction('f','readwrite').objectStore('f').put(blob,id);
-    zeige(id,blob);
+    const ausgewaehlt=$('#serienfotos').checked?serie.slice(0,5):[serie[0]],startId=Date.now(),ids=[];
+    for(let index=0;index<ausgewaehlt.length;index++){const id=startId+index;await speichereFoto(id,ausgewaehlt[index].blob);zeige(id,ausgewaehlt[index].blob);ids.push(id)}
+    const id=ids[0];
     const pause=+$('#pause').value;
     if(bewegung)pauseBis=Date.now()+pause*1000;
     const diesePause=bewegung?pauseBis:null;
     status(bewegung?'Foto gespeichert. Aufnahmepause: '+$('#pause').selectedOptions[0].textContent+'.':'Foto im Archiv gespeichert.');
     erkennen(id,serie.map(aufnahme=>aufnahme.blob)).then(ergebnis=>{
+      if(ergebnis)for(const fotoId of ids.slice(1))if(fotos.has(fotoId)&&!meta[fotoId]?.hand){meta[fotoId]={...ergebnis};}
+      if(ids.length>1){speichern();album()}
       if(ergebnis?.leerSicher&&diesePause!==null&&aktiv&&pauseBis===diesePause&&pauseBis>Date.now()+10000){
         pauseBis=Date.now()+10000;
         status('Kein Vogel erkannt. Die Aufnahmepause wurde verkürzt.');
@@ -336,8 +345,8 @@ function filmen(){
   try{
     const rec=new MediaRecorder(video.srcObject,{videoBitsPerSecond:16000000}),teile=[];
     rec.ondataavailable=e=>teile.push(e.data);
-    rec.onstop=()=>{const b=new Blob(teile,{type:rec.mimeType}),id=Date.now()+1;
-      db?.transaction('f','readwrite').objectStore('f').put(b,id);zeige(id,b)};
+    rec.onstop=async()=>{const b=new Blob(teile,{type:rec.mimeType}),id=Date.now()+1;
+      try{await speichereFoto(id,b);zeige(id,b)}catch(e){status('Video konnte nicht dauerhaft gespeichert werden.')}};
     rec.start();setTimeout(()=>rec.state!=='inactive'&&rec.stop(),8000);
   }catch(e){status('Videoaufnahme fehlgeschlagen.')}
 }
@@ -358,6 +367,17 @@ function zeige(id,blob){
   };
   fotos.set(id,{blob,img:k,url});$('#galerie').prepend(k);aktualisiereArchiv();
 }
+$('#datei').addEventListener('change',async event=>{
+  const datei=event.target.files?.[0];event.target.value='';if(!datei)return;
+  if(!datei.type.startsWith('image/')){status('Bitte eine Bilddatei auswählen.');return}
+  try{
+    const bild=await createImageBitmap(datei),skalierung=Math.min(1,2400/Math.max(bild.width,bild.height)),canvas=document.createElement('canvas');
+    canvas.width=Math.round(bild.width*skalierung);canvas.height=Math.round(bild.height*skalierung);canvas.getContext('2d').drawImage(bild,0,0,canvas.width,canvas.height);bild.close();
+    const blob=await new Promise((ok,nein)=>canvas.toBlob(b=>b?ok(b):nein(new Error('Bild konnte nicht verarbeitet werden')),'image/jpeg',.9));canvas.width=canvas.height=0;
+    const id=Date.now();await speichereFoto(id,blob);zeige(id,blob);aktualisiereArchiv();$('#aufnahmen').scrollIntoView({behavior:'smooth'});fotos.get(id)?.img.click();status('Foto wurde dem Archiv hinzugefügt.');
+  }catch(e){status('Foto konnte nicht importiert werden. Bitte wähle ein anderes Bild.')}
+});
+
 function aktualisiereArchiv(){
   $('#anzahl').textContent=fotos.size;
   $('#aufnahmeleer').hidden=fotos.size>0;
@@ -444,6 +464,7 @@ function starteErkennung(){
   $('#kistand').textContent='Beim ersten Laden ist eine Internetverbindung nötig.';
   ladevorgang=import('./vogelerkennung.js').then(({ladeVogelerkennung})=>ladeVogelerkennung(ARTEN)).then(pruefen=>{
     ki=pruefen;
+    kette=kette.then(async()=>{for(const [id,aufnahme] of fotos)if(meta[id]?.hand&&meta[id]?.art)await ki.lernen(aufnahme.blob,meta[id].art,id)}).catch(()=>{});
     $('#kitaste').textContent='Vogelerkennung aktiv';
     $('#kistand').textContent='Neue Fotos werden jetzt auf diesem Gerät geprüft.';
     return true;
@@ -512,7 +533,7 @@ ARTEN.forEach(([name])=>fotoart.add(new Option(name)));
 fotoart.onchange=()=>{
   if(!fotos.has(offen))return;
   meta[offen]={art:fotoart.value,hand:true};
-  speichern();album();aktualisiereArtwahl(offen);
+  speichern();if(fotoart.value&&ki?.lernen){const id=offen,blob=fotos.get(id)?.blob;kette=kette.then(()=>blob&&ki.lernen(blob,fotoart.value,id)).catch(()=>{})}album();aktualisiereArtwahl(offen);
 };
 $('#fotopruefung').onclick=async()=>{
   const id=offen;
@@ -543,16 +564,45 @@ function album(){
     return [name,{besuche:zahl(name),datum:new Date(+sichtungen[0][0]),foto:bild?fotos.get(+bild[0]).url:null}];
   }));
   sammelbuch.aktualisiere(daten,besuche.length,ab);
+  const saison=new Date().getMonth();const tipp=saison<2||saison===11?'Im Winter helfen energiereiche Sonnenblumenkerne, Fettfutter und eisfreies Wasser.':saison<5?'Im Frühling Nistkästen anbieten und Hecken während der Brutzeit in Ruhe lassen.':saison<8?'Im Sommer ist eine flache, täglich gereinigte Wasserschale besonders hilfreich.':'Im Herbst Samenstände stehen lassen und Laub- oder Reisighaufen als Deckung anbieten.';const haeufig=[...gefunden].sort((a,b)=>zahl(b[0])-zahl(a[0]))[0];const fehlt=ARTEN.find(a=>['Rotkehlchen','Stieglitz','Kleiber','Buntspecht','Amsel','Blaumeise'].includes(a[0])&&!zahl(a[0]));$('#fuerdich').textContent=tipp+(haeufig?`\n\nDein häufigster Gast ist ${haeufig[0]}. ${haeufig[7]}`:'')+(fehlt?`\n\nNoch nicht beobachtet: ${fehlt[0]}. Diese Art mag ${fehlt[6].toLowerCase()}.`:'');
 }
 
 sammelbuch.start();
 album();
 try{
   const o=indexedDB.open('vogel',1);
-  o.onupgradeneeded=()=>o.result.createObjectStore('f');
-  o.onsuccess=()=>{db=o.result;
-    db.transaction('f').objectStore('f').openCursor().onsuccess=e=>{const c=e.target.result;if(c){zeige(c.key,c.value);c.continue()}else{archivBereit=true;album();pruefeArchiv()}}};
-}catch(e){}
+  o.onupgradeneeded=()=>{if(!o.result.objectStoreNames.contains('f'))o.result.createObjectStore('f')};
+  o.onsuccess=()=>{db=o.result;db.onversionchange=()=>db.close();dbBereitAufloesen();
+    const tx=db.transaction('f');tx.objectStore('f').openCursor().onsuccess=e=>{const c=e.target.result;if(c){zeige(c.key,c.value);c.continue()}else{archivBereit=true;album();pruefeArchiv()}}};
+  o.onerror=()=>{dbBereitAufloesen();status('Der lokale Fotospeicher konnte nicht geöffnet werden. Prüfe den freien Gerätespeicher.')};
+}catch(e){dbBereitAufloesen()}
+
+// Sicherungsdateien sind mit dem Format der Einzeldatei kompatibel: vk, vm, vg, vt, vk-ntfy, vn* und Fotos.
+const merkschluessel=k=>/^(vm|vg|vt|vk|vk-ntfy)$/.test(k)||k.startsWith('vn');
+$('#raus').onclick=async()=>{
+  const taste=$('#raus');taste.disabled=true;$('#sicherungsstand').textContent='Sicherung wird erstellt …';
+  try{
+    await dbBereit;const backup={version:1,erstellt:new Date().toISOString(),speicher:{},fotos:[]};
+    for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(merkschluessel(k))backup.speicher[k]=localStorage.getItem(k)}
+    if(db){const raw=await new Promise((ok,nein)=>{const tx=db.transaction('f'),store=tx.objectStore('f'),keys=store.getAllKeys(),values=store.getAll();tx.oncomplete=()=>ok(keys.result.map((id,i)=>({id,blob:values.result[i]})));tx.onerror=tx.onabort=()=>nein(tx.error)});backup.fotos=await Promise.all(raw.map(({id,blob})=>new Promise((ok,nein)=>{const reader=new FileReader();reader.onload=()=>ok({id,url:reader.result});reader.onerror=()=>nein(reader.error);reader.readAsDataURL(blob)})))}
+    const url=URL.createObjectURL(new Blob([JSON.stringify(backup)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='vogelbuch-sicherung.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);$('#sicherungsstand').textContent=`Sicherung mit ${backup.fotos.length} Fotos erstellt.`;
+  }catch(e){$('#sicherungsstand').textContent='Sicherung konnte nicht erstellt werden. Prüfe den freien Speicherplatz.'}finally{taste.disabled=false}
+};
+$('#rein').addEventListener('change',async event=>{
+  const file=event.target.files?.[0];event.target.value='';if(!file)return;
+  $('#sicherungsstand').textContent='Sicherung wird geprüft …';
+  try{
+    if(file.size>300*1024*1024)throw new Error('Datei ist zu groß');
+    const data=JSON.parse(await file.text());if(!data||typeof data!=='object'||!Array.isArray(data.fotos)||!data.speicher||typeof data.speicher!=='object')throw new Error('Ungültige Sicherung');
+    const photos=data.fotos;if(photos.length>5000)throw new Error('Zu viele Einträge');
+    for(const f of photos)if(!Number.isSafeInteger(Number(f.id))||!/^data:(image|video)\/[\w.+-]+;base64,/.test(f.url||''))throw new Error('Ungültiges Foto');
+    await dbBereit;if(!db&&photos.length)throw new Error('Fotospeicher fehlt');
+    for(const f of photos){const blob=await(await fetch(f.url)).blob();await speichereFoto(Number(f.id),blob)}
+    for(const[k,v]of Object.entries(data.speicher))if(merkschluessel(k)&&typeof v==='string')localStorage.setItem(k,v);
+    $('#sicherungsstand').textContent=`${photos.length} Fotos und Daten ergänzt. Die Seite wird neu geladen.`;location.reload();
+  }catch(e){$('#sicherungsstand').textContent='Sicherung konnte nicht geladen werden. Die vorhandenen Daten wurden beibehalten.'}
+});
+
 </script>
 </body>
 </html>
