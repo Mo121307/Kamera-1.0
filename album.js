@@ -250,9 +250,26 @@ const sammelbuch = (() => {
     'Gartenbaumläufer':['#9b7951','#6b5b43','#c9ad82','#d6bd94','#6a593f','#55483a']
   };
 
-  function vogelillustration(art) {
-    const [name] = art, palette = federfarben[name] || ['#879078','#596858','#d6c6a5','#e2d7bf','#66705b','#55483a'];
-    const [koerper,fluegel,brust,kopf,akzent,schnabel]=palette;
+  function vogelpalette(name, art) {
+    const taxon=art[1]||'',h=Array.from(name).reduce((sum,zeichen)=>sum+zeichen.charCodeAt(0),0)%360;
+    let basis=34,sat=25,hell=48;
+    if(/Accipiter|Buteo|Falco|Milvus|Lanius/.test(taxon)){basis=27;sat=31;hell=40}
+    else if(/Strix|Tyto|Asio/.test(taxon)){basis=31;sat=27;hell=45}
+    else if(/Anas|Anser|Branta|Alopochen|Gallinula|Fulica/.test(taxon)){basis=38;sat=22;hell=51}
+    else if(/Ardea alba|Larus|Chroicocephalus/.test(taxon)){basis=45;sat=7;hell=76}
+    else if(/Ardea|Phalacrocorax|Podiceps|Cinclus/.test(taxon)){basis=194;sat=9;hell=46}
+    else if(/Hirundo|Delichon|Apus/.test(taxon)){basis=205;sat=22;hell=32}
+    else if(/Oriolus|Motacilla|Emberiza/.test(taxon)){basis=55;sat=29;hell=53}
+    else if(/Turdus|Luscinia|Saxicola|Muscicapa|Ficedula|Anthus|Sylvia|Curruca|Phylloscopus|Locustella/.test(taxon)){basis=32;sat=20;hell=52}
+    else if(/Dryocopus|Dryobates|Dendrocoptes|Jynx/.test(taxon)){basis=0;sat=2;hell=28}
+    const farbe=(offset,sa,li)=>`hsl(${(basis+h+offset)%360} ${Math.max(8,Math.min(49,sa))}% ${Math.max(22,Math.min(88,li))}%)`;
+    return [farbe(0,sat,hell),farbe(-8,sat,hell-11),farbe(20,sat+7,hell+24),farbe(-3,sat,hell+31),farbe(2,sat+12,hell-4),farbe(-6,13,28)];
+  }
+
+  function vogelillustration(art, verborgen = false) {
+    const [name] = art, palette = federfarben[name] || vogelpalette(name, art);
+    const farben=verborgen?['#8e998c','#69766d','#b7c0b2','#cbd1c4','#718073','#60665e']:palette;
+    const [koerper,fluegel,brust,kopf,akzent,schnabel]=farben;
     const svg=document.createElementNS(svgNS,'svg');svg.setAttribute('viewBox','0 0 240 160');svg.setAttribute('class','artenillustration');svg.setAttribute('role','img');svg.setAttribute('aria-label',`Illustration: ${name}`);
     const defs=document.createElementNS(svgNS,'defs'),gradient=document.createElementNS(svgNS,'linearGradient');gradient.id=`gefieder-${Math.random().toString(36).slice(2)}`;gradient.setAttribute('x1','0');gradient.setAttribute('y1','0');gradient.setAttribute('x2','1');gradient.setAttribute('y2','1');
     for(const [offset,color] of [['0%',kopf],['100%',koerper]]){const stop=document.createElementNS(svgNS,'stop');stop.setAttribute('offset',offset);stop.setAttribute('stop-color',color);gradient.append(stop)}defs.append(gradient);svg.append(defs);
@@ -268,6 +285,53 @@ const sammelbuch = (() => {
     add('path',{d:'M58 103 L46 123 M67 107 L57 127',fill:'none',stroke:'#544f43','stroke-width':'1.3'});
     for(let i=0;i<3;i++)add('path',{d:`M${100+i*9} ${83+i*2} q12 3 19 10`,fill:'none',stroke:'#ffffff','stroke-width':'1.5',opacity:'.46','stroke-linecap':'round'});
     add('path',{d:'M74 89 Q78 67 97 55',fill:'none',stroke:'#fff8e9','stroke-width':'2',opacity:'.42','stroke-linecap':'round'});
+    const merkmal=(d,fill=akzent,stroke='#544f43',width=1.2)=>add('path',{d,fill,stroke,'stroke-width':String(width),'stroke-linejoin':'round','stroke-linecap':'round'});
+    if(name==='Eisvogel')merkmal('M168 69 L229 83 L168 84 Z',schnabel,'#40382f',1.5);
+    if(name==='Kernbeißer')merkmal('M168 69 Q193 70 202 83 Q185 86 168 82 Z',schnabel);
+    if(name==='Fichtenkreuzschnabel'){merkmal('M168 69 Q185 72 194 82 L168 80 Z',schnabel);merkmal('M168 81 Q183 82 192 88 L168 84 Z',schnabel)}
+    if(['Schwanzmeise','Fasan','Rotmilan'].includes(name))merkmal('M76 101 L9 134 L74 111 Z',fluegel,'#544f43',1.4);
+    if(name==='Zaunkönig')merkmal('M79 101 Q67 74 75 58 Q91 72 87 101 Z',fluegel);
+    if(['Haubenmeise','Seidenschwanz','Waldkauz','Waldohreule'].includes(name))merkmal('M127 48 Q140 23 153 43 L159 51 Q144 47 127 54 Z',akzent);
+    if(['Graureiher','Silberreiher'].includes(name)){
+      merkmal('M146 58 C160 53 161 36 151 27 C143 20 145 13 154 8 C150 23 167 26 169 39 C172 54 164 67 157 74 Z',kopf);
+      merkmal('M156 12 L192 9 L160 17 Z',schnabel,'#544f43',1);
+      add('path',{d:'M94 118 L91 147 M137 121 L134 147 M87 147 L96 147 M130 147 L139 147',fill:'none',stroke:verborgen?'#69766d':'#776950','stroke-width':'2','stroke-linecap':'round'});
+    }
+    if(['Stockente','Graugans','Kanadagans','Nilgans'].includes(name)){
+      merkmal('M169 69 Q190 69 202 75 L201 81 L170 82 Z',schnabel,'#554838',1);
+      if(name==='Stockente')merkmal('M125 48 Q142 39 157 48 L160 60 Q142 55 126 60 Z',verborgen?'#aab4a8':'#397768','none',0);
+    }
+    if(['Buntspecht','Grünspecht','Mittelspecht','Kleinspecht','Schwarzspecht','Wendehals'].includes(name)){
+      merkmal('M143 43 Q153 34 162 44 L159 52 Q150 48 143 50 Z',verborgen?'#a9afa7':'#cf4f40','none',0);
+      if(name!=='Schwarzspecht')for(let i=0;i<3;i++)merkmal(`M${95+i*10} 90 l7 3`,'none',verborgen?'#e1e5dc':'#f7f3e8',1.1);
+    }
+    if(['Mauersegler','Rauchschwalbe','Mehlschwalbe'].includes(name))merkmal('M109 81 L46 54 L96 91 L139 97 L202 69 L153 103 Z',fluegel,'#544f43',1.2);
+    if(['Amsel','Singdrossel','Wacholderdrossel','Misteldrossel','Rotdrossel','Ringdrossel'].includes(name)){
+      for(const [x,y] of [[121,82],[132,91],[143,81],[151,95],[117,101]])add('ellipse',{cx:String(x),cy:String(y),rx:'2.1',ry:'3.2',fill:verborgen?'#e1e5dc':'#6b5545',transform:`rotate(-20 ${x} ${y})`});
+    }
+    if(['Waldkauz','Schleiereule','Waldohreule'].includes(name)){
+      add('ellipse',{cx:'145',cy:'56',rx:'15',ry:'19',fill:'none',stroke:verborgen?'#aab4a8':'#e3d6b7','stroke-width':'3'});
+      add('ellipse',{cx:'145',cy:'56',rx:'8',ry:'12',fill:'none',stroke:verborgen?'#778378':'#b89c71','stroke-width':'1.4'});
+    }
+    if(['Kohlmeise','Blaumeise','Buchfink','Stieglitz','Grünfink','Gimpel','Erlenzeisig','Bergfink','Goldammer','Zaunammer','Zippammer','Grauammer'].includes(name)){
+      const dick=name==='Kernbeißer'||name==='Gimpel';
+      if(dick)merkmal('M168 69 L193 72 L201 82 L168 84 Z',schnabel);
+    }
+    if(['Ringeltaube','Türkentaube','Hohltaube','Turteltaube'].includes(name)){
+      merkmal('M89 87 Q114 72 146 82', 'none', verborgen?'#e1e5dc':'#eee7d7', 2);
+      if(name==='Ringeltaube')merkmal('M146 61 Q151 57 157 61 L158 67 Q152 64 147 67 Z',verborgen?'#aab4a8':'#eee8d8','none',0);
+    }
+    if(['Mäusebussard','Turmfalke','Habicht','Rotmilan','Sperber','Neuntöter'].includes(name))merkmal('M167 68 Q179 68 180 77 Q176 83 170 81 Q176 80 174 75 Z',schnabel,'#40382f',1);
+    if(['Rotmilan'].includes(name))merkmal('M47 119 L5 138 L48 126 L17 151 L58 128 Z',fluegel,'#544f43',1.2);
+    if(['Pirol'].includes(name)){
+      merkmal('M85 90 L112 87 L106 106 L78 110 Z',verborgen?'#aab4a8':'#252a2b','none',0);
+      merkmal('M169 69 L205 82 L170 83 Z',schnabel);
+    }
+    if(name==='Rotkehlchen'||name==='Gartenrotschwanz')merkmal('M119 67 Q139 55 159 66 L156 95 Q137 106 120 93 Z',verborgen?'#9ca69a':'#bd806f','none',0);
+    if(name==='Kohlmeise')merkmal('M132 68 L137 102 L143 69 Z',verborgen?'#737f74':'#343a34','none',0);
+    if(name==='Blaumeise')merkmal('M125 41 Q143 32 157 45 L157 54 Q141 49 126 55 Z',verborgen?'#aab4a8':'#6885a0','none',0);
+    if(name==='Stieglitz')merkmal('M141 49 Q154 44 163 57 L157 69 Q146 65 139 59 Z',verborgen?'#aab4a8':'#b55045','none',0);
+    if(verborgen){svg.classList.add('artenillustration-verborgen');svg.setAttribute('aria-label',`Silhouette: ${name}`)}
     return svg;
   }
 
@@ -278,10 +342,8 @@ const sammelbuch = (() => {
       foto.src = eintrag.foto;
       foto.alt = '';
       fenster.append(foto);
-    } else if (eintrag) {
-      fenster.append(vogelillustration(art));
     } else {
-      fenster.append(element('span', 'zielkreis'), icon('vogel', 'silhouette'));
+      fenster.append(vogelillustration(art, !eintrag));
     }
     return fenster;
   }
@@ -298,7 +360,7 @@ const sammelbuch = (() => {
     const kopf = element('span', 'kartenkopf');
     kopf.append(element('span', '', `#${nummer(id)}`), icon(eintrag ? 'haken' : 'schloss'));
     const fuss = element('span', 'kartenfuss');
-    fuss.append(element('strong', '', eintrag ? art[0] : 'Unentdeckt'), element('small', '', eintrag ? `${eintrag.besuche} ${eintrag.besuche === 1 ? 'Besuch' : 'Besuche'}` : 'Kartenplatz'));
+    fuss.append(element('strong', '', art[0]), element('small', '', eintrag ? `${eintrag.besuche} ${eintrag.besuche === 1 ? 'Besuch' : 'Besuche'}` : 'Noch nicht entdeckt'));
     taste.append(kopf, artbild(eintrag, art), fuss);
     taste.addEventListener('click', () => oeffneKarte(karte, abschnitt));
     return taste;
@@ -321,7 +383,7 @@ const sammelbuch = (() => {
     const eintrag = daten.get(name);
     const inhalt = $('#karteninhalt');
     const label = element('p', 'rubrik', `Karte #${nummer(id)} · ${abschnitt.name}`);
-    const titel = element('h2', '', eintrag ? name : 'Noch unentdeckt');
+    const titel = element('h2', '', name);
     titel.id = 'kartentitel';
     inhalt.className = eintrag ? 'entdeckt' : 'verdeckt';
     inhalt.replaceChildren(label, titel);
@@ -360,19 +422,40 @@ const sammelbuch = (() => {
       try { notiz.value = localStorage.getItem(`vn${name}`) || ''; } catch {}
       notiz.addEventListener('change', () => { try { localStorage.setItem(`vn${name}`, notiz.value); } catch {} });
       notizen.append(notizlabel, notiz);
-      const gesang = element('a', 'gesang-link');
-      gesang.href = `https://xeno-canto.org/species/${encodeURIComponent(wissenschaftlich.replaceAll(' ', '-'))}`;
-      gesang.target = '_blank';gesang.rel = 'noopener noreferrer';
-      gesang.append(icon('sichtung'), element('span', '', 'Gesang abspielen'), element('span', 'gesang-symbol', '〰'));
-      inhalt.append(kennzeichen, fakten, gesang, notizen);
+      inhalt.append(kennzeichen, fakten, notizen);
       if (eintrag.ort) inhalt.append(element('p', 'fundort-detail', `Zuletzt gesehen: ${eintrag.ort}`));
     } else {
       const taste = element('button', 'haupt', 'Fund eintragen');
       taste.type = 'button';
       taste.prepend(icon('plus'));
       taste.addEventListener('click', () => { $('#kartendialog').close(); sichtungsdialogOeffnen(); });
-      inhalt.append(element('p', 'detail-hinweis', 'Diese Karte füllt sich, sobald du die Art beobachtest oder einem Foto zuordnest.'), taste);
+      inhalt.append(element('p', 'detail-hinweis', `Noch nicht entdeckt · ${merkmale}. ${lebensraum}.`), taste);
     }
+    const gesang=element('div','gesangspieler');
+    const abspielen=element('button','gesang-link');abspielen.type='button';abspielen.setAttribute('aria-label',`Gesang von ${name} abspielen`);
+    const playIcon=icon('abspielen','gesang-playicon');abspielen.append(playIcon,element('span','','Gesang anhören'),element('span','gesang-status','Suche Aufnahme …'));
+    const credit=element('a','gesang-credit','Aufnahme ansehen');credit.hidden=true;credit.target='_blank';credit.rel='noopener noreferrer';
+    const alternative=element('a','gesang-alternative','Weitere Aufnahmen öffnen');alternative.href=`https://xeno-canto.org/species/${encodeURIComponent(wissenschaftlich.replaceAll(' ','-'))}`;alternative.target='_blank';alternative.rel='noopener noreferrer';
+    const audioplayer=new Audio();audioplayer.preload='none';let audioUrl='',audioSuche;
+    const sucheGesang=()=>{
+      if(audioSuche)return audioSuche;
+      const parameter=new URLSearchParams({action:'query',generator:'search',gsrsearch:`filetype:audio "${wissenschaftlich}" bird song`,gsrnamespace:'6',gsrlimit:'8',prop:'imageinfo',iiprop:'url|mime|extmetadata',format:'json',origin:'*'});
+      audioSuche=fetch(`https://commons.wikimedia.org/w/api.php?${parameter}`).then(r=>{if(!r.ok)throw Error();return r.json()}).then(data=>{
+        const page=Object.values(data.query?.pages||{}).find(p=>p.imageinfo?.[0]?.mime?.startsWith('audio/'));
+        if(!page)throw Error();const info=page.imageinfo[0];audioUrl=info.url;
+        const artist=info.extmetadata?.Artist?.value?.replace(/<[^>]*>/g,'')||'unbekannt';credit.href=info.descriptionurl;credit.textContent=`${page.title.replace('File:','')} · ${artist}`;credit.hidden=false;
+        abspielen.disabled=false;abspielen.querySelector('.gesang-status').textContent='Tippen zum Abspielen';return audioUrl;
+      }).catch(()=>{abspielen.disabled=false;abspielen.querySelector('.gesang-status').textContent='Keine Aufnahme gefunden';return ''});
+      abspielen.disabled=true;return audioSuche;
+    };
+    abspielen.onclick=async()=>{
+      if(audioplayer.paused){if(!audioUrl&&!await sucheGesang())return;if(audioplayer.src!==audioUrl)audioplayer.src=audioUrl;
+        try{await audioplayer.play();playIcon.querySelector('use').setAttribute('href','#i-pause-audio');abspielen.querySelector('.gesang-status').textContent='Wiedergabe läuft'}catch{abspielen.querySelector('.gesang-status').textContent='Tippe erneut zum Abspielen'}}
+      else{audioplayer.pause();playIcon.querySelector('use').setAttribute('href','#i-abspielen');abspielen.querySelector('.gesang-status').textContent='Pausiert'}
+    };
+    audioplayer.onended=()=>{playIcon.querySelector('use').setAttribute('href','#i-abspielen');abspielen.querySelector('.gesang-status').textContent='Erneut abspielen'};
+    gesang.append(abspielen,credit,alternative);inhalt.append(gesang);sucheGesang();
+    $('#kartendialog').addEventListener('close',()=>audioplayer.pause(),{once:true});
     $('#kartendialog').showModal();
   }
 
