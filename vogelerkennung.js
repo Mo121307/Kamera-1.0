@@ -2,8 +2,16 @@ const LAUFZEIT = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/';
 const MODELL = 'https://huggingface.co/Dominevo/dominevo-models/resolve/ca50e617e30b0ffe1b904e487a788cd6ecdc4b8f/animalClassification/bird-classifier/onnx/bird-classifier';
 
 async function herunterladen(datei) {
-  const antwort = await fetch(MODELL + datei);
+  const url = MODELL + datei;
+  let speicher;
+  try {
+    speicher = await caches.open('vogelmodell');
+    const vorhanden = await speicher.match(url);
+    if (vorhanden) return vorhanden;
+  } catch {}
+  const antwort = await fetch(url);
   if (!antwort.ok) throw new Error('Modelldatei nicht verfügbar');
+  try { await speicher?.put(url, antwort.clone()); } catch {}
   return antwort;
 }
 
@@ -44,7 +52,9 @@ export async function ladeVogelerkennung(arten) {
     return ergebnis;
   }
 
-  return async bilder => {
+  let beispiele = [];
+  try { beispiele = JSON.parse(localStorage.getItem('vt')) || []; } catch {}
+  const klassifizieren = async bilder => {
     const mittel = new Float32Array(namen.length);
     for (const bild of bilder) {
       const werte = await bewerten(bild);
@@ -55,12 +65,30 @@ export async function ladeVogelerkennung(arten) {
     let zweitwert = 0;
     mittel.forEach((wert, index) => { if (index !== top) zweitwert = Math.max(zweitwert, wert); });
     const sicherheit = mittel[top];
+    let gelernt = '';
+    const norm = Math.hypot(...mittel);
+    let besterAbstand = .9;
+    if (norm) for (const beispiel of beispiele) {
+      const skalar = beispiel.v.reduce((summe, [index, wert]) => summe + wert * mittel[index], 0);
+      const beispielNorm = Math.hypot(...beispiel.v.map(([, wert]) => wert));
+      const aehnlichkeit = beispielNorm ? skalar / (norm * beispielNorm) : 0;
+      if (aehnlichkeit > besterAbstand) { besterAbstand = aehnlichkeit; gelernt = beispiel.art; }
+    }
     const p = Math.round(sicherheit * 100);
     if (top === hintergrund) return { art: '', p, leer: true, leerSicher: sicherheit >= 0.8 };
 
     const name = namen[top];
     const vorschlag = katalog.get(name) || katalog.get(name.split(' ').slice(0, 2).join(' '));
-    const art = vorschlag && sicherheit >= 0.6 && sicherheit - zweitwert >= 0.15 ? vorschlag : '';
-    return { art, vorschlag: vorschlag || name, p, ausserhalb: !vorschlag };
+    const art = gelernt || (vorschlag && sicherheit >= 0.6 && sicherheit - zweitwert >= 0.15 ? vorschlag : '');
+    return { art, vorschlag: vorschlag || name, p, ausserhalb: !vorschlag, gelernt: !!gelernt };
   };
+
+  klassifizieren.lernen = async (blob, art, id) => {
+    if (!art) return;
+    const werte = await bewerten(blob);
+    const top = Array.from(werte, (wert, index) => [index, wert]).sort((a, b) => b[1] - a[1]).slice(0, 15);
+    beispiele = [...beispiele.filter(beispiel => beispiel.id !== id), { id, art, v: top }].slice(-150);
+    try { localStorage.setItem('vt', JSON.stringify(beispiele)); } catch {}
+  };
+  return klassifizieren;
 }
