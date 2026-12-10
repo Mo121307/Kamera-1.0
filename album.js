@@ -197,13 +197,89 @@ const sammelbuch = (() => {
     return blatt;
   }
 
-  function artbild(eintrag) {
+  const federfarben = {
+    'Blaumeise':['#5d7d9d','#345b82','#efd36d','#dce9ec','#4777a4','#405c67'],
+    'Kohlmeise':['#2d3431','#59675e','#e7c84d','#f0ead8','#171b19','#bf8a43'],
+    'Rotkehlchen':['#8c7862','#5b5148','#d4774c','#dbc3a4','#bd593b','#55483a'],
+    'Amsel':['#282c2a','#171a19','#242725','#2b2e2b','#111413','#d7ad48'],
+    'Stieglitz':['#7b5541','#373b37','#eee6d0','#eee5d2','#bd4d3e','#d1a936'],
+    'Buntspecht':['#f3eee1','#292e2d','#eee8d8','#fffdf4','#cf5140','#30302b'],
+    'Grünspecht':['#758b4c','#677b42','#d5d3a0','#d5d4a0','#bf493d','#33332e'],
+    'Eichelhäher':['#9b8261','#554f43','#c9a783','#d8c8a9','#5183a0','#514737'],
+    'Kleiber':['#718795','#465e6a','#d7b986','#eee0c5','#6a8292','#554638'],
+    'Gimpel':['#53535a','#383a40','#c56e67','#d9867d','#25272c','#3e3530'],
+    'Grünfink':['#82905b','#687a48','#c7b96a','#c9bd76','#819050','#353b2e'],
+    'Buchfink':['#9a6546','#55585b','#bf8060','#d7a07c','#5a6264','#49443a'],
+    'Haussperling':['#947357','#625d51','#c9a67c','#d2b88e','#715d48','#37342d'],
+    'Feldsperling':['#9d7050','#685749','#d5b08a','#dfc59e','#714c3b','#40372f'],
+    'Star':['#363a3c','#292e32','#343a3b','#383e3d','#30383b','#39342d'],
+    'Ringeltaube':['#85847c','#646760','#b6aa91','#c6bda8','#667f80','#a79878'],
+    'Türkentaube':['#a99a80','#766d5c','#d5c4a4','#d8cbb1','#746e61','#514940'],
+    'Dohle':['#5f686a','#444a4a','#9a9b91','#aaa99c','#485258','#343333'],
+    'Saatkrähe':['#303638','#202426','#323738','#373b3a','#23292b','#40413e'],
+    'Kolkrabe':['#262b2c','#171c1e','#262b2c','#282e30','#1f2425','#282827'],
+    'Goldammer':['#b19b54','#70664a','#dcc76d','#e2cf70','#a8914e','#514536'],
+    'Bluthänfling':['#9a7252','#555754','#c27668','#d58d79','#5a5a54','#423a31'],
+    'Birkenzeisig':['#a4896b','#695f54','#d4c2a8','#d9c8b0','#a95043','#474039'],
+    'Fichtenkreuzschnabel':['#b36d52','#6d744e','#c37c5f','#c88164','#a95542','#7c5140'],
+    'Seidenschwanz':['#9c8872','#6e6257','#c5a889','#d0b99b','#8b5960','#53493e'],
+    'Eisvogel':['#287c88','#185d68','#d27642','#e08a4d','#26758b','#473c32'],
+    'Sommergoldhähnchen':['#829477','#566953','#e7db9a','#e8d991','#c8ae42','#483e32'],
+    'Wintergoldhähnchen':['#81917a','#596a59','#d7cc8e','#dfd396','#c5a83c','#473e32'],
+    'Bachstelze':['#555b5e','#303638','#eee9dc','#f3eee3','#252b2d','#34312c'],
+    'Gebirgsstelze':['#6a7470','#444c49','#e5c852','#ebd45f','#4b5550','#3d382f'],
+    'Mauersegler':['#302f2c','#1f2020','#343331','#3b3a36','#292b2a','#242321'],
+    'Stockente':['#8b806d','#5f635f','#c8b08a','#d5c29d','#417566','#39362e'],
+    'Fasan':['#9a7048','#4d4b43','#b68155','#c78e5b','#9c463c','#b47a3f'],
+    'Graureiher':['#8d9291','#6f7778','#b6b8b2','#c6c6bd','#606b70','#c6a85b'],
+    'Sperber':['#8b8170','#4b4f4d','#eee0c9','#efe4d2','#5e6260','#474039'],
+    'Tannenmeise':['#454c49','#59655d','#d5d0c0','#e3dfd1','#333a37','#41382e'],
+    'Haubenmeise':['#9a8265','#716653','#d7c3a2','#dfcfb4','#766c5c','#51483d'],
+    'Sumpfmeise':['#887a66','#685f52','#ded3c0','#e1d8c8','#342f2b','#493e34'],
+    'Schwanzmeise':['#b6b0a1','#777b79','#ece5d7','#f2ecdf','#272c2d','#524a3d'],
+    'Zaunkönig':['#8a6547','#6d503a','#bd9a75','#c8a47a','#75533d','#45382d'],
+    'Heckenbraunelle':['#8a725c','#615b51','#b3a18a','#c5b39a','#5b5952','#493d33'],
+    'Mönchsgrasmücke':['#87715c','#615f55','#d2c2aa','#d9cbb5','#313330','#514338'],
+    'Zilpzalp':['#89906b','#66714d','#d6cba8','#ded5b8','#717b57','#54483a'],
+    'Hausrotschwanz':['#5d6160','#393f40','#b9563e','#c35f45','#303536','#494039'],
+    'Singdrossel':['#9b7959','#695646','#e0d0b1','#e6d7bd','#745b45','#514337'],
+    'Wacholderdrossel':['#786b5d','#656867','#c6a584','#d0b18e','#575e61','#504338'],
+    'Erlenzeisig':['#8b9954','#596640','#c5c44f','#d3cf68','#3e4233','#3c352c'],
+    'Bergfink':['#714d3d','#303235','#c77c55','#d9936c','#35383c','#44372f'],
+    'Kernbeißer':['#997352','#5d4d40','#d0a570','#dab47e','#595047','#392e25'],
+    'Gartenbaumläufer':['#9b7951','#6b5b43','#c9ad82','#d6bd94','#6a593f','#55483a']
+  };
+
+  function vogelillustration(art) {
+    const [name] = art, palette = federfarben[name] || ['#879078','#596858','#d6c6a5','#e2d7bf','#66705b','#55483a'];
+    const [koerper,fluegel,brust,kopf,akzent,schnabel]=palette;
+    const svg=document.createElementNS(svgNS,'svg');svg.setAttribute('viewBox','0 0 240 160');svg.setAttribute('class','artenillustration');svg.setAttribute('role','img');svg.setAttribute('aria-label',`Illustration: ${name}`);
+    const defs=document.createElementNS(svgNS,'defs'),gradient=document.createElementNS(svgNS,'linearGradient');gradient.id=`gefieder-${Math.random().toString(36).slice(2)}`;gradient.setAttribute('x1','0');gradient.setAttribute('y1','0');gradient.setAttribute('x2','1');gradient.setAttribute('y2','1');
+    for(const [offset,color] of [['0%',kopf],['100%',koerper]]){const stop=document.createElementNS(svgNS,'stop');stop.setAttribute('offset',offset);stop.setAttribute('stop-color',color);gradient.append(stop)}defs.append(gradient);svg.append(defs);
+    const add=(tag,attrs)=>{const e=document.createElementNS(svgNS,tag);for(const[k,v]of Object.entries(attrs))e.setAttribute(k,v);svg.append(e);return e};
+    add('path',{d:'M48 124 Q64 117 79 105 M139 126 Q147 133 156 137 M153 125 Q162 132 171 136',fill:'none',stroke:'#746d59','stroke-width':'2','stroke-linecap':'round'});
+    add('path',{d:'M73 87 C78 62 100 44 128 43 C146 42 161 52 165 67 C181 69 192 76 202 82 L179 90 C174 109 155 122 129 125 C105 128 85 116 76 103 L46 123 L54 101 L43 96 Z',fill:`url(#${gradient.id})`,stroke:'#544f43','stroke-width':'2','stroke-linejoin':'round'});
+    add('path',{d:'M85 91 C101 68 129 64 153 77 C151 95 137 108 113 111 C101 108 91 101 85 91 Z',fill:fluegel,stroke:'#544f43','stroke-width':'1.4'});
+    add('path',{d:'M110 91 C123 81 140 81 153 88 C150 104 138 114 121 117 C113 110 110 100 110 91 Z',fill:brust,opacity:'.96'});
+    add('path',{d:'M122 47 C136 38 151 43 160 54 C165 62 164 72 159 79 C145 78 132 72 123 61 Z',fill:akzent,stroke:'#544f43','stroke-width':'1.2'});
+    add('path',{d:'M147 59 C154 54 160 57 164 63 C160 69 153 70 147 66 Z',fill:'#f2eadc',opacity:'.9'});
+    add('path',{d:'M170 68 L201 81 L170 83 Z',fill:schnabel,stroke:'#544f43','stroke-width':'1'});
+    add('circle',{cx:'155',cy:'56',r:'3.2',fill:'#232925'});add('circle',{cx:'156',cy:'55',r:'1',fill:'#fffdf7'});
+    add('path',{d:'M58 103 L46 123 M67 107 L57 127',fill:'none',stroke:'#544f43','stroke-width':'1.3'});
+    for(let i=0;i<3;i++)add('path',{d:`M${100+i*9} ${83+i*2} q12 3 19 10`,fill:'none',stroke:'#ffffff','stroke-width':'1.5',opacity:'.46','stroke-linecap':'round'});
+    add('path',{d:'M74 89 Q78 67 97 55',fill:'none',stroke:'#fff8e9','stroke-width':'2',opacity:'.42','stroke-linecap':'round'});
+    return svg;
+  }
+
+  function artbild(eintrag, art) {
     const fenster = element('span', 'kartenbild');
     if (eintrag?.foto) {
       const foto = element('img');
       foto.src = eintrag.foto;
       foto.alt = '';
       fenster.append(foto);
+    } else if (eintrag) {
+      fenster.append(vogelillustration(art));
     } else {
       fenster.append(element('span', 'zielkreis'), icon('vogel', 'silhouette'));
     }
@@ -223,7 +299,7 @@ const sammelbuch = (() => {
     kopf.append(element('span', '', `#${nummer(id)}`), icon(eintrag ? 'haken' : 'schloss'));
     const fuss = element('span', 'kartenfuss');
     fuss.append(element('strong', '', eintrag ? art[0] : 'Unentdeckt'), element('small', '', eintrag ? `${eintrag.besuche} ${eintrag.besuche === 1 ? 'Besuch' : 'Besuche'}` : 'Kartenplatz'));
-    taste.append(kopf, artbild(eintrag), fuss);
+    taste.append(kopf, artbild(eintrag, art), fuss);
     taste.addEventListener('click', () => oeffneKarte(karte, abschnitt));
     return taste;
   }
@@ -250,7 +326,7 @@ const sammelbuch = (() => {
     inhalt.className = eintrag ? 'entdeckt' : 'verdeckt';
     inhalt.replaceChildren(label, titel);
     const bildbereich = element('div', 'detail-bildbereich');
-    const illustration = artbild(null);
+    const illustration = artbild(eintrag ? { foto: null } : null, art);
     illustration.classList.add('detailbild');
     bildbereich.append(illustration);
     if (eintrag?.foto) {
@@ -287,7 +363,7 @@ const sammelbuch = (() => {
       const gesang = element('a', 'gesang-link');
       gesang.href = `https://xeno-canto.org/species/${encodeURIComponent(wissenschaftlich.replaceAll(' ', '-'))}`;
       gesang.target = '_blank';gesang.rel = 'noopener noreferrer';
-      gesang.append(icon('sichtung'), element('span', '', 'Gesang anhören'), element('span', 'gesang-symbol', '〰'));
+      gesang.append(icon('sichtung'), element('span', '', 'Gesang abspielen'), element('span', 'gesang-symbol', '〰'));
       inhalt.append(kennzeichen, fakten, gesang, notizen);
       if (eintrag.ort) inhalt.append(element('p', 'fundort-detail', `Zuletzt gesehen: ${eintrag.ort}`));
     } else {
