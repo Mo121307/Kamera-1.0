@@ -1,15 +1,23 @@
 # Vogelbuch
 
-Vogelbuch ist ein digitales Sammelalbum für Gartenvögel. Das blätterbare Buch und die kompakte Liste zeigen dieselbe Sammlung. Eine manuelle Sichtung oder ein zugeordnetes Kamerafoto schaltet die Karte einer Art frei. Die Karten zeigen Steckbriefe, eigene Fotos und persönliche Notizen.
+Mobile-firstes, digitales Vogelsammelalbum mit Kamera, Archiv und KI-Erkennung. Diese Kopie ist für GitHub Pages vorbereitet: alle eigenen Dateien werden relativ geladen und funktionieren auch unter einer Projektadresse wie `https://BENUTZER.github.io/REPOSITORY/`.
 
-Die Website verwendet HTML, CSS und JavaScript ohne Build-Schritt. Netlify veröffentlicht `public/` und optimiert das Titelbild über sein Image CDN. Die Vogelkamera verwendet die Kamera des Geräts; Fotos, Sichtungen und Notizen bleiben im Browser. Bei einem Wechsel von Browser, Gerät oder Domain stehen die bisherigen lokalen Einträge nicht automatisch zur Verfügung.
+## Auf GitHub veröffentlichen
 
-## Vögel erkennen
+1. Erstelle auf GitHub ein Repository.
+2. Lade den Inhalt dieses Ordners in den obersten Ordner des Repositorys hoch (einschließlich `.nojekyll`).
+3. Öffne im Repository **Settings → Pages**.
+4. Wähle **Deploy from a branch**, dann den Branch `main` und den Ordner `/(root)`, und speichere.
+5. Nach der Veröffentlichung findest du die Webadresse im selben Pages-Bereich.
 
-„Vogelerkennung laden“ startet den Download von Modell und Laufzeit (zusammen etwa 25 MB) und prüft bisher nicht zugeordnete Fotos im Archiv. Alternativ lässt sich ein einzelnes Archivfoto über „Foto prüfen“ bestimmen. Neu aufgenommene Fotos werden bei aktiver Erkennung aus bis zu drei Bildern gemeinsam bewertet; im Archiv bleibt nur das schärfste. Eindeutige Treffer landen im Sammelalbum. Unsichere Treffer sind Vorschläge, und manuelle Zuordnungen haben Vorrang.
+Es gibt keinen Build-Schritt und keine Paketabhängigkeiten. Die Kamera und Wake Lock benötigen die HTTPS-Adresse von GitHub Pages sowie eine Browserfreigabe. Die KI lädt ihr Modell beim ersten Start aus dem Internet; nach Möglichkeit wird es im Browser zwischengespeichert. ntfy-Mitteilungen benötigen ebenfalls Internet.
 
-Die Erkennung nutzt Google AIY Birds V1 (Apache-2.0, als ONNX-Modell von Dominevo) und ONNX Runtime Web. Das Modell wird aus dem Internet geladen, die Auswertung findet im Browser statt; Fotos werden dafür nicht hochgeladen. Die Pause nach einer Bewegung lässt sich einstellen. Erkennt das Modell sehr deutlich nur Hintergrund, verkürzt sich eine längere Pause auf etwa zehn Sekunden.
+## Datenübernahme
 
-## Lokal öffnen
+Fotos, Sichtungen und Einstellungen werden lokal im Browser gespeichert. GitHub Pages hat eine andere Website-Adresse als Netlify oder localhost, daher erscheinen vorhandene lokale Daten dort nicht automatisch. Vor dem Wechsel in der bisherigen App **Sicherung speichern** und anschließend auf der GitHub-Pages-Seite **Sicherung laden** verwenden.
 
-Mit installiertem Netlify CLI im Projektordner `netlify dev --port 8889` starten und `http://localhost:8889/` öffnen. Außerhalb von localhost braucht der Kamerazugriff HTTPS und die Freigabe im Browser.
+Die GitHub-Pages-Kopie behält das Sicherungsformat und die bisherigen Speicherschlüssel bei. Die Sicherung ergänzt vorhandene Einträge und löscht sie nicht. Große Fotoarchive erzeugen große JSON-Dateien.
+
+## Hinweise
+
+Die Vogelerkennung läuft auf dem Gerät. Automatische Treffer können unsicher sein und lassen sich manuell korrigieren; Korrekturen können als Lernbeispiele gespeichert werden. Ohne Kamera oder KI bleiben manuelle Sichtungen und Fotozuordnungen verfügbar. Ein physisches Smartphone und eine vollständige Modellinferenz sind nicht Teil dieser vorbereiteten Kopie-Prüfung.
