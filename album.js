@@ -2,6 +2,7 @@ const sammelbuch = (() => {
   const proBogen = 6;
   const svgNS = 'http://www.w3.org/2000/svg';
   let kapitel = [], boegen = [], seite = 0, ansicht = 'buch', daten = new Map();
+  let illustrationsnummer = 0;
 
   const nummer = wert => String(wert).padStart(2, '0');
 
@@ -272,6 +273,9 @@ const sammelbuch = (() => {
     const add=(tag,attrs)=>{const e=document.createElementNS(svgNS,tag);for(const[k,v]of Object.entries(attrs))e.setAttribute(k,v);svg.append(e);return e};
     const linie=(d,stroke='#685c48',width=1.2)=>add('path',{d,fill:'none',stroke,'stroke-width':String(width),'stroke-linecap':'round','stroke-linejoin':'round'});
     const fleck=(d,fill)=>add('path',{d,fill,stroke:'none'});
+    const nummer=++illustrationsnummer,defs=document.createElementNS(svgNS,'defs');svg.prepend(defs);
+    const verlauf=(id,oben,mitte,unten)=>{const g=document.createElementNS(svgNS,'linearGradient');g.id=`v${nummer}-${id}`;g.setAttribute('x1','0');g.setAttribute('y1','0');g.setAttribute('x2','.7');g.setAttribute('y2','1');[[0,oben],[.52,mitte],[1,unten]].forEach(([offset,farbe])=>{const s=document.createElementNS(svgNS,'stop');s.setAttribute('offset',String(offset));s.setAttribute('stop-color',farbe);g.append(s)});defs.append(g);return `url(#${g.id})`};
+    const koerperton=verlauf('body','#fff8e9',koerper,fluegel),fluegelton=verlauf('wing',kopf,fluegel,koerper),brustton=verlauf('breast','#fffaf0',brust,koerper);
     // A soft wash and small botanical details make each card read like a field guide.
     add('ellipse',{cx:'119',cy:'82',rx:'96',ry:'64',fill:'#d9e3ce',opacity:'.42'});
     linie('M18 132 C64 123 108 128 148 121 S198 117 222 109','#806b4e',2.2);
@@ -279,10 +283,14 @@ const sammelbuch = (() => {
     fleck('M35 113 Q31 102 21 104 Q24 115 35 113 M207 103 Q209 92 221 91 Q220 102 207 103','#85956e');
     linie('M78 118 Q84 127 92 121 M142 119 Q147 126 155 120','#635941',1.7);
     fleck('M75 100 Q57 95 41 110 L27 126 Q50 118 75 111 Z',fluegel);
-    fleck('M67 98 C72 76 94 60 119 58 C141 56 158 70 165 89 C171 91 181 94 189 98 L169 105 C162 120 142 128 118 128 C96 128 77 118 67 106 Z',koerper);
-    fleck('M75 101 C91 77 122 70 148 86 C145 104 129 116 106 118 C93 115 82 109 75 101 Z',fluegel);
-    fleck('M115 94 C129 86 146 91 158 103 C151 116 137 122 122 121 C114 114 112 104 115 94 Z',brust);
-    fleck('M126 69 C128 52 143 43 157 50 C169 56 171 72 164 84 C152 86 138 81 126 69 Z',kopf);
+    fleck('M67 98 C71 83 83 68 101 62 C119 54 143 58 157 73 C164 80 167 88 168 94 C176 94 184 96 190 99 L170 105 C162 120 143 128 119 128 C96 128 77 119 67 106 C64 103 64 101 67 98 Z',koerperton);
+    fleck('M75 101 C85 88 99 78 116 75 C129 72 141 76 151 84 C146 100 132 113 113 118 C97 117 83 111 75 101 Z',fluegelton);
+    fleck('M114 94 C126 86 140 89 152 98 C157 103 159 108 158 112 C149 119 137 123 124 121 C116 115 112 105 114 94 Z',brustton);
+    fleck('M125 69 C127 56 137 47 149 47 C161 47 169 57 168 68 C168 75 165 81 161 85 C147 85 135 79 125 69 Z',koerperton);
+    // Fine, curved feather strokes add texture while keeping the small cards legible.
+    linie('M83 100 Q103 82 126 82 M88 106 Q108 91 133 89 M96 111 Q116 99 139 96','#fff8e9',1.05);
+    linie('M81 97 Q94 91 104 90 M87 103 Q99 98 110 97 M95 108 Q106 104 117 103',kopf,.8);
+    linie('M70 101 Q56 111 38 122 M78 108 Q59 120 43 128',fluegel,1.05);
     // Family-specific field marks retain the bird's identity even before it is discovered.
     if(['Haubenmeise','Seidenschwanz','Waldkauz','Waldohreule'].includes(name))fleck('M132 54 Q139 34 151 47 L159 51 Q147 48 132 59 Z',akzent);
     if(name==='Stockente')fleck('M135 54 Q150 46 163 56 L164 64 Q149 59 136 62 Z','#3a7865');
@@ -321,8 +329,9 @@ const sammelbuch = (() => {
     }else if(['Mäusebussard','Turmfalke','Habicht','Rotmilan','Sperber','Neuntöter'].includes(name))fleck('M169 61 Q181 61 181 69 Q177 76 170 73 Q177 71 174 67 Z',schnabel);
     else if(['Stockente','Graugans','Kanadagans','Nilgans'].includes(name))fleck('M169 61 Q189 61 201 67 L200 73 L169 74 Z',schnabel);
     else fleck('M168 61 L191 68 L168 73 Z',schnabel);
-    add('circle',{cx:'159',cy:'59',r:'2.3',fill:'#292923'});
-    add('circle',{cx:'159.7',cy:'58.3',r:'.7',fill:'#fff8e8'});
+    add('circle',{cx:'159',cy:'59',r:'3.2',fill:'#f7f1df',opacity:'.88'});
+    add('circle',{cx:'159.3',cy:'59',r:'2',fill:'#292923'});
+    add('circle',{cx:'159.9',cy:'58.35',r:'.65',fill:'#fff'});
     // Distinct tail shapes and plumage patterns.
     if(['Schwanzmeise'].includes(name))fleck('M76 103 L5 132 L72 112 Z',fluegel);
     if(['Fasan','Rotmilan'].includes(name))fleck('M74 102 L12 139 L73 112 L30 151 L82 117 Z',fluegel);
