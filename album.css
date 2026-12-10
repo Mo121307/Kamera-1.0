@@ -316,3 +316,85 @@ dialog p:not(.rubrik) { margin-top: 10px; }
   .tipps summary, .blatt-rubrik, .folio { color: #715e3d; }
   dialog { background: #20261f; color: var(--tinte); }
 }
+
+/* A quieter field-journal look: clear type, real photos, less decoration. */
+:root {
+  --grund: #f4f4ef;
+  --papier: #fffefa;
+  --tinte: #2b342e;
+  --wald: #405846;
+  --moos: #66745f;
+  --dezent: #6d7169;
+  --linie: #dedfd6;
+  --gold: #e5d7ad;
+  --gold-dunkel: #75643f;
+  --anzeige: Georgia, 'Times New Roman', serif;
+  --text: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+body { background: var(--grund); }
+.kopf { background: var(--papier); border-color: var(--linie); }
+.kopfzeile { min-height: 66px; }
+.marke > span { font-size: 20px; letter-spacing: -.02em; }
+.marke small { font-weight: 500; }
+.navigation { gap: 3px; }
+.navigation a { font-weight: 600; }
+.navigation a:hover, .navigation a[aria-current] { background: #eef0e9; }
+.rubrik { color: var(--moos); font-size: 12px; font-weight: 600; letter-spacing: .015em; text-transform: none; }
+.rubrik > span { display: none; }
+.titelbild { border-radius: 12px; box-shadow: none; }
+.titelbild::after { display: none; }
+.titelbild::before { background: linear-gradient(90deg, #172b23ee 0%, #172b23be 34%, #172b2350 58%, #172b2310 100%); }
+.titelinhalt { padding-block: 44px; }
+h1 { font-size: clamp(40px, 5vw, 66px); font-weight: 500; letter-spacing: -.035em; line-height: .98; }
+h1 em { color: #e6d9b8; font-weight: 400; }
+.fortschritt { background: var(--papier); border-radius: 9px; box-shadow: none; }
+.plakette { border-radius: 9px; background: #eef0e9; color: var(--wald); }
+.fortschritt-abzeichen .plakette { background: #f2efe4; color: #75643f; }
+.sammlung { margin-top: 34px; }
+.abschnittskopf h2, dialog h2 { font-weight: 500; letter-spacing: -.035em; }
+.ansichten { background: #efefe9; border-radius: 7px; }
+.ansichten button[aria-pressed=true] { box-shadow: none; }
+.buch { padding-inline: 10px; background: #e9e9e1; border: 1px solid #dfe0d7; border-radius: 10px; box-shadow: none; }
+.buchleiste, .buchfuss { color: var(--tinte); }
+.buchband { letter-spacing: .02em; text-transform: none; font-size: 12px; }
+.buchband .icon, .buchband b, .buchfuss > span { color: var(--moos); }
+.kapitelwahl { color: var(--dezent); }
+.kapitelwahl select { background: var(--papier); border-color: var(--linie); color: var(--tinte); }
+.doppelseite { box-shadow: 0 1px 3px #28332612; }
+.doppelseite::after { display: none; }
+.buchseite, .buchseite-rechts { background: #fffefa; background-image: none; box-shadow: none; }
+.buchseite-links { border-color: #e6e5dc; }
+.blatt-rubrik { letter-spacing: .03em; text-transform: none; }
+.sammelkarte { border-style: solid; border-color: #d7d9ce; background: #f8f8f3; transition: background .15s, border-color .15s; }
+.sammelkarte:hover { transform: none; box-shadow: 0 2px 6px #2b342e12; }
+.sammelkarte.entdeckt { border-color: #9baa8f; background: #f7f8f1; box-shadow: none; }
+.kartenbild { border-radius: 4px; background-image: none; }
+.werkstatt { border-color: var(--linie); }
+.kamerapanel { border-radius: 9px; box-shadow: none; }
+.kamerasteuerung { padding: 18px; }
+.kameratipp { margin: 0 0 10px !important; color: var(--dezent); font-size: 12px; }
+.erkennungsfeld { background: #f0f2ec; border-color: #e0e4d9; border-radius: 7px; }
+.tipps details { background: var(--papier); border-radius: 6px; }
+button, .taste, select { border-radius: 6px; font-weight: 600; }
+button.haupt { background: #405846; border-color: #405846; }
+button.haupt:not(:disabled):hover { background: #354a3a; border-color: #354a3a; }
+.gold { background: #e6ddc3 !important; border-color: #e6ddc3 !important; color: #303b31 !important; }
+.meldung:not(:empty) { background: #e9eee5; border: 1px solid #d8e1d3; }
+.rueckseite b { color: var(--moos); }
+
+@media (prefers-color-scheme: dark) {
+  :root { --grund: #1d211d; --papier: #272c27; --tinte: #e8e9df; --wald: #a4baa1; --moos: #b1bca8; --dezent: #b8bdb2; --linie: #3d463d; }
+  .kopf, .fortschritt, .listengruppe, .tipps details, .erkennungsfeld { background: var(--papier); }
+  .navigation a:hover, .navigation a[aria-current] { background: #333b33; }
+  .buch { background: #343a32; border-color: var(--linie); }
+  .buchseite, .buchseite-rechts { background: #f2f0e6; color: #2b342e; }
+  .sammelkarte { background: #f7f5eb; color: #2b342e; }
+  .sammelkarte.entdeckt { background: #fff9e9; color: #2b342e; }
+  .kapitelwahl select { background: #272c27; color: var(--tinte); }
+  .titelbild::before { background: linear-gradient(90deg, #111b16ef 0%, #111b16ba 38%, #111b1640 68%, #111b1610 100%); }
+}
+
+@media (max-width: 650px) {
+  .titelbild::before { background: linear-gradient(180deg, #172b23f2 0%, #172b23d9 35%, #172b2370 58%, #172b2320 100%); }
+  .titelinhalt { padding: 26px max(18px, 6%) 150px; }
+}
