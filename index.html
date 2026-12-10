@@ -12,9 +12,12 @@
 <meta property="og:description" content="Sammle deine Vogelbeobachtungen als Karten und blättere durch dein eigenes Vogelsammelbuch.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Vogelbuch">
-<meta name="theme-color" content="#f7f5ed">
+<meta name="theme-color" content="#FAF6F0">
 <link rel="icon" href="./img/feder.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./album.css?v=3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./album.css?v=4">
 </head>
 <body>
 <svg class="symbole" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
@@ -37,14 +40,10 @@
 <header class="kopf">
   <div class="rahmen kopfzeile">
     <a class="marke" href="#start"><img src="./img/feder.svg" alt="" width="38" height="38"><span>Vogelbuch<small>Das digitale Sammelalbum</small></span></a>
-    <nav class="navigation" aria-label="Bereiche">
-      <a href="#sammelalbum" aria-current="location"><svg class="icon"><use href="#i-buch"/></svg><span>Sammelalbum</span></a>
-      <a href="#vogelkamera"><svg class="icon"><use href="#i-kamera"/></svg><span>Vogelkamera</span></a>
-      <a href="#aufnahmen"><svg class="icon"><use href="#i-bilder"/></svg><span>Aufnahmen</span></a>
-    </nav>
   </div>
 </header>
 <main class="rahmen" id="start">
+  <section class="app-screen" id="screen-album" aria-label="Sammelalbum">
   <section class="titelbild" aria-labelledby="seitentitel">
     <picture class="titelillustration" aria-hidden="true">
       
@@ -70,10 +69,19 @@
 
   <section class="sammlung" id="sammelalbum" aria-labelledby="albumtitel">
     <div class="abschnittskopf">
-      <div><p class="rubrik"><span></span> Die Sammlung</p><h2 id="albumtitel">Dein Sammelalbum</h2><p>Jede Begegnung füllt einen Kartenplatz.</p></div>
+    <div><p class="rubrik">Dein Feldführer</p><h2 id="albumtitel">Dein Sammelalbum</h2><p>Jede Begegnung wird Teil deiner Sammlung.</p></div>
       <div class="ansichten" role="group" aria-label="Albumansicht">
-        <button type="button" id="buchansicht" aria-controls="sammelbuch" aria-pressed="true"><svg class="icon"><use href="#i-buch"/></svg>Buchansicht</button>
-        <button type="button" id="listenansicht" aria-controls="album" aria-pressed="false"><svg class="icon"><use href="#i-liste"/></svg>Liste</button>
+        <button type="button" id="listenansicht" aria-controls="album" aria-pressed="true">Karten</button>
+        <button type="button" id="buchansicht" aria-controls="sammelbuch" aria-pressed="false"><svg class="icon"><use href="#i-buch"/></svg>Buch</button>
+      </div>
+    </div>
+    <div class="album-werkzeuge">
+      <label class="album-suche"><svg class="icon"><use href="#i-sichtung"/></svg><input id="albumSuche" type="search" placeholder="Vogel suchen …" aria-label="Vogel im Album suchen"></label>
+      <div class="filterleiste" role="group" aria-label="Sammlung filtern">
+        <button class="filter-pill aktiv" type="button" data-album-filter="alle" aria-pressed="true">Alle</button>
+        <button class="filter-pill" type="button" data-album-filter="entdeckt" aria-pressed="false">Entdeckt</button>
+        <button class="filter-pill" type="button" data-album-filter="Wald" aria-pressed="false">Wald</button>
+        <button class="filter-pill" type="button" data-album-filter="Garten" aria-pressed="false">Garten</button>
       </div>
     </div>
     <p id="neu" class="meldung" role="status"></p>
@@ -92,7 +100,9 @@
     <div id="album" class="artenliste" hidden></div>
     <p id="statistik" class="albumfuss"></p>
   </section>
+  </section>
 
+  <section class="app-screen" id="screen-entdecken" aria-label="Entdecken" hidden>
   <section class="werkstatt" id="vogelkamera" aria-labelledby="kameratitel">
     <div class="abschnittskopf"><div><p class="rubrik">Am Futterplatz</p><h2 id="kameratitel">Vogelkamera</h2><p>Richte die Kamera auf den Futterplatz. Sie macht Fotos und schlägt eine Vogelart vor.</p></div></div>
     <div class="kamerapanel">
@@ -117,15 +127,12 @@
       </div>
     </div>
     <div class="tipps">
-      <details><summary>Benachrichtigung aufs andere Handy</summary><p>App „ntfy“ installieren, dort einen schwer erratbaren Kanalnamen abonnieren und hier denselben eintragen. Gesendet wird nur der Artname.</p><input id="kanal" aria-label="Kanalname" placeholder="Kanalname"></details>
       <details><summary>Futtertipps: mehr Arten anlocken</summary><p>Sonnenblumenkerne: Meisen, Finken, Kleiber, Sperlinge.
 Fettfutter und ungesalzene, gehackte Nüsse: Meisen, Spechte, Kleiber.
 Haferflocken, Rosinen, Äpfel bodennah: Amsel, Drosseln, Rotkehlchen, Heckenbraunelle.
 Feine Sämereien und Distelsamen: Stieglitz, Zeisig.
 Mehrere Futterstellen in verschiedener Höhe, Wasser und Sträucher als Deckung helfen.</p></details>
       <details><summary>Vögeln helfen</summary><p>Futterstelle regelmäßig reinigen, kein Brot und nichts Gesalzenes füttern, Wasser täglich wechseln, Futterplatz für Katzen unzugänglich aufstellen, heimische Sträucher pflanzen.</p></details>
-      <details><summary>Persönliche Gartentipps</summary><p id="fuerdich">Sammle Beobachtungen, damit die Tipps zu deinem Garten passen.</p></details>
-      <details><summary>Sicherung und Umzug</summary><p>Die Sicherung enthält deine lokalen Einstellungen, Sichtungen, Notizen, Lerndaten und Archivfotos. Bewahre die JSON-Datei an einem sicheren Ort auf.</p><div class="reihe"><button id="raus" type="button">Sicherung speichern</button><label class="taste" for="rein">Sicherung laden</label><input id="rein" type="file" accept="application/json,.json" hidden></div><p id="sicherungsstand" role="status"></p></details>
     </div>
   </section>
 
@@ -134,8 +141,45 @@ Mehrere Futterstellen in verschiedener Höhe, Wasser und Sträucher als Deckung 
     <p id="aufnahmeleer" class="leeres-archiv">Noch keine Aufnahmen. Sobald die Vogelkamera ein Foto macht, erscheint es hier.</p>
     <div id="galerie"></div>
   </section>
+  </section>
+
+  <section class="app-screen" id="screen-profil" aria-label="Profil" hidden>
+    <div class="profilkopf"><div class="profilmarke">✳</div><div><p class="rubrik">Dein Feldbuch</p><h1>Deine Entdeckungen</h1><p>Alles, was du draußen gesammelt hast.</p></div></div>
+    <div class="profilzahlen">
+      <article><strong id="profilArten">0</strong><span>Arten entdeckt</span></article>
+      <article><strong id="profilBesuche">0</strong><span>Beobachtungen</span></article>
+      <article><strong id="profilOrte">0</strong><span>Fundorte</span></article>
+    </div>
+    <section class="profilbereich" aria-labelledby="abzeichenTitel">
+      <div class="profilbereich-kopf"><div><p class="rubrik">Kleine Meilensteine</p><h2 id="abzeichenTitel">Deine Abzeichen</h2></div><button id="profilAbzeichenTaste" type="button" aria-label="Abzeichen ansehen">Alle ansehen <svg class="icon"><use href="#i-rechts"/></svg></button></div>
+      <div class="abzeichen-vorschau" id="abzeichenVorschau"></div>
+    </section>
+    <section class="profilbereich" aria-labelledby="fundortTitel">
+      <div class="profilbereich-kopf"><div><p class="rubrik">Draußen unterwegs</p><h2 id="fundortTitel">Deine Fundorte</h2></div><span class="lokalhinweis">Nur auf diesem Gerät</span></div>
+      <div class="ortkarte" id="fundortkarte">
+        <svg viewBox="0 0 640 250" role="img" aria-label="Schematische Karte deiner Fundorte"><path class="kartenweg" d="M-20 174 C75 124 105 205 198 151 S328 69 393 125 518 192 665 85"/><path class="kartenweg fein" d="M20 36 C132 95 153 38 237 78 S355 188 435 168 543 56 654 126"/><path class="kartenweg fein" d="M83 250 C125 191 117 153 155 102 S249 32 291 -10"/><path class="kartenweg fein" d="M473 264 C447 201 492 162 481 115 S523 44 575 -10"/><g id="fundortpunkte"></g></svg>
+        <div class="kartenkompass" aria-hidden="true">N</div><p id="fundortleer">Trage bei einem Fund einen Ort ein oder ergänze deinen ungefähren Standort.</p>
+      </div>
+      <ul class="fundortliste" id="fundortliste"></ul>
+      <p class="datenschutz-hinweis">Ein Standort wird nur gespeichert, wenn du ihn beim Eintragen hinzufügst. Die Position wird grob gerundet und nicht an einen Kartendienst gesendet.</p>
+    </section>
+    <section class="profilbereich profil-einstellungen" aria-labelledby="einstellungenTitel">
+      <div class="profilbereich-kopf"><div><p class="rubrik">Deine App</p><h2 id="einstellungenTitel">Einstellungen & Hilfe</h2></div></div>
+      <div class="tipps">
+        <details><summary>Benachrichtigung aufs andere Handy</summary><p>App „ntfy“ installieren, dort einen schwer erratbaren Kanalnamen abonnieren und hier denselben eintragen. Gesendet wird nur der Artname.</p><input id="kanal" aria-label="Kanalname" placeholder="Kanalname"></details>
+        <details><summary>Persönliche Gartentipps</summary><p id="fuerdich">Sammle Beobachtungen, damit die Tipps zu deinem Garten passen.</p></details>
+        <details><summary>Sicherung und Umzug</summary><p>Die Sicherung enthält deine lokalen Einstellungen, Sichtungen, Notizen, Lerndaten und Archivfotos. Bewahre die JSON-Datei an einem sicheren Ort auf.</p><div class="reihe"><button id="raus" type="button">Sicherung speichern</button><label class="taste" for="rein">Sicherung laden</label><input id="rein" type="file" accept="application/json,.json" hidden></div><p id="sicherungsstand" role="status"></p></details>
+      </div>
+    </section>
+  </section>
 </main>
 <footer class="rahmen rueckseite"><span>Vogelbuch <b>·</b> Gartenedition</span><a href="#start">Nach oben ↑</a></footer>
+<nav class="tabbar" aria-label="Hauptnavigation">
+  <button class="tabbar-eintrag aktiv" type="button" data-app-tab="album" aria-current="page"><svg class="icon"><use href="#i-buch"/></svg><span>Album</span></button>
+  <button class="tabbar-eintrag" type="button" data-app-tab="entdecken"><svg class="icon"><use href="#i-kamera"/></svg><span>Entdecken</span></button>
+  <button class="tabbar-plus" type="button" id="quickAdd" aria-label="Neuen Fund eintragen"><svg class="icon"><use href="#i-plus"/></svg></button>
+  <button class="tabbar-eintrag" type="button" data-app-tab="profil"><svg class="icon"><use href="#i-abzeichen"/></svg><span>Profil</span></button>
+</nav>
 <button id="dunkel" type="button" style="display:none">Läuft weiter. Tippen zum Aufwecken.</button>
 <dialog id="gross" aria-label="Aufnahme ansehen">
   <div id="inhalt"></div>
@@ -151,13 +195,22 @@ Mehrere Futterstellen in verschiedener Höhe, Wasser und Sträucher als Deckung 
 
 <dialog id="sichtungsdialog" aria-labelledby="sichtungstitel">
   <button class="dialog-zu" type="button" data-schliessen aria-label="Schließen"><svg class="icon"><use href="#i-schliessen"/></svg></button>
-  <p class="rubrik"><span></span> Feldnotiz</p>
-  <h2 id="sichtungstitel">Sichtung eintragen</h2>
-  <p>Welchen Vogel hast du gesehen? Du kannst eine Art auch ohne Foto sammeln.</p>
+  <p class="rubrik">Feldnotiz</p>
+  <h2 id="sichtungstitel">Neuen Fund eintragen</h2>
+  <p>Halte deine Beobachtung fest. Ein Foto ist optional.</p>
   <form id="sichtungsformular">
+    <label for="sichtungssuche">Vogel suchen</label>
+    <input id="sichtungssuche" type="search" placeholder="Name eingeben …" autocomplete="off">
     <label for="gesehen">Vogelart</label>
     <select id="gesehen" required><option value="">Art auswählen …</option></select>
-    <button class="haupt" type="submit" id="eintragen"><svg class="icon"><use href="#i-plus"/></svg>Sichtung speichern</button>
+    <label for="sichtungsdatum">Datum und Uhrzeit</label>
+    <input id="sichtungsdatum" type="datetime-local" required>
+    <label for="sichtungsort">Ort <span class="optional">optional</span></label>
+    <div class="ort-eingabe"><input id="sichtungsort" type="text" placeholder="Park, Garten …"><button id="ortAutomatisch" type="button">Standort ergänzen</button></div>
+    <input id="sichtungsLat" type="hidden"><input id="sichtungsLon" type="hidden">
+    <p id="ortstatus" class="ortstatus" role="status">Der Standort wird nur auf Wunsch und grob gerundet gespeichert.</p>
+    <label class="foto-ablage" for="sichtungsfoto"><svg class="icon"><use href="#i-bilder"/></svg><span id="sichtungsfotoName">Foto hinzufügen <small>JPG, PNG oder HEIC</small></span><input id="sichtungsfoto" type="file" accept="image/*" capture="environment"></label>
+    <button class="haupt fund-speichern" type="submit" id="eintragen"><svg class="icon"><use href="#i-plus"/></svg>Ins Album kleben</button>
   </form>
 </dialog>
 <dialog id="kartendialog" aria-labelledby="kartentitel">
@@ -169,7 +222,7 @@ Mehrere Futterstellen in verschiedener Höhe, Wasser und Sträucher als Deckung 
   <p class="rubrik"><span></span> Meilensteine</p><h2 id="abzeichentitel">Deine Abzeichen</h2>
   <ul id="abzeichen"></ul>
 </dialog>
-<script src="./album.js"></script>
+<script src="./album.js?v=4"></script>
 <script>
 const $=s=>document.querySelector(s);
 const video=$('video'),zone=$('#zone'),status=t=>$('#status').textContent=t;
@@ -601,10 +654,65 @@ function album(){
     return [name,{besuche:zahl(name),datum:new Date(+sichtungen[0][0]),foto:bild?fotos.get(+bild[0]).url:null}];
   }));
   sammelbuch.aktualisiere(daten,besuche.length,ab);
+  const vorschau=$('#abzeichenVorschau');
+  vorschau.replaceChildren(...ab.filter(([,verdient])=>verdient).slice(0,5).map(([name])=>{const badge=document.createElement('div');badge.className='abzeichen-chip';const rund=document.createElement('span');rund.className='abzeichen-rund';rund.setAttribute('aria-hidden','true');rund.textContent='✳';const label=document.createElement('span');label.textContent=name;badge.append(rund,label);return badge}));
+  if(!vorschau.childElementCount){const leer=document.createElement('p');leer.className='badge-leer';leer.textContent='Dein erstes Abzeichen wartet auf dich – entdecke eine Vogelart.';vorschau.append(leer)}
+  $('#profilArten').textContent=gefunden.length;
+  $('#profilBesuche').textContent=besuche.length;
+  const fundorte=da.map(([id,m])=>({id,ort:(m.ort||'').trim(),lat:Number(m.lat),lon:Number(m.lon)})).filter(p=>p.ort||Number.isFinite(p.lat)&&Number.isFinite(p.lon));
+  const gruppiert=new Map();
+  fundorte.forEach(p=>{const key=p.ort||`${p.lat.toFixed(2)}, ${p.lon.toFixed(2)}`;const g=gruppiert.get(key)||{name:key,count:0,lat:p.lat,lon:p.lon};g.count++;gruppiert.set(key,g)});
+  const orter=[...gruppiert.values()];$('#profilOrte').textContent=orter.length;
+  $('#fundortleer').hidden=orter.length>0;
+  const koordinaten=orter.filter(o=>Number.isFinite(o.lat)&&Number.isFinite(o.lon));
+  const minLat=Math.min(...koordinaten.map(o=>o.lat)),maxLat=Math.max(...koordinaten.map(o=>o.lat)),minLon=Math.min(...koordinaten.map(o=>o.lon)),maxLon=Math.max(...koordinaten.map(o=>o.lon));
+  $('#fundortpunkte').replaceChildren(...orter.map((ort,index)=>{const kreis=document.createElementNS('http://www.w3.org/2000/svg','circle');kreis.setAttribute('class','kartenpunkt');kreis.setAttribute('r','9');const point=Number.isFinite(ort.lat)&&Number.isFinite(ort.lon)&&koordinaten.length>1?{x:36+(ort.lon-minLon)/(maxLon-minLon||1)*568,y:26+(maxLat-ort.lat)/(maxLat-minLat||1)*198}:{x:90+(index*83)%460,y:52+(index*59)%150};kreis.setAttribute('cx',String(point.x));kreis.setAttribute('cy',String(point.y));kreis.setAttribute('aria-label',`${ort.name}: ${ort.count} Funde`);return kreis}));
+  $('#fundortliste').replaceChildren(...orter.slice(0,8).map(ort=>{const li=document.createElement('li');li.append(document.createElement('span'));li.lastChild.textContent=ort.name;const zahl=document.createElement('small');zahl.textContent=`${ort.count} ${ort.count===1?'Fund':'Funde'}`;li.append(zahl);return li}));
+  filterAlbum();
   const saison=new Date().getMonth();const tipp=saison<2||saison===11?'Im Winter helfen energiereiche Sonnenblumenkerne, Fettfutter und eisfreies Wasser.':saison<5?'Im Frühling Nistkästen anbieten und Hecken während der Brutzeit in Ruhe lassen.':saison<8?'Im Sommer ist eine flache, täglich gereinigte Wasserschale besonders hilfreich.':'Im Herbst Samenstände stehen lassen und Laub- oder Reisighaufen als Deckung anbieten.';const haeufig=[...gefunden].sort((a,b)=>zahl(b[0])-zahl(a[0]))[0];const fehlt=ARTEN.find(a=>['Rotkehlchen','Stieglitz','Kleiber','Buntspecht','Amsel','Blaumeise'].includes(a[0])&&!zahl(a[0]));$('#fuerdich').textContent=tipp+(haeufig?`\n\nDein häufigster Gast ist ${haeufig[0]}. ${haeufig[7]}`:'')+(fehlt?`\n\nNoch nicht beobachtet: ${fehlt[0]}. Diese Art mag ${fehlt[6].toLowerCase()}.`:'');
 }
 
+let albumFilter='alle';
+function filterAlbum(){
+  const query=($('#albumSuche')?.value||'').trim().toLocaleLowerCase('de');let sichtbar=0;
+  document.querySelectorAll('#album .sammelkarte').forEach(card=>{
+    const habitat=card.dataset.lebensraum||'',discovered=card.dataset.entdeckt==='true';
+    const okFilter=albumFilter==='alle'||(albumFilter==='entdeckt'?discovered:habitat.includes(albumFilter.toLocaleLowerCase('de')));
+    card.hidden=!(okFilter&&(!query||card.dataset.vogelname.includes(query)||habitat.includes(query)));if(!card.hidden)sichtbar++;
+  });
+  document.querySelectorAll('#album .listengruppe').forEach(group=>group.hidden=!group.querySelector('.sammelkarte:not([hidden])'));
+  let leer=$('#albumLeer');if(!leer){leer=document.createElement('p');leer.id='albumLeer';leer.className='album-leer';$('#album').after(leer)}
+  leer.hidden=sichtbar>0;leer.textContent=query?'Keine passenden Vögel gefunden.':'In diesem Filter gibt es noch keine Funde.';
+}
+document.querySelectorAll('[data-app-tab]').forEach(button=>button.addEventListener('click',()=>{
+  const tab=button.dataset.appTab;document.querySelectorAll('.app-screen').forEach(screen=>screen.hidden=screen.id!==`screen-${tab}`);
+  document.querySelectorAll('[data-app-tab]').forEach(item=>{const active=item===button;item.classList.toggle('aktiv',active);if(active)item.setAttribute('aria-current','page');else item.removeAttribute('aria-current')});
+  window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+}));
+$('#quickAdd').addEventListener('click',()=>document.querySelector('[data-sichtung]').click());
+$('#albumSuche').addEventListener('input',filterAlbum);
+document.querySelectorAll('[data-album-filter]').forEach(button=>button.addEventListener('click',()=>{
+  albumFilter=button.dataset.albumFilter;document.querySelectorAll('[data-album-filter]').forEach(item=>{const active=item===button;item.classList.toggle('aktiv',active);item.setAttribute('aria-pressed',String(active))});
+  if($('#album').hidden)$('#listenansicht').click();filterAlbum();
+}));
+$('#sichtungssuche').addEventListener('input',()=>{
+  const query=$('#sichtungssuche').value.trim().toLocaleLowerCase('de');[...$('#gesehen').options].forEach((option,index)=>{option.hidden=index>0&&!option.text.toLocaleLowerCase('de').includes(query)});
+  const match=[...$('#gesehen').options].find((option,index)=>index>0&&option.text.toLocaleLowerCase('de').startsWith(query));if(match)$('#gesehen').value=match.value;
+});
+$('#sichtungsfoto').addEventListener('change',()=>{const file=$('#sichtungsfoto').files?.[0];$('#sichtungsfotoName').innerHTML=file?`${file.name} <small>Wird beim Eintragen gespeichert</small>`:'Foto hinzufügen <small>JPG, PNG oder HEIC</small>'});
+$('#ortAutomatisch').addEventListener('click',()=>{
+  const output=$('#ortstatus');if(!navigator.geolocation){output.textContent='Standort ist in diesem Browser nicht verfügbar.';return}
+  output.textContent='Ungefährer Standort wird ermittelt …';
+  navigator.geolocation.getCurrentPosition(position=>{const lat=Math.round(position.coords.latitude*100)/100,lon=Math.round(position.coords.longitude*100)/100;$('#sichtungsLat').value=lat;$('#sichtungsLon').value=lon;if(!$('#sichtungsort').value.trim())$('#sichtungsort').value=`Standort (${lat.toFixed(2)}, ${lon.toFixed(2)})`;output.textContent='Ungefährer Standort ergänzt und nur lokal gespeichert.'},()=>{output.textContent='Standort nicht verfügbar. Du kannst den Ort einfach eintippen.'},{enableHighAccuracy:false,timeout:10000,maximumAge:300000});
+});
+window.addEventListener('vogelbuch:foto-feldnotiz',async event=>{
+  const {id,datei}=event.detail||{};if(!datei)return;
+  try{const blob=await fotoKomprimieren(datei,1920,.82);await speichereFoto(id,blob);zeige(id,blob);if(meta[id])meta[id].ohne=false;speichern();aktualisiereArchiv();album();$('#status').textContent='Fund und Foto wurden gespeichert.'}
+  catch{if(meta[id])meta[id].ohne=true;speichern();album();$('#status').textContent='Der Fund ist gespeichert, das Foto konnte nicht gespeichert werden. Prüfe den freien Gerätespeicher.'}
+});
+
 sammelbuch.start();
+$('#listenansicht').click();
 album();
 try{
   const o=indexedDB.open('vogel',1);
