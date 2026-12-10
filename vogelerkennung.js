@@ -79,7 +79,7 @@ export async function ladeVogelerkennung(arten) {
 
     const name = namen[top];
     const vorschlag = katalog.get(name) || katalog.get(name.split(' ').slice(0, 2).join(' '));
-    const art = gelernt || (vorschlag && sicherheit >= 0.6 && sicherheit - zweitwert >= 0.15 ? vorschlag : '');
+    const art = gelernt || (vorschlag && sicherheit >= 0.32 && sicherheit - zweitwert >= 0.08 ? vorschlag : '');
     return { art, vorschlag: vorschlag || name, p, ausserhalb: !vorschlag, gelernt: !!gelernt };
   };
 
