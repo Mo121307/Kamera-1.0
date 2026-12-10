@@ -1,5 +1,5 @@
 :root {
-  color-scheme: light;
+  color-scheme: light dark;
   --grund: #f7f5ed;
   --papier: #fdfbf4;
   --tinte: #23382e;
@@ -29,6 +29,7 @@ a { color: inherit; text-decoration: none; }
 button.haupt { background: var(--wald); border-color: var(--wald); color: var(--papier); }
 button.haupt:not(:disabled):hover { background: #2a5140; border-color: #2a5140; }
 button.haupt, .taste { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; }
+.taste { background: var(--papier); border: 1px solid var(--linie); border-radius: 8px; padding: .6rem .9rem; font-weight: 700; cursor: pointer; }
 h1, h2, h3, p { margin: 0; }
 h1, h2, h3 { font-family: var(--anzeige); font-weight: 600; }
 .rahmen { width: min(1176px, calc(100% - 80px)); margin-inline: auto; }
@@ -237,6 +238,7 @@ dialog p:not(.rubrik) { margin-top: 10px; }
 }
 
 @media (max-width: 650px) {
+  body { padding-bottom: env(safe-area-inset-bottom); }
   .rahmen { width: calc(100% - 28px); }
   .kopfzeile { grid-template-columns: 1fr; justify-items: center; min-height: auto; gap: 8px; padding-top: 10px; padding-bottom: 7px; }
   .marke img { width: 33px; height: 33px; }
@@ -244,6 +246,10 @@ dialog p:not(.rubrik) { margin-top: 10px; }
   .marke small { margin-top: 4px; }
   .navigation { justify-content: center; }
   .navigation a { padding: 6px 9px; font-size: 12px; gap: 5px; }
+  .navigation a { min-height: 42px; }
+  button, .taste, select { min-height: 42px; }
+  .reihe { flex-wrap: wrap; }
+  .kamerasteuerung .reihe > button { flex: 1 1 auto; }
   .titelbild { margin-top: 15px; min-height: initial; }
   .titelillustration { inset: auto 0 0 auto; width: max(130%, 540px); }
   .titelillustration img { height: auto; }
@@ -289,4 +295,24 @@ dialog p:not(.rubrik) { margin-top: 10px; }
   html { scroll-behavior: auto; }
   .sammelkarte { transition: none; }
   .sammelkarte:hover { transform: none; }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root { --grund: #171b16; --tinte: #e6eadf; --dezent: #bac2b2; --linie: #3d4739; --wald: #274c37; --moos: #b7c5ad; }
+  body, .kopf, .fortschritt, .listengruppe, .tipps details, .erkennungsfeld { background-color: var(--grund); }
+  .kopf, .fortschritt, .listengruppe, .tipps details, .erkennungsfeld, .kamerapanel { border-color: var(--linie); }
+  button, .taste, select, input:not([type=checkbox], [type=range]), textarea { background-color: #222820; border-color: #596451; color: var(--tinte); }
+  button.haupt { background: #315d43; border-color: #557a5f; color: #fffdf4; }
+  .navigation a:hover, .navigation a[aria-current] { background: #29372a; color: #dce8d5; }
+  .plakette { background: #29372a; color: #dce8d5; }
+  .fortschritt-abzeichen .plakette { background: #403925; color: #f0d998; }
+  .ansichten { background: #20251e; border-color: var(--linie); }
+  .ansichten button[aria-pressed=true] { background: #30382e; border-color: #56624e; color: #f1f0e5; }
+  .meldung:not(:empty) { background: #29372a; color: #dce8d5; }
+  .listenzeile:hover { background: #2a3128; }
+  .sammelkarte { background: #eee8d7; color: #344331; }
+  .sammelkarte.entdeckt { background: #fff8e6; color: #344331; }
+  .kartenbild { background-color: #d7ddcb; }
+  .tipps summary, .blatt-rubrik, .folio { color: #715e3d; }
+  dialog { background: #20261f; color: var(--tinte); }
 }
