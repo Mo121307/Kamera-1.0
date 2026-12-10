@@ -92,7 +92,7 @@ const sammelbuch = (() => {
     const illustration = $('.titelillustration img');
     const originalbild = () => {
       illustration.parentElement.querySelector('source')?.remove();
-      illustration.src = '/img/waldvogel.webp';
+      illustration.src = './img/waldvogel.webp';
     };
     if (illustration.complete && !illustration.naturalWidth) originalbild();
     else illustration.addEventListener('error', originalbild, { once: true });
