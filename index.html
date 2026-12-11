@@ -111,7 +111,7 @@
   <section class="werkstatt" id="vogelkamera" aria-labelledby="kameratitel">
     <div class="abschnittskopf"><div><p class="rubrik">Am Futterplatz</p><h2 id="kameratitel">Vogelkamera</h2><p>Die App erkennt Vögel im Kamerabild und wählt aus einer kurzen Serie die schärfste Aufnahme.</p></div></div>
     <div class="kamerapanel">
-      <div id="sucher"><div class="sucherhinweis" aria-hidden="true"><svg class="icon"><use href="#i-kamera"/></svg></div><video playsinline muted autoplay aria-label="Livebild der Vogelkamera"></video><span class="sucher-live" aria-hidden="true">● LIVE</span><span id="vogelLive" class="vogel-live" hidden>Vogel erkannt</span></div>
+      <div id="sucher"><div class="sucherhinweis" aria-hidden="true"><svg class="icon"><use href="#i-kamera"/></svg></div><video playsinline muted autoplay aria-label="Livebild der Vogelkamera"></video><span class="sucher-live" aria-hidden="true">● LIVE</span><span id="vogelLive" class="vogel-live" hidden>Vogel erkannt</span><span id="vogelRahmen" class="vogel-rahmen" hidden></span></div>
       <div class="kamerasteuerung">
         <p id="status" role="status">Tippe auf „Kamera einschalten“.</p>
         <div class="reihe"><button class="haupt" id="kamera">Kamera einschalten</button><button id="los" disabled>Überwachung starten</button><button id="foto" disabled><svg class="icon" aria-hidden="true"><use href="#i-kamera"/></svg>Foto aufnehmen</button></div>
@@ -439,15 +439,19 @@ async function pruefeLiveVogel(){
   try{
     const funde=await vogelModell.detect(video,5,.32);
     const vogel=funde.filter(f=>f.class==='bird').sort((a,b)=>b.score-a.score)[0];
-    const anzeige=$('#vogelLive');
+    const anzeige=$('#vogelLive'),rahmen=$('#vogelRahmen');
     if(vogel&&vogel.score>=.32){
       const [x,y,w,h]=vogel.bbox;
       box={x:x/video.videoWidth,y:y/video.videoHeight,w:w/video.videoWidth,h:h/video.videoHeight};
-      letzteVogelSichtung=Date.now();
+      rahmen.style.left=(video.offsetLeft+x/video.videoWidth*video.clientWidth)+'px';
+      rahmen.style.top=(video.offsetTop+y/video.videoHeight*video.clientHeight)+'px';
+      rahmen.style.width=(w/video.videoWidth*video.clientWidth)+'px';
+      rahmen.style.height=(h/video.videoHeight*video.clientHeight)+'px';
+      rahmen.hidden=false;letzteVogelSichtung=Date.now();
       anzeige.hidden=false;
       if(!besuch)starteBesuch();
       fokussiereVogel(box);
-    }else anzeige.hidden=true;
+    }else{anzeige.hidden=true;rahmen.hidden=true;}
   }catch(e){}
   finally{livePruefungLaeuft=false;if(aktiv&&vogelModell)setTimeout(pruefeLiveVogel,1400)}
 }
