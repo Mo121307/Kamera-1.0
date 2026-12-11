@@ -43,7 +43,7 @@ h1, h2, h3 { font-family: var(--anzeige); font-weight: 600; }
 
 .kopf { background: #fbf9f2; border-bottom: 1px solid #e9e4d7; }
 .kopfzeile { min-height: 70px; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 18px; }
-.kopfzeile #teilen { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 8px 13px; border-color: #d8dfd3; border-radius: 999px; background: #edf2e9; color: #355a41; font-size: 13px; }
+.kopfzeile #teilen { display: inline-flex; align-items: center; justify-self: end; width: max-content; flex: 0 0 auto; gap: 8px; min-height: 42px; padding: 8px 13px; border-color: #d8dfd3; border-radius: 999px; background: #edf2e9; color: #355a41; font-size: 13px; }
 .kopfzeile #teilen:hover { background: #e2ecdf; border-color: #b7c8b3; }
 .teilmeldung { min-height: 0; color: #49624d; text-align: right; font-size: 12px; }
 .teilmeldung { overflow-wrap: anywhere; }
