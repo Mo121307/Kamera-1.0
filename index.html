@@ -109,7 +109,7 @@
 
   <section class="app-screen" id="screen-entdecken" aria-label="Entdecken" hidden>
   <section class="werkstatt" id="vogelkamera" aria-labelledby="kameratitel">
-    <div class="abschnittskopf"><div><p class="rubrik">Am Futterplatz</p><h2 id="kameratitel">Vogelkamera</h2><p>Die App erkennt Vögel im Kamerabild und wählt aus einer kurzen Serie die schärfste Aufnahme.</p></div></div>
+    <div class="abschnittskopf"><div><p class="rubrik">Am Futterplatz</p><h2 id="kameratitel">Vogelkamera</h2><p>Die Kamera begleitet jeden Vogelbesuch mit zeitlich verteilten Momentaufnahmen und wählt das schärfste Foto.</p></div></div>
     <div class="kamerapanel">
       <div id="sucher"><div class="sucherhinweis" aria-hidden="true"><svg class="icon"><use href="#i-kamera"/></svg></div><video playsinline muted autoplay aria-label="Livebild der Vogelkamera"></video><span class="sucher-live" aria-hidden="true">● LIVE</span><span id="vogelLive" class="vogel-live" hidden>Vogel erkannt</span><span id="vogelRahmen" class="vogel-rahmen" hidden></span></div>
       <div class="kamerasteuerung">
@@ -403,7 +403,7 @@ setInterval(()=>{
       n++;const x=i%80,y=i/80|0;x0=Math.min(x0,x);x1=Math.max(x1,x+1);y0=Math.min(y0,y);y1=Math.max(y1,y+1)}
     if(n>5){
       const bewegungsfeld={x:(x0+x1)/160,y:(y0+y1)/120,w:(x1-x0)/80,h:(y1-y0)/60};
-      if(!vogelModell)box=bewegungsfeld;
+      if($('#vogelLive').hidden)box=bewegungsfeld;
       letzteVogelSichtung=Date.now();
       if(!besuch)starteBesuch();
     }
@@ -462,7 +462,7 @@ function starteBesuch(){
   nehmeBesuchsbild();
 }
 async function nehmeBesuchsbild(){
-  if(!besuch||besuch.aufnahmeLaeuft||!video.videoWidth||!aktiv)return;
+  if(!besuch||besuch.aufnahmeLaeuft||belegt||!video.videoWidth||!aktiv)return;
   const sitzung=besuch;
   if(sitzung.serie.length>=+$('#fotoAnzahl').value)return;
   sitzung.aufnahmeLaeuft=true;
@@ -547,7 +547,7 @@ async function knipsen(bewegung){
 async function finalisiereBesuch(){
   const sitzung=besuch;
   if(!sitzung||sitzung.aufnahmeLaeuft)return;
-  besuch=null;$('#vogelLive').hidden=true;
+  besuch=null;$('#vogelLive').hidden=true;$('#vogelRahmen').hidden=true;
   if(!sitzung.serie.length){status('Vogelbesuch beendet. Es war kein verwertbares Foto dabei.');return}
   const serie=sitzung.serie.sort((a,b)=>b.schaerfe-a.schaerfe);
   status('Besuch beendet. Die besten Momente werden geprüft …');
@@ -563,16 +563,18 @@ async function finalisiereBesuch(){
     return;
   }
   const ausgewaehlt=$('#serienfotos').checked?serie:[serie[0]],startId=Date.now(),ids=[];
-  for(let index=0;index<ausgewaehlt.length;index++){
-    const aufnahme=ausgewaehlt[index],id=startId+index;
-    let blob=aufnahme.kiBlob||await fotoKomprimieren(aufnahme.blob);
-    try{await speichereFoto(id,blob)}catch(fehler){
-      try{blob=await fotoKomprimieren(blob,2560,.86);await speichereFoto(id,blob)}
-      catch(zweiterFehler){throw new Error(zweiterFehler?.name==='QuotaExceededError'?'Der Gerätespeicher ist voll. Bitte lösche alte Aufnahmen oder exportiere sie.':'Der Browser konnte das Foto nicht speichern.')}
+  try{
+    for(let index=0;index<ausgewaehlt.length;index++){
+      const aufnahme=ausgewaehlt[index],id=startId+index;
+      let blob=aufnahme.kiBlob||await fotoKomprimieren(aufnahme.blob);
+      try{await speichereFoto(id,blob)}catch(fehler){
+        try{blob=await fotoKomprimieren(blob,2560,.86);await speichereFoto(id,blob)}
+        catch(zweiterFehler){throw new Error(zweiterFehler?.name==='QuotaExceededError'?'Der Gerätespeicher ist voll. Bitte lösche alte Aufnahmen oder exportiere sie.':'Der Browser konnte das Foto nicht speichern.')}
+      }
+      zeige(id,blob);ids.push(id);
+      if(ergebnis)meta[id]={...ergebnis,schaerfe:Math.round(aufnahme.schaerfe||0)};
     }
-    zeige(id,blob);ids.push(id);
-    if(ergebnis)meta[id]={...ergebnis,schaerfe:Math.round(aufnahme.schaerfe||0)};
-  }
+  }catch(fehler){status(fehler?.message||'Die Momentaufnahmen konnten nicht gespeichert werden.');return}
   if(ids.length>1&&fotos.get(ids[0])?.img)$('#galerie').prepend(fotos.get(ids[0]).img);
   fingerMerken(artName,hash);
   if(ergebnis){speichern();album()}
