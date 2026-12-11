@@ -885,8 +885,10 @@ function album(){
     if(m.besuchId){
       const schluessel=m.art+':'+m.besuchId;
       if(!erkannteBesuche.has(schluessel)){besuche.push([Number(m.besuchId),m.art]);erkannteBesuche.add(schluessel)}
-    }else if(!letzte[m.art]||Number(id)-letzte[m.art]>300000)besuche.push([+id,m.art]);
-    letzte[m.art]=+id;
+    }else{
+      if(!letzte[m.art]||Number(id)-letzte[m.art]>300000)besuche.push([+id,m.art]);
+      letzte[m.art]=+id;
+    }
   }
   besuche.sort((a,b)=>a[0]-b[0]);
   const zahl=n=>besuche.filter(b=>b[1]===n).length;
