@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vogelbuch – Mein Vogelsammelbuch</title>
 <meta name="siteName" content="Vogelbuch">
-<meta name="siteDescription" content="Sammle deine Vogelbeobachtungen als Karten und blättere durch dein eigenes Vogelsammelbuch.">
-<meta name="description" content="Sammle deine Vogelbeobachtungen als Karten und blättere durch dein eigenes Vogelsammelbuch.">
+<meta name="siteDescription" content="Entdecke Gartenvögel, halte schöne Aufnahmen fest und sammle deine Beobachtungen im eigenen Vogelbuch.">
+<meta name="description" content="Entdecke Gartenvögel, halte schöne Aufnahmen fest und sammle deine Beobachtungen im eigenen Vogelbuch.">
 <meta property="og:site_name" content="Vogelbuch">
 <meta property="og:title" content="Vogelbuch – Mein Vogelsammelbuch">
-<meta property="og:description" content="Sammle deine Vogelbeobachtungen als Karten und blättere durch dein eigenes Vogelsammelbuch.">
+<meta property="og:description" content="Entdecke Gartenvögel, halte schöne Aufnahmen fest und sammle deine Beobachtungen im eigenen Vogelbuch.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Vogelbuch">
 <meta name="theme-color" content="#FAF6F0">
@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./album.css?v=9">
+<link rel="stylesheet" href="./album.css?v=10">
 </head>
 <body>
 <svg class="symbole" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
@@ -148,14 +148,32 @@ Mehrere Futterstellen in verschiedener Höhe, Wasser und Sträucher als Deckung 
   </section>
 
   <section class="app-screen" id="screen-profil" aria-label="Profil" hidden>
-    <div class="profilkopf"><div class="profilmarke">✳</div><div><p class="rubrik">Dein Feldbuch</p><h1>Deine Entdeckungen</h1><p>Alles, was du draußen gesammelt hast.</p></div></div>
+    <header class="profilkopf">
+      <img src="./img/waldvogel.webp" alt="" class="profilbild">
+      <div><p class="rubrik">Dein Gartenabenteuer</p><h1>Dein Vogelbuch</h1><p id="profilSpruch">Jede Beobachtung zählt. Schau, wer als Nächstes vorbeikommt.</p></div>
+    </header>
+    <section class="profilreise" aria-labelledby="profilReiseTitel">
+      <div class="profilbereich-kopf"><div><p class="rubrik">Deine Sammelreise</p><h2 id="profilReiseTitel">Schon <span id="profilArtenKurz">0</span> von 104 Arten entdeckt</h2></div><span class="reisezeichen" aria-hidden="true">✦</span></div>
+      <progress id="profilFortschritt" value="0" max="104" aria-label="Sammelfortschritt"></progress>
+      <p id="profilNaechsterSchritt">Deine erste Entdeckung wartet gleich ums Haus.</p>
+      <button class="profil-aktion" type="button" data-go-tab="album"><svg class="icon"><use href="#i-buch"/></svg>Im Album stöbern</button>
+    </section>
     <div class="profilzahlen">
-      <article><strong id="profilArten">0</strong><span>Arten entdeckt</span></article>
-      <article><strong id="profilBesuche">0</strong><span>Beobachtungen</span></article>
-      <article><strong id="profilOrte">0</strong><span>Fundorte</span></article>
+      <article><span class="profilzahl-icon" aria-hidden="true">🐦</span><strong id="profilArten">0</strong><span>Arten entdeckt</span></article>
+      <article><span class="profilzahl-icon" aria-hidden="true">📷</span><strong id="profilFotos">0</strong><span>Aufnahmen</span></article>
+      <article><span class="profilzahl-icon" aria-hidden="true">🌿</span><strong id="profilBesuche">0</strong><span>Beobachtungen</span></article>
+      <article><span class="profilzahl-icon" aria-hidden="true">📍</span><strong id="profilOrte">0</strong><span>Fundorte</span></article>
     </div>
+    <section class="profilbereich" aria-labelledby="profilLetzteTitel">
+      <div class="profilbereich-kopf"><div><p class="rubrik">Deine Feldnotizen</p><h2 id="profilLetzteTitel">Zuletzt gesehen</h2></div><button type="button" data-go-tab="entdecken">Neue Beobachtung <svg class="icon"><use href="#i-rechts"/></svg></button></div>
+      <ul class="profil-letzte" id="profilLetzte"><li class="profil-leer">Deine ersten Beobachtungen erscheinen hier.</li></ul>
+    </section>
+    <section class="profilbereich profil-tageskarte" aria-labelledby="profilTippTitel">
+      <div class="profilbereich-kopf"><div><p class="rubrik">Eine kleine Idee für heute</p><h2 id="profilTippTitel">So wird dein Garten vogelfreundlich</h2></div><span class="tippzeichen" aria-hidden="true">🌱</span></div>
+      <p id="fuerdich">Lass heimische Sträucher und Samenstände stehen. Sie bieten Nahrung und Schutz.</p>
+    </section>
     <section class="profilbereich" aria-labelledby="abzeichenTitel">
-      <div class="profilbereich-kopf"><div><p class="rubrik">Kleine Meilensteine</p><h2 id="abzeichenTitel">Deine Abzeichen</h2></div><button id="profilAbzeichenTaste" type="button" aria-label="Abzeichen ansehen">Alle ansehen <svg class="icon"><use href="#i-rechts"/></svg></button></div>
+      <div class="profilbereich-kopf"><div><p class="rubrik">Kleine Meilensteine</p><h2 id="abzeichenTitel">Deine Abzeichen</h2></div><button id="profilAbzeichenTaste" type="button" aria-label="Alle Abzeichen ansehen">Alle ansehen <svg class="icon"><use href="#i-rechts"/></svg></button></div>
       <div class="abzeichen-vorschau" id="abzeichenVorschau"></div>
     </section>
     <section class="profilbereich" aria-labelledby="fundortTitel">
@@ -168,12 +186,19 @@ Mehrere Futterstellen in verschiedener Höhe, Wasser und Sträucher als Deckung 
       <p class="datenschutz-hinweis">Ein Standort wird nur gespeichert, wenn du ihn beim Eintragen hinzufügst. Die Position wird grob gerundet und nicht an einen Kartendienst gesendet.</p>
     </section>
     <section class="profilbereich profil-einstellungen" aria-labelledby="einstellungenTitel">
-      <div class="profilbereich-kopf"><div><p class="rubrik">Deine App</p><h2 id="einstellungenTitel">Einstellungen & Hilfe</h2></div></div>
-      <div class="tipps">
-        <details><summary>Benachrichtigung aufs andere Handy</summary><p>App „ntfy“ installieren, dort einen schwer erratbaren Kanalnamen abonnieren und hier denselben eintragen. Gesendet wird nur der Artname.</p><input id="kanal" aria-label="Kanalname" placeholder="Kanalname"></details>
-        <details><summary>Persönliche Gartentipps</summary><p id="fuerdich">Sammle Beobachtungen, damit die Tipps zu deinem Garten passen.</p></details>
-        <details><summary>Sicherung und Umzug</summary><p>Die Sicherung enthält deine lokalen Einstellungen, Sichtungen, Notizen, Lerndaten und Archivfotos. Bewahre die JSON-Datei an einem sicheren Ort auf.</p><div class="reihe"><button id="raus" type="button">Sicherung speichern</button><label class="taste" for="rein">Sicherung laden</label><input id="rein" type="file" accept="application/json,.json" hidden></div><p id="sicherungsstand" role="status"></p></details>
+      <div class="profilbereich-kopf"><div><p class="rubrik">Alles an einem Ort</p><h2 id="einstellungenTitel">Einstellungen & Hilfe</h2><p>Mach das Vogelbuch passend für dich und deine Familie.</p></div></div>
+      <div class="profil-kurzwege">
+        <button class="profil-einstellkarte" type="button" data-go-tab="entdecken"><span aria-hidden="true">📷</span><span><strong>Kamera & Fotos</strong><small>Bildzahl, Erkennung und Aufnahme-Pause</small></span><svg class="icon"><use href="#i-rechts"/></svg></button>
+        <button class="profil-einstellkarte" type="button" data-sichtung><span aria-hidden="true">📝</span><span><strong>Fund eintragen</strong><small>Eine Beobachtung von Hand ergänzen</small></span><svg class="icon"><use href="#i-rechts"/></svg></button>
       </div>
+      <div class="hilfekarten">
+        <details class="hilfeeintrag"><summary><span aria-hidden="true">🔔</span><span><strong>Meldung auf ein anderes Gerät</strong><small>Erfahre, welche Art am Futterhaus war</small></span></summary><p>Mit einem privaten ntfy-Kanal kannst du den Artnamen an ein zweites Gerät schicken. Installiere ntfy dort, abonniere einen eigenen schwer zu erratenden Kanalnamen und trage denselben Namen hier ein. Es wird nur der erkannte Artname gesendet.</p><label for="kanal">Dein Kanalname</label><input id="kanal" aria-label="Kanalname" placeholder="Privater Kanalname"></details>
+        <details class="hilfeeintrag"><summary><span aria-hidden="true">🧰</span><span><strong>Sicherung & Gerätewechsel</strong><small>Fotos und Beobachtungen mitnehmen</small></span></summary><p>Die Sicherung enthält deine Einstellungen, Beobachtungen, Notizen, Lerndaten und Archivfotos. Speichere sie regelmäßig an einem sicheren Ort. Auf dem neuen Gerät kannst du sie hier wieder laden; vorhandene Einträge werden ergänzt.</p><div class="reihe"><button class="haupt" id="raus" type="button">Sicherung speichern</button><label class="taste" for="rein">Sicherung laden</label><input id="rein" type="file" accept="application/json,.json" hidden></div><p id="sicherungsstand" role="status"></p></details>
+        <details class="hilfeeintrag"><summary><span aria-hidden="true">📶</span><span><strong>Die Kamera startet nicht?</strong><small>Die häufigsten Lösungen</small></span></summary><ul><li>Öffne das Vogelbuch über die GitHub-Pages-Adresse mit „https“.</li><li>Erlaube den Kamerazugriff in den Einstellungen deines Browsers.</li><li>Lass die Seite geöffnet, während die Kamera beobachtet.</li><li>Bei wenig Licht helfen eine feste Halterung und eine helle Futterstelle.</li></ul></details>
+        <details class="hilfeeintrag"><summary><span aria-hidden="true">🔎</span><span><strong>Wie funktioniert die Bestimmung?</strong><small>Tipps für gute Erkennung</small></span></summary><p>Gib dem Modell beim ersten Start einen Moment zum Laden. Eine ruhige Kamera, genügend Licht und ein gut sichtbarer Vogel helfen. Prüfe unsichere Vorschläge im Archiv und korrigiere sie dort – so bleibt deine Sammlung verlässlich.</p></details>
+        <details class="hilfeeintrag"><summary><span aria-hidden="true">🪶</span><span><strong>Was füttere ich am besten?</strong><small>Gut für Vögel und den Garten</small></span></summary><p>Passendes Körner- und Fettfutter, frisches Wasser und heimische Sträucher helfen vielen Gartenvögeln. Bitte kein Brot und keine gesalzenen Speisen anbieten. Reinige Futterstelle und Wasserschale regelmäßig.</p></details>
+      </div>
+      <p class="datenschutz-hinweis">Deine Fotos, Notizen und Beobachtungen bleiben in diesem Browser. Für ein anderes Gerät brauchst du eine Sicherung.</p>
     </section>
   </section>
 </main>
@@ -226,7 +251,7 @@ Mehrere Futterstellen in verschiedener Höhe, Wasser und Sträucher als Deckung 
   <p class="rubrik"><span></span> Meilensteine</p><h2 id="abzeichentitel">Deine Abzeichen</h2>
   <ul id="abzeichen"></ul>
 </dialog>
-<script src="./album.js?v=9"></script>
+<script src="./album.js?v=10"></script>
 <script>
 const $=s=>document.querySelector(s);
 const video=$('video'),status=t=>$('#status').textContent=t;
@@ -774,21 +799,47 @@ function album(){
   }));
   sammelbuch.aktualisiere(daten,besuche.length,ab);
   const vorschau=$('#abzeichenVorschau');
-  vorschau.replaceChildren(...ab.filter(([,verdient])=>verdient).slice(0,5).map(([name])=>{const badge=document.createElement('div');badge.className='abzeichen-chip';const rund=document.createElement('span');rund.className='abzeichen-rund';rund.setAttribute('aria-hidden','true');rund.textContent='✳';const label=document.createElement('span');label.textContent=name;badge.append(rund,label);return badge}));
-  if(!vorschau.childElementCount){const leer=document.createElement('p');leer.className='badge-leer';leer.textContent='Dein erstes Abzeichen wartet auf dich – entdecke eine Vogelart.';vorschau.append(leer)}
+  vorschau.replaceChildren(...ab.filter(([,verdient])=>verdient).slice(0,5).map(([name])=>{const badge=document.createElement('div');badge.className='abzeichen-chip';const rund=document.createElement('span');rund.className='abzeichen-rund';rund.setAttribute('aria-hidden','true');rund.textContent='✦';const label=document.createElement('span');label.textContent=name;badge.append(rund,label);return badge}));
+  if(!vorschau.childElementCount){const leer=document.createElement('p');leer.className='badge-leer';leer.textContent='Dein erstes Abzeichen wartet auf deine erste Entdeckung.';vorschau.append(leer)}
   $('#profilArten').textContent=gefunden.length;
+  $('#profilArtenKurz').textContent=gefunden.length;
+  $('#profilFortschritt').max=ARTEN.length;
+  $('#profilFortschritt').value=gefunden.length;
+  $('#profilFortschritt').setAttribute('aria-valuetext',`${gefunden.length} von ${ARTEN.length} Arten entdeckt`);
   $('#profilBesuche').textContent=besuche.length;
+  $('#profilFotos').textContent=fotos.size;
   const fundorte=da.map(([id,m])=>({id,ort:(m.ort||'').trim(),lat:Number(m.lat),lon:Number(m.lon)})).filter(p=>p.ort||Number.isFinite(p.lat)&&Number.isFinite(p.lon));
   const gruppiert=new Map();
   fundorte.forEach(p=>{const key=p.ort||`${p.lat.toFixed(2)}, ${p.lon.toFixed(2)}`;const g=gruppiert.get(key)||{name:key,count:0,lat:p.lat,lon:p.lon};g.count++;gruppiert.set(key,g)});
   const orter=[...gruppiert.values()];$('#profilOrte').textContent=orter.length;
+  const naechsteArt=ARTEN.find(a=>!zahl(a[0]));
+  $('#profilSpruch').textContent=gefunden.length===0?'Jede Beobachtung zählt. Schau, wer als Nächstes vorbeikommt.':gefunden.length===ARTEN.length?'Du hast alle Arten gesammelt – was für eine tolle Entdeckungsreise!':`${gefunden.length} Arten sind schon Teil deiner Sammlung. Wer schaut heute noch vorbei?`;
+  $('#profilNaechsterSchritt').textContent=naechsteArt?`Dein nächster möglicher Neuzugang: ${naechsteArt[0]}. ${naechsteArt[7]}`:'Du hast alle Arten entdeckt. Halte weitere besondere Momente fest!';
+  const letzteListe=$('#profilLetzte');
+  const letzteBeobachtungen=[...besuche].reverse().slice(0,4);
+  if(letzteBeobachtungen.length){
+    letzteListe.replaceChildren(...letzteBeobachtungen.map(([zeit,name])=>{
+      const li=document.createElement('li'),taste=document.createElement('button');taste.type='button';taste.className='profil-letzte-taste';
+      const zeichen=document.createElement('span');zeichen.className='profil-letzte-zeichen';zeichen.setAttribute('aria-hidden','true');zeichen.textContent='🐦';
+      const text=document.createElement('span');text.className='profil-letzte-text';const vogel=document.createElement('strong');vogel.textContent=name;const datum=document.createElement('small');datum.textContent=new Intl.DateTimeFormat('de',{day:'numeric',month:'short'}).format(new Date(zeit));text.append(vogel,datum);
+      const pfeil=document.createElement('span');pfeil.className='profil-letzte-pfeil';pfeil.setAttribute('aria-hidden','true');pfeil.textContent='›';taste.append(zeichen,text,pfeil);
+      taste.addEventListener('click',()=>{document.querySelector('[data-app-tab="album"]').click();$('#listenansicht').click();$('#albumSuche').value=name;filterAlbum()});li.append(taste);return li;
+    }));
+  }else{
+    letzteListe.replaceChildren();
+    const leer=document.createElement('li');leer.className='profil-leer';
+    const zeichen=document.createElement('span');zeichen.className='profil-letzte-zeichen';zeichen.setAttribute('aria-hidden','true');zeichen.textContent='🐦';
+    const text=document.createElement('span');text.className='profil-leer-text';text.textContent='Deine ersten Beobachtungen erscheinen hier.';
+    const button=document.createElement('button');button.type='button';button.className='profil-leer-aktion';button.textContent='Beobachtung starten';button.addEventListener('click',()=>document.querySelector('[data-app-tab="entdecken"]').click());
+    leer.append(zeichen,text,button);letzteListe.append(leer);
+  }
   $('#fundortleer').hidden=orter.length>0;
   const koordinaten=orter.filter(o=>Number.isFinite(o.lat)&&Number.isFinite(o.lon));
   const minLat=Math.min(...koordinaten.map(o=>o.lat)),maxLat=Math.max(...koordinaten.map(o=>o.lat)),minLon=Math.min(...koordinaten.map(o=>o.lon)),maxLon=Math.max(...koordinaten.map(o=>o.lon));
   $('#fundortpunkte').replaceChildren(...orter.map((ort,index)=>{const kreis=document.createElementNS('http://www.w3.org/2000/svg','circle');kreis.setAttribute('class','kartenpunkt');kreis.setAttribute('r','9');const point=Number.isFinite(ort.lat)&&Number.isFinite(ort.lon)&&koordinaten.length>1?{x:36+(ort.lon-minLon)/(maxLon-minLon||1)*568,y:26+(maxLat-ort.lat)/(maxLat-minLat||1)*198}:{x:90+(index*83)%460,y:52+(index*59)%150};kreis.setAttribute('cx',String(point.x));kreis.setAttribute('cy',String(point.y));kreis.setAttribute('aria-label',`${ort.name}: ${ort.count} Funde`);return kreis}));
   $('#fundortliste').replaceChildren(...orter.slice(0,8).map(ort=>{const li=document.createElement('li');li.append(document.createElement('span'));li.lastChild.textContent=ort.name;const zahl=document.createElement('small');zahl.textContent=`${ort.count} ${ort.count===1?'Fund':'Funde'}`;li.append(zahl);return li}));
   filterAlbum();
-  const saison=new Date().getMonth();const tipp=saison<2||saison===11?'Im Winter helfen energiereiche Sonnenblumenkerne, Fettfutter und eisfreies Wasser.':saison<5?'Im Frühling Nistkästen anbieten und Hecken während der Brutzeit in Ruhe lassen.':saison<8?'Im Sommer ist eine flache, täglich gereinigte Wasserschale besonders hilfreich.':'Im Herbst Samenstände stehen lassen und Laub- oder Reisighaufen als Deckung anbieten.';const haeufig=[...gefunden].sort((a,b)=>zahl(b[0])-zahl(a[0]))[0];const fehlt=ARTEN.find(a=>['Rotkehlchen','Stieglitz','Kleiber','Buntspecht','Amsel','Blaumeise'].includes(a[0])&&!zahl(a[0]));$('#fuerdich').textContent=tipp+(haeufig?`\n\nDein häufigster Gast ist ${haeufig[0]}. ${haeufig[7]}`:'')+(fehlt?`\n\nNoch nicht beobachtet: ${fehlt[0]}. Diese Art mag ${fehlt[6].toLowerCase()}.`:'');
+  const saison=new Date().getMonth();const tipp=saison<2||saison===11?'Im Winter helfen energiereiche Sonnenblumenkerne, geeignetes Fettfutter und täglich frisches, eisfreies Wasser.':saison<5?'Im Frühling sind heimische Blüten und ungestörte Hecken wertvoll. Bitte Nistplätze während der Brutzeit in Ruhe lassen.':saison<8?'Im Sommer hilft eine flache Wasserschale. Reinige sie täglich und stelle sie so auf, dass Katzen nicht unbemerkt herankommen.':'Im Herbst bieten stehen gelassene Samenstände und Laubhaufen Nahrung und Schutz.';const haeufig=[...gefunden].sort((a,b)=>zahl(b[0])-zahl(a[0]))[0];const fehlt=naechsteArt;$('#fuerdich').textContent=tipp+(haeufig?` Dein häufigster Gast bisher: ${haeufig[0]}. ${haeufig[7]}`:'')+(fehlt?` Wenn du magst, achte einmal auf ${fehlt[0]}: ${fehlt[4]}.`:'');
 }
 
 let albumFilter='alle';
@@ -808,6 +859,7 @@ document.querySelectorAll('[data-app-tab]').forEach(button=>button.addEventListe
   document.querySelectorAll('[data-app-tab]').forEach(item=>{const active=item===button;item.classList.toggle('aktiv',active);if(active)item.setAttribute('aria-current','page');else item.removeAttribute('aria-current')});
   window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
 }));
+document.querySelectorAll('[data-go-tab]').forEach(button=>button.addEventListener('click',()=>document.querySelector(`[data-app-tab="${button.dataset.goTab}"]`)?.click()));
 $('#quickAdd').addEventListener('click',()=>document.querySelector('[data-sichtung]').click());
 $('#albumSuche').addEventListener('input',filterAlbum);
 document.querySelectorAll('[data-album-filter]').forEach(button=>button.addEventListener('click',()=>{
