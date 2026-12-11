@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./album.css?v=13">
+<link rel="stylesheet" href="./album.css?v=14">
 </head>
 <body>
 <svg class="symbole" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
@@ -259,7 +259,7 @@ Mehrere Futterstellen in verschiedener Höhe, Wasser und Sträucher als Deckung 
   <p class="rubrik"><span></span> Meilensteine</p><h2 id="abzeichentitel">Deine Abzeichen</h2>
   <ul id="abzeichen"></ul>
 </dialog>
-<script src="./album.js?v=12"></script>
+<script src="./album.js?v=13"></script>
 <script>
 const $=s=>document.querySelector(s);
 const video=$('video'),status=t=>$('#status').textContent=t;
@@ -463,7 +463,7 @@ async function knipsen(bewegung){
   try{
     if(bewegung&&feld){await fokussiereVogel(feld);await new Promise(weiter=>setTimeout(weiter,350))}
     for(let gruppe=0;gruppe<gruppen;gruppe++){
-      const blob=await kameraFoto(),wert=fotoaufnahme?await schaerfeFoto(blob,bewegung&&box?box:null):schaerfe();
+      const blob=await kameraFoto(),wert=await schaerfeFoto(blob,bewegung&&box?box:null);
       const kiBlob=bewegung&&box?await fotoAusschnitt(blob,box).catch(()=>null):null;
       serie.push({blob,schaerfe:wert,kiBlob});
       if(gruppe+1<gruppen)await new Promise(weiter=>setTimeout(weiter,300));
@@ -479,9 +479,9 @@ async function knipsen(bewegung){
     const hash=await fotoFingerprint(serie[0].kiBlob||serie[0].blob);
     if(bewegung&&doppelt(artName,hash)){
       status(`Ähnliches ${artName}-Foto ist schon im Album. Die Kamera wartet auf einen neuen Moment.`);
-      naechsteArtprobe=Date.now()+2400;return;
+      naechsteArtprobe=Date.now()+12000;return;
     }
-    const ausgewaehlt=bewegung&&$('#serienfotos').checked?serie:[serie[0]],startId=Date.now(),ids=[];
+    const ausgewaehlt=bewegung&&$('#serienfotos').checked?serie:[serie[0]],startId=Date.now(),ids=[],schaerfewerte=new Map();
     for(let index=0;index<ausgewaehlt.length;index++){
       const id=startId+index;let blob=feld&&ausgewaehlt[index].kiBlob?ausgewaehlt[index].kiBlob:await fotoKomprimieren(ausgewaehlt[index].blob);
       try{await speichereFoto(id,blob)}catch(fehler){
@@ -490,17 +490,17 @@ async function knipsen(bewegung){
           throw new Error('Der Browser hat den Fotospeicher blockiert ('+(zweiterFehler?.name||fehler?.name||'Speicherfehler')+').');
         }
       }
-      zeige(id,blob);ids.push(id);
+      zeige(id,blob);ids.push(id);schaerfewerte.set(id,Math.round(ausgewaehlt[index].schaerfe||0));
     }
     if(ids.length>1&&fotos.get(ids[0])?.img)$('#galerie').prepend(fotos.get(ids[0]).img);
     const id=ids[0];
     status(artName?`${artName} erkannt. ${ausgewaehlt.length>1?'Die scharfe Serie ist':'Das schärfste Bild ist'} im Album.`:'Foto gespeichert. Eine Art lässt sich später zuordnen.');
     fingerMerken(artName,hash);
-    if(ergebnis){for(const fotoId of ids)meta[fotoId]={...ergebnis};speichern();album()}
+    if(ergebnis){for(const fotoId of ids)meta[fotoId]={...ergebnis,schaerfe:schaerfewerte.get(fotoId)||0};speichern();album()}
     else erkennen(id,serie.map(aufnahme=>aufnahme.kiBlob||aufnahme.blob)).then(ergebnis=>{
       if(ergebnis?.art)status('Erkannt: '+ergebnis.art+'.');
       else if(ergebnis?.vorschlag)status('Vorschlag: '+ergebnis.vorschlag+' ('+ergebnis.p+' %).');
-      if(ergebnis){for(const fotoId of ids)if(fotos.has(fotoId)&&!meta[fotoId]?.hand)meta[fotoId]={...ergebnis};speichern();album()}
+      if(ergebnis){for(const fotoId of ids)if(fotos.has(fotoId)&&!meta[fotoId]?.hand)meta[fotoId]={...ergebnis,schaerfe:schaerfewerte.get(fotoId)||0};speichern();album()}
     });
   }catch(e){
     status(e?.message||'Das Foto konnte nicht im Gerätespeicher gesichert werden.');
@@ -800,8 +800,8 @@ function album(){
   melden(gefunden.map(a=>a[0]));
   const daten=new Map(gefunden.map(([name])=>{
     const sichtungen=da.filter(([,eintrag])=>eintrag.art===name);
-    const bild=sichtungen.filter(([id])=>fotos.has(+id)).sort(([,links],[,rechts])=>(rechts.hand?101:rechts.p)-(links.hand?101:links.p))[0];
-    return [name,{besuche:zahl(name),datum:new Date(+sichtungen[0][0]),foto:bild?fotos.get(+bild[0]).url:null}];
+    const aufnahmen=sichtungen.filter(([id])=>fotos.has(+id)).map(([id,eintrag])=>({id:+id,url:fotos.get(+id).url,schaerfe:eintrag.schaerfe||0,p:eintrag.p||0,datum:new Date(+id)})).sort((a,b)=>b.schaerfe-a.schaerfe||b.p-a.p||b.id-a.id);
+    return [name,{besuche:zahl(name),datum:new Date(+sichtungen[0][0]),foto:aufnahmen[0]?.url||null,fotos:aufnahmen}];
   }));
   sammelbuch.aktualisiere(daten,besuche.length,ab);
   const vorschau=$('#abzeichenVorschau');
