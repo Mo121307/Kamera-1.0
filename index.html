@@ -372,7 +372,7 @@ function vogelImZielbereich(feld){
 }
 function aktualisiereFotoTaste(){if($('#foto'))$('#foto').disabled=!vogelAufnahmeBereit()||belegt}
 async function starteKamera(){
-  if(laedt||document.hidden)return;laedt=true;kameraErwuenscht=true;void beobachteSensoren();
+  if(laedt||document.hidden)return;laedt=true;kameraErwuenscht=true;stand.sonnenManuellAus=false;merken();void beobachteSensoren();
   try{
     video.srcObject?.getTracks().forEach(t=>t.stop());
     if(!navigator.mediaDevices?.getUserMedia)throw new Error('Kamera-API nicht verfügbar');
@@ -404,10 +404,11 @@ async function starteKamera(){
     navigator.storage?.persist?.();
     starteUeberwachung();
     if(stand.futterBereich)zeigeFutterRahmen();
-  }catch(e){video.srcObject?.getTracks?.().forEach(t=>t.stop());video.srcObject=null;$('#sucher').classList.remove('kamera-an');kameraErwuenscht=false;status('Kamera nicht verfügbar. Öffne die Seite über HTTPS oder localhost und erlaube den Kamerazugriff.');$('#kamera').textContent='Kamera einschalten';$('#kamera').disabled=false;$('#los').disabled=true;$('#foto').disabled=true;entferneStabilitaetssensoren()}
+  }catch(e){video.srcObject?.getTracks?.().forEach(t=>t.stop());video.srcObject=null;$('#sucher').classList.remove('kamera-an');kameraErwuenscht=false;if($('#sonnenmodus').checked){stand.sonnenManuellAus=true;merken()}status('Kamera nicht verfügbar. Öffne die Seite über HTTPS oder localhost und erlaube den Kamerazugriff.');$('#kamera').textContent='Kamera einschalten';$('#kamera').disabled=false;$('#los').disabled=true;$('#foto').disabled=true;entferneStabilitaetssensoren()}
   laedt=false;
 }
-function schalteKameraAus(){
+function schalteKameraAus(manuell=false){
+  if(manuell&&$('#sonnenmodus').checked){stand.sonnenManuellAus=true;merken()}
   kameraErwuenscht=false;stoppeUeberwachung('Kamera ausgeschaltet.');
   const stream=video.srcObject;stream?.getTracks?.().forEach(t=>{t.onended=null;t.stop()});
   video.pause();video.srcObject=null;$('#sucher').classList.remove('kamera-an');
@@ -415,7 +416,7 @@ function schalteKameraAus(){
   $('#vogelLive').hidden=true;$('#vogelRahmen').hidden=true;entferneStabilitaetssensoren();
   fotoaufnahme=null;fotoAufloesung=null;box=null;vogelTreffer=0;
 }
-$('#kamera').onclick=()=>kameraErwuenscht?schalteKameraAus():starteKamera();
+$('#kamera').onclick=()=>kameraErwuenscht?schalteKameraAus(true):starteKamera();
 $('#sparen').onclick=()=>$('#dunkel').style.display='grid';
 $('#dunkel').onclick=()=>$('#dunkel').style.display='none';
 $('#dunkel').hidden=false;
@@ -440,12 +441,12 @@ function pruefeSonnenmodus(){
   const formatter=new Intl.DateTimeFormat('de-DE',{hour:'2-digit',minute:'2-digit'});
   $('#sonnenstatus').textContent='Lokal berechnet · heute Sonnenaufgang '+formatter.format(auf)+', Sonnenuntergang '+formatter.format(unter)+'. Seite geöffnet lassen.';
   const tag=jetzt>=auf&&jetzt<unter;
-  if(tag&&!kameraErwuenscht&&!laedt){status('Sonnenaufgang: Kamera startet automatisch.');starteKamera()}
-  else if(!tag&&kameraErwuenscht){status('Sonnenuntergang: Kamera wird ausgeschaltet.');schalteKameraAus()}
+  if(tag&&!kameraErwuenscht&&!laedt&&!stand.sonnenManuellAus){status('Sonnenaufgang: Kamera startet automatisch.');starteKamera()}
+  else if(!tag){if(kameraErwuenscht){status('Sonnenuntergang: Kamera wird ausgeschaltet.');schalteKameraAus()}if(stand.sonnenManuellAus){stand.sonnenManuellAus=false;merken()}}
 }
 function aendereSonnenmodus(){
   const toggle=$('#sonnenmodus');
-  if(!toggle.checked){stand.sonnenmodus=false;stand.sonnenOrt=null;merken();$('#sonnenstatus').textContent='Automatischer Sonnenzeitplan ausgeschaltet.';return}
+  if(!toggle.checked){stand.sonnenmodus=false;stand.sonnenOrt=null;merken();$('#sonnenstatus').textContent='Automatischer Sonnenzeitplan ausgeschaltet.';stand.sonnenManuellAus=false;return}
   if(!navigator.geolocation){toggle.checked=false;status('Dieser Browser stellt keinen Standort für die Sonnenzeit bereit.');return}
   $('#sonnenstatus').textContent='Bitte erlaube den Standort einmalig. Die gerundeten Koordinaten bleiben auf diesem Gerät.';
   navigator.geolocation.getCurrentPosition(position=>{
@@ -463,7 +464,7 @@ function beobachteAkku(){
       const prozent=Math.round(akku.level*100);
       ausgabe.textContent='Akkustand: '+prozent+' %'+(akku.charging?' · lädt':'');
       if(!akku.charging&&prozent<=20)ausgabe.textContent+=' · Bitte Stromsparmodus nutzen.';
-      if(!akku.charging&&prozent<=10&&kameraErwuenscht){ausgabe.textContent+=' Kamera zum Schutz des Akkus ausgeschaltet.';schalteKameraAus()}
+      if(!akku.charging&&prozent<=10&&kameraErwuenscht){ausgabe.textContent+=' Kamera zum Schutz des Akkus ausgeschaltet.';schalteKameraAus(true)}
     };
     aktualisiere();akku.addEventListener('levelchange',aktualisiere);akku.addEventListener('chargingchange',aktualisiere);
   }).catch(()=>{ausgabe.textContent='Akkustand kann dieser Browser nicht auslesen.'});
