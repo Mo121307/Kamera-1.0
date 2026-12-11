@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./album.css?v=14">
+<link rel="stylesheet" href="./album.css?v=15">
 </head>
 <body>
 <svg class="symbole" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
@@ -259,7 +259,7 @@ Mehrere Futterstellen in verschiedener Höhe, Wasser und Sträucher als Deckung 
   <p class="rubrik"><span></span> Meilensteine</p><h2 id="abzeichentitel">Deine Abzeichen</h2>
   <ul id="abzeichen"></ul>
 </dialog>
-<script src="./album.js?v=16"></script>
+<script src="./album.js?v=17"></script>
 <script>
 const $=s=>document.querySelector(s);
 const video=$('video'),status=t=>$('#status').textContent=t;
@@ -801,7 +801,8 @@ function album(){
   const daten=new Map(gefunden.map(([name])=>{
     const sichtungen=da.filter(([,eintrag])=>eintrag.art===name);
     const aufnahmen=sichtungen.filter(([id])=>fotos.has(+id)).map(([id,eintrag])=>({id:+id,url:fotos.get(+id).url,schaerfe:eintrag.schaerfe||0,p:eintrag.p||0,datum:new Date(+id)})).sort((a,b)=>b.schaerfe-a.schaerfe||b.p-a.p||b.id-a.id);
-    return [name,{besuche:zahl(name),datum:new Date(+sichtungen[0][0]),foto:aufnahmen[0]?.url||null,fotos:aufnahmen}];
+    const beobachtungen=sichtungen.map(([id,eintrag])=>({datum:new Date(+id),ort:eintrag.ort||'',foto:fotos.has(+id)})).reverse();
+    return [name,{besuche:zahl(name),datum:new Date(+sichtungen[0][0]),foto:aufnahmen[0]?.url||null,fotos:aufnahmen,beobachtungen}];
   }));
   sammelbuch.aktualisiere(daten,besuche.length,ab);
   const vorschau=$('#abzeichenVorschau');
