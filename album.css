@@ -778,3 +778,32 @@ dialog::backdrop { background: #17231ccc; backdrop-filter: blur(3px); }
 .vogel-live { position:absolute; z-index:2; top:12px; left:12px; padding:6px 10px; border:1px solid #d5e5d1; border-radius:999px; background:#edf5e9ed; color:#36563b; font-size:11px; font-weight:700; box-shadow:0 2px 8px #0002; }
 
 .vogel-rahmen { position:absolute; z-index:1; pointer-events:none; border:2px solid #e6d59a; border-radius:8px; box-shadow:0 0 0 9999px #0b171322,0 0 12px #0008; }
+
+
+/* Besuchsfortschritt und Empfehlungen für noch fehlende Arten */
+.besuchfortschritt {
+  margin: 12px 0 15px;
+  padding: 13px 15px;
+  border: 1px solid #dce7d8;
+  border-radius: 15px;
+  background: #f1f5ed;
+  color: #3d5542;
+}
+.besuchfortschritt > div { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; font-size:12px; }
+.besuchfortschritt strong { font-variant-numeric:tabular-nums; white-space:nowrap; }
+.besuchfortschritt progress { display:block; width:100%; height:9px; accent-color:#66845e; }
+.fehlende-arten-tipps { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:9px; }
+.fehlende-art { padding:14px; border:1px solid #e5e8dd; border-radius:15px; background:#fbfaf5; }
+.fehlende-art strong { display:block; margin-bottom:6px; color:#344a39; font-family:var(--schrift-kopf,Georgia,serif); font-size:17px; }
+.fehlende-art p { margin:0 0 7px; color:#647064; font-size:11px; line-height:1.4; }
+.fehlende-art small { display:block; color:#4f624f; font-size:12px; line-height:1.5; }
+.sammelkarte { position:relative; isolation:isolate; cursor:pointer; touch-action:manipulation; }
+.sammelkarte > * { pointer-events:none; }
+#kartendialog { max-height:min(88dvh,900px); overflow-y:auto; overscroll-behavior:contain; }
+#kartendialog #karteninhalt { padding-bottom:10px; }
+.detail-fotogalerie { display:grid; grid-template-columns:repeat(auto-fill,minmax(76px,1fr)); gap:8px; }
+.detail-fotoauswahl { min-width:0; }
+@media (max-width:430px) {
+  .besuchfortschritt { padding:11px 12px; }
+  .fehlende-arten-tipps { grid-template-columns:1fr; }
+}
