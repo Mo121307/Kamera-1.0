@@ -13,6 +13,29 @@ const sammelbuch = (() => {
     return knoten;
   }
 
+  function zeigeDialog(dialog) {
+    if (typeof dialog.showModal === 'function') {
+      dialog.showModal();
+      return;
+    }
+    dialog.classList.add('dialog-fallback');
+    dialog.setAttribute('open', '');
+    document.body.classList.add('dialog-fallback-open');
+  }
+
+  function schliesseDialog(dialog) {
+    if (dialog.classList.contains('dialog-fallback')) {
+      dialog.removeAttribute('open');
+      dialog.classList.remove('dialog-fallback');
+      if (!document.querySelector('dialog.dialog-fallback[open]')) document.body.classList.remove('dialog-fallback-open');
+      dialog.dispatchEvent(new Event('close'));
+    } else if (typeof dialog.close === 'function') {
+      dialog.close();
+    } else {
+      dialog.removeAttribute('open');
+    }
+  }
+
   function icon(name, klasse = 'icon') {
     const svg = document.createElementNS(svgNS, 'svg');
     const use = document.createElementNS(svgNS, 'use');
@@ -55,22 +78,30 @@ const sammelbuch = (() => {
     });
     $('#buchansicht').addEventListener('click', () => ansichtWechseln('buch'));
     const kartenOeffnen = event => {
-      const taste = event.target.closest('button[data-kartennummer]');
-      if (!taste || !event.currentTarget.contains(taste)) return;
+      const taste = event.target.closest('button.sammelkarte[data-kartennummer]');
+      if (!taste) return;
       const id = Number(taste.dataset.kartennummer);
       const karte = boegen.flatMap(bogen => bogen.karten).find(eintrag => eintrag.id === id);
-      if (!karte) return;
       const abschnitt = kapitel.find(eintrag => eintrag.karten.some(k => k.id === id));
-      if (!abschnitt) return;
-      event.preventDefault();
-      if (!$('#kartendialog').open) oeffneKarte(karte, abschnitt);
+      if (!karte || !abschnitt) return;
+      event.preventDefault();event.stopPropagation();
+      try { oeffneKarte(karte, abschnitt); }
+      catch (fehler) {
+        console.error('Kartenansicht', fehler);
+        const inhalt = $('#karteninhalt');
+        inhalt.replaceChildren(
+          element('h2', '', karte.art[0]),
+          element('p', '', karte.art[1] + ' · ' + karte.art[3] + '\n' + karte.art[7])
+        );
+        if (!$('#kartendialog').open) zeigeDialog($('#kartendialog'));
+      }
     };
-    $('#doppelseite').addEventListener('click', kartenOeffnen);
-    $('#album').addEventListener('click', kartenOeffnen);
+    // Capture-Phase: Karten bleiben auch auf Mobilgeräten antippbar, wenn ein Kind-Element den Klick abfängt.
+    document.addEventListener('click', kartenOeffnen, true);
     $('#listenansicht').addEventListener('click', () => ansichtWechseln('liste'));
 
     for (const taste of document.querySelectorAll('[data-sichtung]')) taste.addEventListener('click', sichtungsdialogOeffnen);
-    for (const taste of document.querySelectorAll('[data-schliessen]')) taste.addEventListener('click', () => taste.closest('dialog').close());
+    for (const taste of document.querySelectorAll('[data-schliessen]')) taste.addEventListener('click', () => schliesseDialog(taste.closest('dialog')));
     $('#abzeichentaste').addEventListener('click', () => $('#abzeichendialog').showModal());
     $('#profilAbzeichenTaste').addEventListener('click', () => $('#abzeichendialog').showModal());
     $('#sichtungsformular').addEventListener('submit', event => {
@@ -134,6 +165,16 @@ const sammelbuch = (() => {
     balken.max = ARTEN.length;
     balken.value = daten.size;
     balken.setAttribute('aria-valuetext', `${daten.size} von ${ARTEN.length} Arten entdeckt`);
+    const fehlende=$('#fehlendeArtenTipps');
+    if(fehlende){
+      const vorschlaege=ARTEN.filter(([name])=>!daten.has(name)).slice(0,3);
+      fehlende.replaceChildren(...vorschlaege.map(([name,, ,groesse,merkmale,lebensraum,nahrung,tipp])=>{
+        const karte=element('article','fehlende-art');
+        karte.append(element('strong','',name),element('p','',`${lebensraum} · Nahrung: ${nahrung}`),element('small','',tipp));
+        return karte;
+      }));
+      if(!vorschlaege.length)fehlende.append(element('p','','Du hast alle Arten entdeckt – großartig!'));
+    }
     $('#abzeichen').replaceChildren(...abzeichen.map(([name, verdient]) => {
       const eintrag = element('li', verdient ? 'verdient' : '');
       eintrag.append(icon(verdient ? 'abzeichen' : 'schloss'), element('span', '', name), element('small', '', verdient ? 'Erreicht' : 'Offen'));
@@ -621,7 +662,6 @@ const sammelbuch = (() => {
     const { art, id } = karte;
     const eintrag = daten.get(art[0]);
     const taste = element('button', `sammelkarte ${eintrag ? 'entdeckt' : 'verdeckt'}`);
-    taste.type = 'button';
     taste.dataset.kartennummer = id;
     taste.dataset.vogelname = art[0].toLocaleLowerCase('de');
     taste.dataset.lebensraum = art[5].toLocaleLowerCase('de');
@@ -629,7 +669,8 @@ const sammelbuch = (() => {
     taste.dataset.fotos = String(eintrag?.fotos?.length || (eintrag?.foto ? 1 : 0));
     taste.setAttribute('aria-haspopup', 'dialog');
     taste.setAttribute('aria-label', `${art[0]}${eintrag ? ', entdeckt' : ', noch nicht entdeckt'} – Steckbrief öffnen`);
-    // Klicks werden zentral delegiert, damit Buchseiten nach dem Neurendern zuverlässig reagieren.
+    taste.type = 'button';
+    // Zusätzlich zur zentralen Delegation reagiert jede Karte direkt auf Berührung und Klick.
     const kopf = element('span', 'kartenkopf');
     const marke = element('span', 'artenmarke', eintrag ? '✓' : '✦');
     marke.setAttribute('aria-hidden', 'true');
@@ -681,17 +722,31 @@ const sammelbuch = (() => {
       illTaste.setAttribute('aria-pressed', 'true');fotoTaste.setAttribute('aria-pressed', 'false');
       const fotogalerie = element('div', 'detail-fotogalerie');
       fotogalerie.hidden = true;
+      const fotoinfo = element('p','detail-foto-info');
       const bild = foto.querySelector('img');
+      const zeigeFotoInfo = aufnahme => {
+        const zeit = aufnahme.datum instanceof Date ? aufnahme.datum : new Date(aufnahme.datum || aufnahme.id || Date.now());
+        const datum = Number.isFinite(zeit.getTime()) ? new Intl.DateTimeFormat('de-DE',{year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(zeit) : 'Aufnahmezeit unbekannt';
+        const details = [datum];
+        if (aufnahme.p) details.push(`Bestimmung: ${Math.round(aufnahme.p)} %`);
+        fotoinfo.textContent = details.join(' · ');
+      };
+      zeigeFotoInfo(aufnahmen[0]);
       aufnahmen.forEach((aufnahme, index) => {
         const taste = element('button', `detail-fotoauswahl${index === 0 ? ' aktiv' : ''}`);
         taste.type = 'button';
         taste.setAttribute('aria-label', `${index === 0 ? 'Bestes Foto' : `Foto ${index + 1}`} von ${name} ansehen`);
         taste.setAttribute('aria-pressed', String(index === 0));
         const mini = element('img');mini.src = aufnahme.url;mini.alt = '';
-        taste.append(mini, element('span', '', index === 0 ? 'Bestes Foto' : `Foto ${index + 1}`));
+        const zeitpunkt = aufnahme.datum ? new Date(aufnahme.datum) : null;
+        const zeitText = zeitpunkt && Number.isFinite(zeitpunkt.getTime())
+          ? new Intl.DateTimeFormat('de-DE', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).format(zeitpunkt)
+          : '';
+        taste.append(mini, element('span', '', (index === 0 ? 'Bestes Foto' : `Foto ${index + 1}`) + (zeitText ? ` · ${zeitText}` : '')));
         taste.addEventListener('click', () => {
           bild.src = aufnahme.url;
           bild.alt = `${name}, ${index === 0 ? 'bestes Foto' : `Foto ${index + 1}`}`;
+          zeigeFotoInfo(aufnahme);
           fotogalerie.querySelectorAll('button').forEach((knopf, nummer) => {
             const aktiv = nummer === index;knopf.classList.toggle('aktiv', aktiv);knopf.setAttribute('aria-pressed', String(aktiv));
           });
@@ -702,6 +757,7 @@ const sammelbuch = (() => {
       fotoTaste.onclick = () => { illustration.hidden = true;foto.hidden = false;fotogalerie.hidden = aufnahmen.length < 2;fotoTaste.classList.add('aktiv');illTaste.classList.remove('aktiv');fotoTaste.setAttribute('aria-pressed','true');illTaste.setAttribute('aria-pressed','false') };
       umschalter.append(illTaste, fotoTaste);bildbereich.append(umschalter);
       if (aufnahmen.length > 1) bildbereich.append(fotogalerie);
+      bildbereich.append(fotoinfo);
     }
     inhalt.append(bildbereich);
     const kennzeichen=element('p','wissenschaftlich',wissenschaftlich);
@@ -725,10 +781,10 @@ const sammelbuch = (() => {
       for(const fund of beobachtungen.slice(0,8)){
         const zeile=element('li','');
         const zeit=fund.datum instanceof Date?fund.datum:new Date(fund.datum);
-        const lesbar=Number.isFinite(zeit.getTime())?new Intl.DateTimeFormat('de-DE',{dateStyle:'medium',timeStyle:'short'}).format(zeit):'Datum unbekannt';
+        const lesbar=Number.isFinite(zeit.getTime())?new Intl.DateTimeFormat('de-DE',{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(zeit):'Datum unbekannt';
         zeile.append(element('strong','',lesbar));
         if(fund.ort)zeile.append(element('span','',' · '+fund.ort));
-        zeile.append(element('small','',fund.foto?'Foto gespeichert':'Beobachtung ohne Foto'));
+        zeile.append(element('small','',fund.fotos?`${fund.fotos} ${fund.fotos===1?'Foto':'Fotos'} aus diesem Besuch`:'Beobachtung ohne Foto'));
         fundliste.append(zeile);
       }
       if(fundliste.childElementCount)verlauf.append(fundliste);
@@ -749,17 +805,18 @@ const sammelbuch = (() => {
       const taste = element('button', 'haupt', 'Fund eintragen');
       taste.type = 'button';
       taste.prepend(icon('plus'));
-      taste.addEventListener('click', () => { $('#kartendialog').close(); sichtungsdialogOeffnen(); });
+      taste.addEventListener('click', () => { schliesseDialog($('#kartendialog')); sichtungsdialogOeffnen(); });
       inhalt.append(element('p', 'detail-hinweis', `Vielleicht entdeckst du ihn bald bei dir. Halte die Augen offen und ergänze deinen Fund, wenn du ihn siehst.`), taste);
     }
     const gesang=element('div','gesangspieler');
     const abspielen=element('button','gesang-link');abspielen.type='button';abspielen.setAttribute('aria-label',`Gesang von ${name} abspielen`);
     const playIcon=icon('abspielen','gesang-playicon');abspielen.append(playIcon,element('span','','Gesang anhören'),element('span','gesang-status','Suche Aufnahme …'));
     const credit=element('a','gesang-credit','Aufnahme ansehen');credit.hidden=true;credit.target='_blank';credit.rel='noopener noreferrer';
-    const alternative=element('a','gesang-alternative','Weitere Aufnahmen öffnen');alternative.href=`https://xeno-canto.org/species/${encodeURIComponent(wissenschaftlich.replaceAll(' ','-'))}`;alternative.target='_blank';alternative.rel='noopener noreferrer';
-    const audioplayer=new Audio();audioplayer.preload='none';let audioUrl='',audioSuche;
+    const alternative=element('a','gesang-alternative','Weitere Aufnahmen öffnen');alternative.href=`https://xeno-canto.org/species/${encodeURIComponent(wissenschaftlich.replace(/ /g,'-'))}`;alternative.target='_blank';alternative.rel='noopener noreferrer';
+    const audioplayer=document.createElement('audio');audioplayer.preload='none';let audioUrl='',audioSuche;
     const sucheGesang=()=>{
       if(audioSuche)return audioSuche;
+      if(typeof fetch!=='function'||typeof URLSearchParams!=='function'){abspielen.disabled=false;abspielen.querySelector('.gesang-status').textContent='Gesangssuche auf diesem Gerät nicht verfügbar';return Promise.resolve('')}
       const parameter=new URLSearchParams({action:'query',generator:'search',gsrsearch:`filetype:audio "${wissenschaftlich}" bird song`,gsrnamespace:'6',gsrlimit:'8',prop:'imageinfo',iiprop:'url|mime|extmetadata',format:'json',origin:'*'});
       audioSuche=fetch(`https://commons.wikimedia.org/w/api.php?${parameter}`).then(r=>{if(!r.ok)throw Error();return r.json()}).then(data=>{
         const page=Object.values(data.query?.pages||{}).find(p=>p.imageinfo?.[0]?.mime?.startsWith('audio/'));
@@ -775,10 +832,18 @@ const sammelbuch = (() => {
       else{audioplayer.pause();playIcon.querySelector('use').setAttribute('href','#i-abspielen');abspielen.querySelector('.gesang-status').textContent='Pausiert'}
     };
     audioplayer.onended=()=>{playIcon.querySelector('use').setAttribute('href','#i-abspielen');abspielen.querySelector('.gesang-status').textContent='Erneut abspielen'};
-    gesang.append(abspielen,credit,alternative);inhalt.append(gesang);sucheGesang();
+    gesang.append(abspielen,credit,alternative);inhalt.append(gesang);
     $('#kartendialog').addEventListener('close',()=>audioplayer.pause(),{once:true});
-    $('#kartendialog').showModal();
+    zeigeDialog($('#kartendialog'));
   }
 
-  return { start, aktualisiere, meldung };
+  function oeffneArt(name) {
+    for (const abschnitt of kapitel) {
+      const karte = abschnitt.karten.find(eintrag => eintrag.art[0] === name);
+      if (karte) { oeffneKarte(karte, abschnitt); return true; }
+    }
+    return false;
+  }
+
+  return { start, aktualisiere, meldung, oeffneArt };
 })();

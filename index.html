@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./album.css?v=15">
+<link rel="stylesheet" href="./album.css?v=18">
 </head>
 <body>
 <svg class="symbole" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
@@ -114,6 +114,7 @@
       <div id="sucher"><div class="sucherhinweis" aria-hidden="true"><svg class="icon"><use href="#i-kamera"/></svg></div><video playsinline muted autoplay aria-label="Livebild der Vogelkamera"></video><span class="sucher-live" aria-hidden="true">● LIVE</span><span id="vogelLive" class="vogel-live" hidden>Vogel erkannt</span><span id="vogelRahmen" class="vogel-rahmen" hidden></span></div>
       <div class="kamerasteuerung">
         <p id="status" role="status">Tippe auf „Kamera einschalten“.</p>
+        <div class="besuchfortschritt" id="besuchFortschritt" hidden aria-live="polite"><div><span id="besuchFortschrittText">Dieser Besuch</span><strong id="besuchFortschrittZahl">0 / 8 Fotos</strong></div><progress id="besuchBalken" value="0" max="8" aria-label="Aufnahmen dieses Vogelbesuchs"></progress></div>
         <div class="reihe"><button class="haupt" id="kamera">Kamera einschalten</button><button id="los" disabled>Überwachung starten</button><button id="foto" disabled><svg class="icon" aria-hidden="true"><use href="#i-kamera"/></svg>Foto aufnehmen</button></div>
         <p id="aufnahmeInfo" class="kameratipp">Die Kamera erkennt Vögel nach Möglichkeit direkt im Livebild. Während eines Besuchs entstehen über mehrere Momente verteilt Fotos; gespeichert wird standardmäßig das schärfste.</p>
         <p class="kameraqualitaet">Für klare Bilder: Linse sauber halten, Kamera fest montieren und den Futterplatz gut beleuchten. Vermeide digitales Zoomen, wenn dein Gerät kein optisches Zoom anbietet.</p>
@@ -124,7 +125,7 @@
         <label for="fotoAbstand">Abstand zwischen den Fotos <select id="fotoAbstand"><option value="3">3 Sekunden</option><option value="5" selected>5 Sekunden</option><option value="8">8 Sekunden</option><option value="12">12 Sekunden</option></select></label>
         <p class="kameratipp">Die Bilder entstehen zeitlich verteilt während des Besuchs – nicht als schnelle Serie. Bleibt der Vogel länger aus dem Bild, wird der Besuch beendet. Die App wählt anschließend das schärfste Foto aus.</p>
         <label for="pause">Gleiche Aufnahme frühestens wieder speichern <select id="pause"><option value="5">nach 5 Minuten</option><option value="10" selected>nach 10 Minuten</option><option value="15">nach 15 Minuten</option><option value="30">nach 30 Minuten</option></select></label>
-        <p><label><input type="checkbox" id="serienfotos"> Alle Bilder der Serie im Archiv behalten</label></p>
+        <p><label><input type="checkbox" id="serienfotos" checked> Alle schönen Momentaufnahmen im Sammelalbum behalten</label></p>
         <p><label><input type="checkbox" id="film"> Dazu ein kurzes Video aufnehmen</label></p>
         <div class="reihe"><button id="sparen">Bildschirm abdunkeln</button></div>
         <div class="erkennungsfeld">
@@ -185,6 +186,10 @@ Mehrere Futterstellen in verschiedener Höhe, Wasser und Sträucher als Deckung 
       <div class="profilbereich-kopf"><div><p class="rubrik">Kleine Meilensteine</p><h2 id="abzeichenTitel">Deine Abzeichen</h2></div><button id="profilAbzeichenTaste" type="button" aria-label="Alle Abzeichen ansehen">Alle ansehen <svg class="icon"><use href="#i-rechts"/></svg></button></div>
       <div class="abzeichen-vorschau" id="abzeichenVorschau"></div>
     </section>
+    <section class="profilbereich fehlende-arten-bereich" aria-labelledby="fehlendeArtenTitel">
+      <div class="profilbereich-kopf"><div><p class="rubrik">Deine nächsten Entdeckungen</p><h2 id="fehlendeArtenTitel">Diese Vögel fehlen noch</h2><p>Mit passenden Pflanzen, Wasser und Futter werden mehr Arten auf deinen Garten aufmerksam.</p></div></div>
+      <div class="fehlende-arten-tipps" id="fehlendeArtenTipps"></div>
+    </section>
     <section class="profilbereich" aria-labelledby="fundortTitel">
       <div class="profilbereich-kopf"><div><p class="rubrik">Draußen unterwegs</p><h2 id="fundortTitel">Deine Fundorte</h2></div><span class="lokalhinweis">Nur auf diesem Gerät</span></div>
       <div class="ortkarte" id="fundortkarte">
@@ -223,6 +228,7 @@ Mehrere Futterstellen in verschiedener Höhe, Wasser und Sträucher als Deckung 
   <div id="inhalt"></div>
   <div id="artwahl" class="erkennungsfeld" hidden>
     <p id="fotostand" role="status"></p>
+    <button id="vorschlagtaste" type="button" class="haupt" hidden></button>
     <div class="reihe">
       <label for="fotoart">Vogelart <select id="fotoart"></select></label>
       <button id="fotopruefung" type="button" aria-describedby="fotostand"><svg class="icon" aria-hidden="true"><use href="#i-sichtung"/></svg><span id="fototaste">Foto prüfen</span></button>
@@ -260,13 +266,13 @@ Mehrere Futterstellen in verschiedener Höhe, Wasser und Sträucher als Deckung 
   <p class="rubrik"><span></span> Meilensteine</p><h2 id="abzeichentitel">Deine Abzeichen</h2>
   <ul id="abzeichen"></ul>
 </dialog>
-<script src="./album.js?v=17"></script>
-<script src="./vogeldetektor.js?v=1"></script>
+<script src="./album.js?v=24"></script>
+<script src="./vogeldetektor.js?v=2"></script>
 <script>
 const $=s=>document.querySelector(s);
 const video=$('video'),status=t=>$('#status').textContent=t;
 let z={x:0,y:0,w:1,h:1},aktiv=false,belegt=false,vorher=null,treffer=0,db,sperre,box,kameraErwuenscht=false,naechsteArtprobe=0,fotoaufnahme=null,fotoAufloesung=null,letzteFokussierung=0;
-let vogelModell=null,vogelModellLade=null,besuch=null,letzteVogelSichtung=0;
+let vogelModell=null,vogelModellLade=null,besuch=null,letzteVogelSichtung=0,vogelTreffer=0,letzteTrefferZeit=0,letzteArtenProbe=0,artenProbeLaeuft=false;
 let dbBereitAufloesen;const dbBereit=new Promise(resolve=>dbBereitAufloesen=resolve);
 async function speichereFoto(id,blob){await dbBereit;if(!db)throw new Error('Der Fotospeicher ist nicht verfügbar');return new Promise((ok,nein)=>{let tx;try{tx=db.transaction('f','readwrite');tx.objectStore('f').put(blob,id)}catch(e){nein(e);return}tx.oncomplete=()=>ok(true);tx.onerror=tx.onabort=()=>nein(tx.error||new Error('Speichern fehlgeschlagen'))})}
 async function fotoKomprimieren(blob,maxKante=5120,qualität=.95){
@@ -307,7 +313,7 @@ function fingerMerken(name,hash){
 video.onresize=()=>{vorher=null};
 
 let stand={};try{stand=JSON.parse(localStorage.getItem('vk'))||{}}catch(e){}
-if(stand.empf)$('#empf').value=stand.empf;if('serienfotos'in stand)$('#serienfotos').checked=stand.serienfotos;if(stand.fotoAnzahl)$('#fotoAnzahl').value=stand.fotoAnzahl;if([3,5,8,12].includes(+stand.fotoAbstand))$('#fotoAbstand').value=stand.fotoAbstand;
+if(stand.empf)$('#empf').value=stand.empf;$('#serienfotos').checked=true;if(stand.fotoAnzahl)$('#fotoAnzahl').value=stand.fotoAnzahl;if([3,5,8,12].includes(+stand.fotoAbstand))$('#fotoAbstand').value=stand.fotoAbstand;
 if([5,10,15,30].includes(+stand.pause))$('#pause').value=stand.pause;
 const merken=()=>{try{localStorage.setItem('vk',JSON.stringify({empf:$('#empf').value,serienfotos:$('#serienfotos').checked,fotoAnzahl:$('#fotoAnzahl').value,fotoAbstand:$('#fotoAbstand').value,pause:$('#pause').value,zoom:stand.zoom,belichtung:$('#belichtung').value}))}catch(e){}};
 addEventListener('change',merken);
@@ -318,7 +324,7 @@ async function starteKamera(){
   try{
     video.srcObject?.getTracks().forEach(t=>t.stop());
     if(!navigator.mediaDevices?.getUserMedia)throw new Error('Kamera-API nicht verfügbar');
-    video.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:3840},height:{ideal:2160},frameRate:{ideal:30,max:30}},audio:false});
+    video.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:24,max:30}},audio:false});
     await video.play();$('#sucher').classList.add('kamera-an');vorher=null;
     const spur=video.srcObject.getVideoTracks()[0];
     fotoaufnahme=null;fotoAufloesung=null;
@@ -439,30 +445,53 @@ async function pruefeLiveVogel(){
   if(livePruefungLaeuft||!aktiv||!vogelModell||!video.videoWidth)return;
   livePruefungLaeuft=true;
   try{
-    const funde=await vogelModell.detect(video,5,.32);
-    const vogel=funde.filter(f=>f.class==='bird').sort((a,b)=>b.score-a.score)[0];
+    const funde=await vogelModell.detect(video,8,.20);
+    let vogel=funde.filter(f=>f.class==='bird'&&f.score>=.22).sort((a,b)=>b.score-a.score)[0];
     const anzeige=$('#vogelLive'),rahmen=$('#vogelRahmen');
-    if(vogel&&vogel.score>=.32){
+    if(!vogel&&ki&&Date.now()-letzteArtenProbe>4500&&!artenProbeLaeuft){
+      artenProbeLaeuft=true;letzteArtenProbe=Date.now();
+      try{
+        const canvas=document.createElement('canvas');canvas.width=640;canvas.height=Math.round(640*video.videoHeight/video.videoWidth);
+        canvas.getContext('2d').drawImage(video,0,0,canvas.width,canvas.height);
+        const bild=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.82));
+        canvas.width=canvas.height=0;
+        const artErgebnis=bild?await ki([bild]):null;
+        if(artErgebnis?.art&&artErgebnis.p>=58){vogel={bbox:[0,0,video.videoWidth,video.videoHeight],score:artErgebnis.p/100,class:'bird',artenFallback:true};vogelTreffer=2;}
+      }catch{}finally{artenProbeLaeuft=false}
+    }
+    if(vogel){
       const [x,y,w,h]=vogel.bbox;
       box={x:x/video.videoWidth,y:y/video.videoHeight,w:w/video.videoWidth,h:h/video.videoHeight};
-      rahmen.style.left=(video.offsetLeft+x/video.videoWidth*video.clientWidth)+'px';
-      rahmen.style.top=(video.offsetTop+y/video.videoHeight*video.clientHeight)+'px';
-      rahmen.style.width=(w/video.videoWidth*video.clientWidth)+'px';
-      rahmen.style.height=(h/video.videoHeight*video.clientHeight)+'px';
-      rahmen.hidden=false;letzteVogelSichtung=Date.now();
-      anzeige.hidden=false;
-      if(!besuch)starteBesuch();
-      fokussiereVogel(box);
-    }else{anzeige.hidden=true;rahmen.hidden=true;}
+      letzteVogelSichtung=Date.now();
+      vogelTreffer=Date.now()-letzteTrefferZeit<5000?Math.min(3,vogelTreffer+1):1;letzteTrefferZeit=Date.now();
+      if(vogel.score>=.5||vogelTreffer>=2){
+        rahmen.style.left=(video.offsetLeft+box.x*video.clientWidth)+'px';
+        rahmen.style.top=(video.offsetTop+box.y*video.clientHeight)+'px';
+        rahmen.style.width=(box.w*video.clientWidth)+'px';
+        rahmen.style.height=(box.h*video.clientHeight)+'px';
+        rahmen.hidden=false;anzeige.hidden=false;
+        if(!besuch)starteBesuch();
+        fokussiereVogel(box);
+      }
+    }else{if(Date.now()-letzteTrefferZeit>5000)vogelTreffer=0;anzeige.hidden=true;rahmen.hidden=true;}
   }catch(e){
     vogelModell=null;vogelModellLade=null;
     status('Live-KI ist ausgefallen. Die Bewegungserkennung übernimmt.');
   }
   finally{livePruefungLaeuft=false;if(aktiv&&vogelModell)setTimeout(pruefeLiveVogel,1400)}
 }
+function aktualisiereBesuchFortschritt(){
+  const feld=$('#besuchFortschritt');
+  if(!besuch){feld.hidden=true;return}
+  const max=Number($('#fotoAnzahl').value)||8,anzahl=besuch.serie.length;
+  feld.hidden=false;$('#besuchFortschrittText').textContent='Vogelbesuch – schöne Momente sammeln';
+  $('#besuchFortschrittZahl').textContent=`${anzahl} / ${max} Fotos`;
+  $('#besuchBalken').max=max;$('#besuchBalken').value=anzahl;
+}
 function starteBesuch(){
   if(besuch||!aktiv)return;
   besuch={serie:[],start:Date.now(),letzteAufnahme:0,aufnahmeLaeuft:false};
+  aktualisiereBesuchFortschritt();
   status('Vogelbesuch erkannt. Die Kamera sammelt über mehrere Momente Fotos …');
   nehmeBesuchsbild();
 }
@@ -474,12 +503,14 @@ async function nehmeBesuchsbild(){
   try{
     const feld=box?{...box}:null;
     if(feld)await fokussiereVogel(feld);
+    await new Promise(resolve=>setTimeout(resolve,320));
     const blob=await kameraFoto();
     const schaerfe=await schaerfeFoto(blob,feld);
     const kiBlob=feld?await fotoAusschnitt(blob,feld).catch(()=>null):null;
     if(besuch===sitzung)sitzung.serie.push({blob,schaerfe,kiBlob,zeit:Date.now()});
     sitzung.letzteAufnahme=Date.now();
-    status('Vogelbesuch: '+sitzung.serie.length+' von '+$('#fotoAnzahl').value+' möglichen Momentaufnahmen.');
+    aktualisiereBesuchFortschritt();
+    status('Vogelbesuch: '+sitzung.serie.length+' von '+$('#fotoAnzahl').value+' Momentaufnahmen.');
   }catch(e){status('Ein Momentfoto konnte nicht aufgenommen werden.')}
   finally{sitzung.aufnahmeLaeuft=false;if(sitzung.beenden&&besuch===sitzung)finalisiereBesuch()}
 }
@@ -553,7 +584,7 @@ async function finalisiereBesuch(){
   const sitzung=besuch;
   if(!sitzung)return;
   if(sitzung.aufnahmeLaeuft){sitzung.beenden=true;return}
-  besuch=null;$('#vogelLive').hidden=true;$('#vogelRahmen').hidden=true;
+  besuch=null;$('#vogelLive').hidden=true;$('#vogelRahmen').hidden=true;$('#besuchFortschritt').hidden=true;
   if(!sitzung.serie.length){status('Vogelbesuch beendet. Es war kein verwertbares Foto dabei.');return}
   const serie=sitzung.serie.sort((a,b)=>b.schaerfe-a.schaerfe);
   status('Besuch beendet. Die besten Momente werden geprüft …');
@@ -846,7 +877,17 @@ function erkennen(id,bilder){
 
 function aktualisiereArtwahl(id,hinweis=''){
   const eintrag=meta[id],wartet=pruefungen.has(id);
-  $('#fotoart').value=eintrag?.art||'';
+  const vorschlag=eintrag?.vorschlag&&ARTEN.some(([name])=>name===eintrag.vorschlag)?eintrag.vorschlag:'';
+  const alteVorschlagsOption=[...$('#fotoart').options].find(option=>option.dataset.kiVorschlag==='true');
+  if(alteVorschlagsOption)alteVorschlagsOption.remove();
+  if(vorschlag&&!eintrag?.hand&&!eintrag?.art){
+    const option=new Option(`KI-Vorschlag: ${vorschlag}${eintrag.p?` (${Math.round(eintrag.p)} %)` : ''}`,vorschlag);
+    option.dataset.kiVorschlag='true';$('#fotoart').add(option,1);
+  }
+  $('#fotoart').value=eintrag?.art||(vorschlag&&!eintrag?.hand?vorschlag:'');
+  const vorschlagAktiv=!!(vorschlag&&!eintrag?.hand&&!eintrag?.art);
+  $('#vorschlagtaste').hidden=!vorschlagAktiv;
+  $('#vorschlagtaste').textContent='Ja, das ist: '+vorschlag;
   $('#fotopruefung').hidden=!pruefbar(id)||(!wartet&&!hinweis&&(eintrag?.leer||eintrag?.vorschlag));
   $('#fotopruefung').disabled=wartet;
   $('#fototaste').textContent=ki?'Foto prüfen':'Vogelerkennung laden & Foto prüfen';
@@ -857,7 +898,7 @@ function aktualisiereArtwahl(id,hinweis=''){
   else if(eintrag?.leer||eintrag?.vorschlag==='kein Vogel')text='Kein Vogel eindeutig erkannt. Du kannst selbst eine Art wählen.';
   else if(eintrag?.ausserhalb)text='Mögliche Art außerhalb deines Sammelalbums: '+eintrag.vorschlag+' ('+eintrag.p+' %).';
   else if(eintrag?.art)text='Automatisch zugeordnet: '+eintrag.art+' ('+eintrag.p+' %).';
-  else if(eintrag?.vorschlag)text='Unsicherer Vorschlag: '+eintrag.vorschlag+' ('+eintrag.p+' %). Prüfe ihn und wähle die Art selbst.';
+  else if(eintrag?.vorschlag)text='Die KI vermutet '+eintrag.vorschlag+' ('+eintrag.p+' %). Der Vorschlag steht oben in der Auswahlliste – bitte prüfe ihn, bevor du ihn bestätigst.';
   $('#fotostand').textContent=text;
 }
 
@@ -869,6 +910,7 @@ fotoart.onchange=()=>{
   meta[offen]={...meta[offen],art:fotoart.value,hand:true};
   speichern();if(fotoart.value&&ki?.lernen){const id=offen,blob=fotos.get(id)?.blob;kette=kette.then(()=>blob&&ki.lernen(blob,fotoart.value,id)).catch(()=>{})}album();aktualisiereArtwahl(offen);
 };
+$('#vorschlagtaste').onclick=()=>fotoart.onchange();
 $('#fotopruefung').onclick=async()=>{
   const id=offen;
   if(!pruefbar(id))return;
@@ -904,7 +946,15 @@ function album(){
   const daten=new Map(gefunden.map(([name])=>{
     const sichtungen=da.filter(([,eintrag])=>eintrag.art===name);
     const aufnahmen=sichtungen.filter(([id])=>fotos.has(+id)).map(([id,eintrag])=>({id:+id,url:fotos.get(+id).url,schaerfe:eintrag.schaerfe||0,p:eintrag.p||0,datum:new Date(+id)})).sort((a,b)=>b.schaerfe-a.schaerfe||b.p-a.p||b.id-a.id);
-    const beobachtungen=sichtungen.map(([id,eintrag])=>({datum:new Date(+id),ort:eintrag.ort||'',foto:fotos.has(+id)})).reverse();
+    const beobachtungsGruppen=new Map();
+    for(const[id,eintrag]of sichtungen){
+      const schluessel=eintrag.besuchId?`besuch-${eintrag.besuchId}`:`einzel-${id}`;
+      if(!beobachtungsGruppen.has(schluessel))beobachtungsGruppen.set(schluessel,{datum:new Date(+(eintrag.besuchId||id)),ort:eintrag.ort||'',foto:false,fotos:0});
+      const fund=beobachtungsGruppen.get(schluessel);
+      if(fotos.has(+id)){fund.foto=true;fund.fotos++}
+      if(eintrag.ort)fund.ort=eintrag.ort;
+    }
+    const beobachtungen=[...beobachtungsGruppen.values()].reverse();
     return [name,{besuche:zahl(name),datum:new Date(+sichtungen[0][0]),foto:aufnahmen[0]?.url||null,fotos:aufnahmen,beobachtungen}];
   }));
   sammelbuch.aktualisiere(daten,besuche.length,ab);
@@ -933,7 +983,7 @@ function album(){
       const zeichen=document.createElement('span');zeichen.className='profil-letzte-zeichen';zeichen.setAttribute('aria-hidden','true');zeichen.textContent='🐦';
       const text=document.createElement('span');text.className='profil-letzte-text';const vogel=document.createElement('strong');vogel.textContent=name;const datum=document.createElement('small');datum.textContent=new Intl.DateTimeFormat('de',{day:'numeric',month:'short'}).format(new Date(zeit));text.append(vogel,datum);
       const pfeil=document.createElement('span');pfeil.className='profil-letzte-pfeil';pfeil.setAttribute('aria-hidden','true');pfeil.textContent='›';taste.append(zeichen,text,pfeil);
-      taste.addEventListener('click',()=>{document.querySelector('[data-app-tab="album"]').click();$('#listenansicht').click();$('#albumSuche').value=name;filterAlbum()});li.append(taste);return li;
+      taste.addEventListener('click',()=>{document.querySelector('[data-app-tab="album"]').click();sammelbuch.oeffneArt(name)});li.append(taste);return li;
     }));
   }else{
     letzteListe.replaceChildren();

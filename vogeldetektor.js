@@ -17,7 +17,7 @@
       await script('https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js');
       await window.tf.ready();
       try { await window.tf.setBackend('webgl'); } catch (e) {}
-      return window.cocoSsd.load({base:'lite_mobilenet_v2'});
+      return window.cocoSsd.load({base:'mobilenet_v2'});
     })();
     return promise;
   };
