@@ -710,7 +710,7 @@ const sammelbuch = (() => {
     bildbereich.append(illustration);
     const aufnahmen = eintrag?.fotos?.length ? eintrag.fotos : eintrag?.foto ? [{url:eintrag.foto,datum:eintrag.datum}] : [];
     if (aufnahmen.length) {
-      const foto = artbild({foto:aufnahmen[0].url});
+      const foto = artbild({foto:aufnahmen[0].url}, art);
       foto.classList.add('detailbild', 'detailfoto');
       foto.querySelector('img').alt = `${name}, bestes gespeichertes Foto`;
       foto.hidden = true;
@@ -753,9 +753,11 @@ const sammelbuch = (() => {
         });
         fotogalerie.append(taste);
       });
-      illTaste.onclick = () => { illustration.hidden = false;foto.hidden = true;fotogalerie.hidden = true;illTaste.classList.add('aktiv');fotoTaste.classList.remove('aktiv');illTaste.setAttribute('aria-pressed','true');fotoTaste.setAttribute('aria-pressed','false') };
-      fotoTaste.onclick = () => { illustration.hidden = true;foto.hidden = false;fotogalerie.hidden = aufnahmen.length < 2;fotoTaste.classList.add('aktiv');illTaste.classList.remove('aktiv');fotoTaste.setAttribute('aria-pressed','true');illTaste.setAttribute('aria-pressed','false') };
-      umschalter.append(illTaste, fotoTaste);bildbereich.append(umschalter);
+      const vergleichTaste = element('button', '', 'Vergleich');vergleichTaste.type = 'button';
+      vergleichTaste.onclick = () => { bildbereich.dataset.vergleich = 'ja';illustration.hidden = false;foto.hidden = false;fotogalerie.hidden = aufnahmen.length < 2;illTaste.classList.remove('aktiv');fotoTaste.classList.remove('aktiv');vergleichTaste.classList.add('aktiv') };
+      illTaste.onclick = () => { delete bildbereich.dataset.vergleich;vergleichTaste.classList.remove('aktiv'); illustration.hidden = false;foto.hidden = true;fotogalerie.hidden = true;illTaste.classList.add('aktiv');fotoTaste.classList.remove('aktiv');illTaste.setAttribute('aria-pressed','true');fotoTaste.setAttribute('aria-pressed','false') };
+      fotoTaste.onclick = () => { delete bildbereich.dataset.vergleich;vergleichTaste.classList.remove('aktiv'); illustration.hidden = true;foto.hidden = false;fotogalerie.hidden = aufnahmen.length < 2;fotoTaste.classList.add('aktiv');illTaste.classList.remove('aktiv');fotoTaste.setAttribute('aria-pressed','true');illTaste.setAttribute('aria-pressed','false') };
+      umschalter.append(illTaste, fotoTaste, vergleichTaste);bildbereich.append(umschalter);
       if (aufnahmen.length > 1) bildbereich.append(fotogalerie);
       bildbereich.append(fotoinfo);
     }
