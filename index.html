@@ -265,7 +265,7 @@ Mehrere Futterstellen in verschiedener Höhe, Wasser und Sträucher als Deckung 
   <p class="rubrik"><span></span> Meilensteine</p><h2 id="abzeichentitel">Deine Abzeichen</h2>
   <ul id="abzeichen"></ul>
 </dialog>
-<script src="./album.js?v=21"></script>
+<script src="./album.js?v=22"></script>
 <script src="./vogeldetektor.js?v=2"></script>
 <script>
 const $=s=>document.querySelector(s);
@@ -883,7 +883,7 @@ function aktualisiereArtwahl(id,hinweis=''){
     const option=new Option(`KI-Vorschlag: ${vorschlag}${eintrag.p?` (${Math.round(eintrag.p)} %)` : ''}`,vorschlag);
     option.dataset.kiVorschlag='true';$('#fotoart').add(option,1);
   }
-  $('#fotoart').value=eintrag?.art||'';
+  $('#fotoart').value=eintrag?.art||(vorschlag&&!eintrag?.hand?vorschlag:'');
   $('#fotopruefung').hidden=!pruefbar(id)||(!wartet&&!hinweis&&(eintrag?.leer||eintrag?.vorschlag));
   $('#fotopruefung').disabled=wartet;
   $('#fototaste').textContent=ki?'Foto prüfen':'Vogelerkennung laden & Foto prüfen';
