@@ -200,6 +200,8 @@ section[id] { scroll-margin-top: 18px; }
 
 dialog { max-height: 90dvh; width: min(440px, calc(100% - 28px)); padding: 23px; color: var(--tinte); background: var(--papier); border: 1px solid var(--linie); border-radius: 12px; box-shadow: 0 20px 58px #14251f4d; }
 dialog::backdrop { background: #152b23b3; }
+body.dialog-fallback-open::before { content: ''; position: fixed; inset: 0; z-index: 9998; background: #152b23b3; }
+dialog.dialog-fallback[open] { display: block; position: fixed; inset: 50% auto auto 50%; z-index: 9999; transform: translate(-50%, -50%); margin: 0; max-height: 90vh; overflow-y: auto; }
 dialog > .rubrik, #karteninhalt > .rubrik { padding-right: 34px; }
 dialog h2 { font-size: 32px; padding-right: 29px; }
 dialog p:not(.rubrik) { margin-top: 10px; }
