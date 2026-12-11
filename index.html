@@ -446,7 +446,7 @@ function pruefeSonnenmodus(){
 }
 function aendereSonnenmodus(){
   const toggle=$('#sonnenmodus');
-  if(!toggle.checked){stand.sonnenmodus=false;stand.sonnenOrt=null;merken();$('#sonnenstatus').textContent='Automatischer Sonnenzeitplan ausgeschaltet.';stand.sonnenManuellAus=false;return}
+  if(!toggle.checked){stand.sonnenmodus=false;stand.sonnenOrt=null;stand.sonnenManuellAus=false;merken();$('#sonnenstatus').textContent='Automatischer Sonnenzeitplan ausgeschaltet.';return}
   if(!navigator.geolocation){toggle.checked=false;status('Dieser Browser stellt keinen Standort für die Sonnenzeit bereit.');return}
   $('#sonnenstatus').textContent='Bitte erlaube den Standort einmalig. Die gerundeten Koordinaten bleiben auf diesem Gerät.';
   navigator.geolocation.getCurrentPosition(position=>{
@@ -766,7 +766,7 @@ async function kameraFoto(){
   try{return await new Promise((ok,nein)=>canvas.toBlob(b=>b?ok(b):nein(new Error('Foto konnte nicht aufgenommen werden')),'image/jpeg',.96))}
   finally{canvas.width=canvas.height=0}
 }
-async async function knipsen(bewegung){
+async function knipsen(bewegung){
   if(bewegung)return;
   if(!vogelAufnahmeBereit()||belegt||!video.videoWidth){status('Ich löse nur aus, wenn ein Vogel sicher im Bild erkannt ist.');return}
   belegt=true;aktualisiereFotoTaste();
