@@ -254,6 +254,9 @@ const sammelbuch = (() => {
     'Hausrotschwanz':['#5d6160','#393f40','#b9563e','#c35f45','#303536','#494039'],
     'Singdrossel':['#9b7959','#695646','#e0d0b1','#e6d7bd','#745b45','#514337'],
     'Wacholderdrossel':['#786b5d','#656867','#c6a584','#d0b18e','#575e61','#504338'],
+    'Misteldrossel':['#786b5b','#5d5147','#e8ddc8','#eee4d2','#645548','#51463a'],
+    'Rotdrossel':['#776854','#524c43','#e5d7bd','#eee0c8','#b9543b','#514438'],
+    'Ringdrossel':['#353b3b','#272d2e','#d1d1c5','#d8d8cd','#e5e3d8','#393632'],
     'Erlenzeisig':['#8b9954','#596640','#c5c44f','#d3cf68','#3e4233','#3c352c'],
     'Bergfink':['#714d3d','#303235','#c77c55','#d9936c','#35383c','#44372f'],
     'Kernbeißer':['#997352','#5d4d40','#d0a570','#dab47e','#595047','#392e25'],
@@ -318,6 +321,12 @@ const sammelbuch = (() => {
       'Haussperling':'M70 105 C75 84 94 68 117 67 C139 66 156 82 159 101 C162 119 145 131 122 131 C98 131 77 122 70 105 Z',
       'Feldsperling':'M73 105 C77 84 95 69 117 68 C138 67 154 82 157 101 C160 119 144 130 122 130 C99 130 80 121 73 105 Z',
       'Mauersegler':'M86 104 C95 88 111 82 128 84 C143 86 153 95 157 103 C145 112 130 116 115 114 C102 113 92 109 86 104 Z'
+      ,'Amsel':'M64 101 C71 83 92 69 117 67 C141 65 159 80 162 99 C164 116 148 127 125 129 C100 131 77 119 64 101 Z'
+      ,'Singdrossel':'M72 104 C77 85 96 71 117 69 C140 67 156 82 159 100 C161 117 146 128 124 130 C102 131 82 120 72 104 Z'
+      ,'Wacholderdrossel':'M66 103 C73 83 95 69 118 68 C142 67 160 82 162 101 C164 119 147 130 123 131 C99 131 78 120 66 103 Z'
+      ,'Misteldrossel':'M58 103 C65 82 91 65 119 65 C147 65 166 82 169 103 C171 123 150 135 122 135 C94 134 69 121 58 103 Z'
+      ,'Rotdrossel':'M73 105 C78 86 97 72 118 70 C140 69 156 83 159 101 C161 118 146 129 124 130 C102 131 83 120 73 105 Z'
+      ,'Ringdrossel':'M66 104 C72 83 94 69 118 67 C143 66 161 82 163 102 C165 120 147 131 122 132 C98 131 77 120 66 104 Z'
     };
     if(koerperformen[name])koerperform=koerperformen[name];
     let fluegelpfad=greif
@@ -373,7 +382,13 @@ const sammelbuch = (() => {
       'Gimpel':'M121 67 C121 50 135 41 151 43 C166 45 173 57 170 71 C167 83 158 88 147 86 C134 84 124 77 121 67 Z',
       'Haussperling':'M124 68 C125 54 137 45 151 46 C165 48 171 59 168 72 C165 82 157 86 147 84 C136 82 127 76 124 68 Z',
       'Feldsperling':'M124 68 C125 54 137 45 151 46 C165 48 171 59 168 72 C165 82 157 86 147 84 C136 82 127 76 124 68 Z',
-      'Blaumeise':'M123 67 C123 51 136 42 151 44 C165 46 172 57 169 70 C166 81 158 86 147 84 C135 82 126 76 123 67 Z'
+      'Blaumeise':'M123 67 C123 51 136 42 151 44 C165 46 172 57 169 70 C166 81 158 86 147 84 C135 82 126 76 123 67 Z',
+      'Amsel':'M123 68 C124 53 136 44 150 45 C164 46 171 57 168 70 C166 80 157 85 147 84 C135 82 126 77 123 68 Z',
+      'Singdrossel':'M124 68 C125 53 137 44 151 45 C165 46 172 57 169 70 C166 81 157 86 147 84 C136 82 127 77 124 68 Z',
+      'Wacholderdrossel':'M120 68 C121 51 135 41 150 43 C166 45 174 57 171 71 C169 83 159 88 147 86 C133 84 122 78 120 68 Z',
+      'Misteldrossel':'M121 67 C122 50 136 40 152 42 C168 44 176 57 173 72 C170 85 160 90 147 87 C133 84 123 78 121 67 Z',
+      'Rotdrossel':'M124 68 C125 53 137 44 151 45 C165 46 172 57 169 70 C166 81 157 86 147 84 C136 82 127 77 124 68 Z',
+      'Ringdrossel':'M122 67 C123 51 136 42 151 43 C167 44 175 56 172 71 C169 84 159 89 146 86 C133 84 123 78 122 67 Z'
     };
     if(kopfformen[name])kopfpfad=kopfformen[name];
     const svg=document.createElementNS(svgNS,'svg');svg.setAttribute('viewBox','0 0 240 160');svg.setAttribute('class',`artenillustration form-${form}`);svg.setAttribute('role','img');svg.setAttribute('aria-label',`Feldbuchzeichnung: ${name}`);
@@ -529,8 +544,27 @@ const sammelbuch = (() => {
     if(name==='Mehlschwalbe')fleck('M82 103 L23 139 L74 111 L45 149 L94 117 Z',fluegel);
     if(name==='Mauersegler')fleck('M89 102 Q63 75 31 52 Q54 91 85 113 L38 119 Q69 126 101 116 Z',fluegel);
     if(name==='Zaunkönig')fleck('M76 103 Q62 79 72 63 Q88 78 84 105 Z',fluegel);
-    if(['Amsel','Singdrossel','Wacholderdrossel','Misteldrossel','Rotdrossel','Ringdrossel'].includes(name))
-      for(const [x,y] of [[122,92],[133,102],[144,93],[148,108],[117,109]])add('ellipse',{cx:String(x),cy:String(y),rx:'2',ry:'3',fill:'#5a4739',transform:`rotate(-20 ${x} ${y})`});
+    if(name==='Singdrossel'){
+      for(const [x,y] of [[121,91],[134,96],[146,91],[117,103],[131,108],[146,104],[123,116],[139,117]])
+        fleck(`M${x} ${y-3} Q${x+3} ${y-1} ${x+2} ${y+2} Q${x+1} ${y+5} ${x-1} ${y+3} Q${x-3} ${y+1} ${x} ${y-3} Z`,'#665344');
+    }
+    if(name==='Misteldrossel')for(const [x,y] of [[119,91],[134,96],[149,91],[115,105],[132,109],[149,104],[122,119],[140,120]])
+      add('ellipse',{cx:String(x),cy:String(y),rx:'2.8',ry:'3.6',fill:'#665448',transform:`rotate(-18 ${x} ${y})`});
+    if(name==='Wacholderdrossel'){
+      fleck('M117 47 Q139 38 160 48 L165 62 Q149 57 132 61 L120 58 Z','#858987');
+      fleck('M83 91 Q101 75 119 76 L128 83 L117 91 L98 98 Z','#9c745a');
+      fleck('M151 99 Q161 95 167 101 L164 114 Q156 117 150 111 Z','#8d725a');
+      for(const [x,y] of [[127,99],[140,107],[121,113],[145,118]])fleck(`M${x} ${y-3} Q${x+3} ${y-1} ${x+1} ${y+3} Q${x-1} ${y+4} ${x-2} ${y+1} Z`,'#625448');
+    }
+    if(name==='Rotdrossel'){
+      fleck('M117 53 Q137 44 156 51 L161 57 Q141 53 124 62 Z','#e7dfca');
+      fleck('M146 98 Q160 94 166 103 L163 119 Q153 121 145 113 Z','#b9543b');
+      fleck('M143 52 Q157 46 165 56 L164 65 Q154 61 143 62 Z','#b9543b');
+    }
+    if(name==='Ringdrossel'){
+      fleck('M120 90 Q138 84 155 94 L153 101 Q139 95 122 99 Z','#e6e3d8');
+      fleck('M142 49 Q155 44 164 53 L164 60 Q153 56 143 59 Z','#e6e3d8');
+    }
     if(['Ringeltaube','Türkentaube','Hohltaube','Turteltaube'].includes(name)){
       linie('M84 91 Q111 77 144 87','#eee6d4',2.3);
       if(name==='Ringeltaube')fleck('M149 72 Q154 68 160 72 L160 78 Q154 75 149 78 Z','#e8e2d4');
@@ -726,3 +760,4 @@ const sammelbuch = (() => {
 
   return { start, aktualisiere, meldung };
 })();
+
