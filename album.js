@@ -639,10 +639,11 @@ const sammelbuch = (() => {
     taste.dataset.fotos = String(eintrag?.fotos?.length || (eintrag?.foto ? 1 : 0));
     taste.setAttribute('aria-haspopup', 'dialog');
     taste.setAttribute('aria-label', `${art[0]}${eintrag ? ', entdeckt' : ', noch nicht entdeckt'} – Steckbrief öffnen`);
-    taste.addEventListener('click', event => {
-      event.preventDefault();
-      if (!$('#kartendialog').open) oeffneKarte(karte, abschnitt);
-    });
+    taste.onclick = event => {
+      event.preventDefault();event.stopPropagation();
+      try { oeffneKarte(karte, abschnitt); }
+      catch (fehler) { console.error('Vogelkarte konnte nicht geöffnet werden', fehler); meldung('Die Vogelkarte konnte nicht geöffnet werden. Bitte lade das Vogelbuch neu.'); }
+    };
     // Zusätzlich zur zentralen Delegation reagiert jede Karte direkt auf Berührung und Klick.
     const kopf = element('span', 'kartenkopf');
     const marke = element('span', 'artenmarke', eintrag ? '✓' : '✦');
@@ -695,7 +696,17 @@ const sammelbuch = (() => {
       illTaste.setAttribute('aria-pressed', 'true');fotoTaste.setAttribute('aria-pressed', 'false');
       const fotogalerie = element('div', 'detail-fotogalerie');
       fotogalerie.hidden = true;
+      const fotoinfo = element('p','detail-foto-info');
       const bild = foto.querySelector('img');
+      const zeigeFotoInfo = aufnahme => {
+        const zeit = aufnahme.datum instanceof Date ? aufnahme.datum : new Date(aufnahme.datum || aufnahme.id || Date.now());
+        const datum = Number.isFinite(zeit.getTime()) ? new Intl.DateTimeFormat('de-DE',{dateStyle:'long',timeStyle:'short'}).format(zeit) : 'Aufnahmezeit unbekannt';
+        const details = [datum];
+        if (aufnahme.p) details.push(`Bestimmung: ${Math.round(aufnahme.p)} %`);
+        if (aufnahme.schaerfe) details.push(aufnahme.schaerfe>1000?'Schärfe: gut':aufnahme.schaerfe>350?'Schärfe: mittel':'Schärfe: eher weich');
+        fotoinfo.textContent = details.join(' · ');
+      };
+      zeigeFotoInfo(aufnahmen[0]);
       aufnahmen.forEach((aufnahme, index) => {
         const taste = element('button', `detail-fotoauswahl${index === 0 ? ' aktiv' : ''}`);
         taste.type = 'button';
@@ -706,6 +717,7 @@ const sammelbuch = (() => {
         taste.addEventListener('click', () => {
           bild.src = aufnahme.url;
           bild.alt = `${name}, ${index === 0 ? 'bestes Foto' : `Foto ${index + 1}`}`;
+          zeigeFotoInfo(aufnahme);
           fotogalerie.querySelectorAll('button').forEach((knopf, nummer) => {
             const aktiv = nummer === index;knopf.classList.toggle('aktiv', aktiv);knopf.setAttribute('aria-pressed', String(aktiv));
           });
@@ -716,6 +728,7 @@ const sammelbuch = (() => {
       fotoTaste.onclick = () => { illustration.hidden = true;foto.hidden = false;fotogalerie.hidden = aufnahmen.length < 2;fotoTaste.classList.add('aktiv');illTaste.classList.remove('aktiv');fotoTaste.setAttribute('aria-pressed','true');illTaste.setAttribute('aria-pressed','false') };
       umschalter.append(illTaste, fotoTaste);bildbereich.append(umschalter);
       if (aufnahmen.length > 1) bildbereich.append(fotogalerie);
+      bildbereich.append(fotoinfo);
     }
     inhalt.append(bildbereich);
     const kennzeichen=element('p','wissenschaftlich',wissenschaftlich);
@@ -794,5 +807,13 @@ const sammelbuch = (() => {
     $('#kartendialog').showModal();
   }
 
-  return { start, aktualisiere, meldung };
+  function oeffneArt(name) {
+    for (const abschnitt of kapitel) {
+      const karte = abschnitt.karten.find(eintrag => eintrag.art[0] === name);
+      if (karte) { oeffneKarte(karte, abschnitt); return true; }
+    }
+    return false;
+  }
+
+  return { start, aktualisiere, meldung, oeffneArt };
 })();
