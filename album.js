@@ -59,15 +59,6 @@ const sammelbuch = (() => {
     for (const taste of document.querySelectorAll('[data-sichtung]')) taste.addEventListener('click', sichtungsdialogOeffnen);
     for (const taste of document.querySelectorAll('[data-schliessen]')) taste.addEventListener('click', () => taste.closest('dialog').close());
     $('#abzeichentaste').addEventListener('click', () => $('#abzeichendialog').showModal());
-    document.addEventListener('click', event => {
-      const taste = event.target.closest('button.sammelkarte[data-kartennummer]');
-      if (!taste) return;
-      const id = Number(taste.dataset.kartennummer);
-      for (const abschnitt of kapitel) {
-        const karte = abschnitt.karten.find(eintrag => eintrag.id === id);
-        if (karte) { oeffneKarte(karte, abschnitt); break; }
-      }
-    });
     $('#profilAbzeichenTaste').addEventListener('click', () => $('#abzeichendialog').showModal());
     $('#sichtungsformular').addEventListener('submit', event => {
       event.preventDefault();
@@ -622,8 +613,10 @@ const sammelbuch = (() => {
     taste.dataset.vogelname = art[0].toLocaleLowerCase('de');
     taste.dataset.lebensraum = art[5].toLocaleLowerCase('de');
     taste.dataset.entdeckt = String(Boolean(eintrag));
+    taste.dataset.fotos = String(eintrag?.fotos?.length || (eintrag?.foto ? 1 : 0));
     taste.setAttribute('aria-haspopup', 'dialog');
     taste.setAttribute('aria-label', `${art[0]}${eintrag ? ', entdeckt' : ', noch nicht entdeckt'} – Steckbrief öffnen`);
+    taste.addEventListener('click', () => oeffneKarte(karte, abschnitt));
     const kopf = element('span', 'kartenkopf');
     const marke = element('span', 'artenmarke', eintrag ? '✓' : '✦');
     marke.setAttribute('aria-hidden', 'true');
@@ -712,6 +705,22 @@ const sammelbuch = (() => {
     inhalt.append(kennzeichen,fakten,wissen);
     if (eintrag) {
       const anzahl=element('p','fundort-detail',`Schon ${eintrag.besuche} ${eintrag.besuche===1?'Mal':'Mal'} in deinem Album`);
+      const verlauf=element('section','detail-verlauf');
+      verlauf.append(element('h3','','Deine Beobachtungen'));
+      const fundliste=element('ol','fundliste');
+      const beobachtungen=Array.isArray(eintrag.beobachtungen)?eintrag.beobachtungen:[];
+      for(const fund of beobachtungen.slice(0,8)){
+        const zeile=element('li','');
+        const zeit=fund.datum instanceof Date?fund.datum:new Date(fund.datum);
+        const lesbar=Number.isFinite(zeit.getTime())?new Intl.DateTimeFormat('de-DE',{dateStyle:'medium',timeStyle:'short'}).format(zeit):'Datum unbekannt';
+        zeile.append(element('strong','',lesbar));
+        if(fund.ort)zeile.append(element('span','',' · '+fund.ort));
+        zeile.append(element('small','',fund.foto?'Foto gespeichert':'Beobachtung ohne Foto'));
+        fundliste.append(zeile);
+      }
+      if(fundliste.childElementCount)verlauf.append(fundliste);
+      if(beobachtungen.length>8)verlauf.append(element('p','fundort-detail',`und ${beobachtungen.length-8} ältere Beobachtungen`));
+      if(beobachtungen.length)inhalt.append(verlauf);
       const notizen = element('div', 'detail-notizen');
       const notizlabel = element('label', 'notizlabel', 'Deine Notiz');
       notizlabel.htmlFor = 'kartennotiz';
@@ -760,4 +769,3 @@ const sammelbuch = (() => {
 
   return { start, aktualisiere, meldung };
 })();
-
