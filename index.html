@@ -312,7 +312,7 @@ function fingerMerken(name,hash){
 video.onresize=()=>{vorher=null};
 
 let stand={};try{stand=JSON.parse(localStorage.getItem('vk'))||{}}catch(e){}
-if(stand.empf)$('#empf').value=stand.empf;if('serienfotos'in stand)$('#serienfotos').checked=stand.serienfotos;if(stand.fotoAnzahl)$('#fotoAnzahl').value=stand.fotoAnzahl;if([3,5,8,12].includes(+stand.fotoAbstand))$('#fotoAbstand').value=stand.fotoAbstand;
+if(stand.empf)$('#empf').value=stand.empf;$('#serienfotos').checked=true;if(stand.fotoAnzahl)$('#fotoAnzahl').value=stand.fotoAnzahl;if([3,5,8,12].includes(+stand.fotoAbstand))$('#fotoAbstand').value=stand.fotoAbstand;
 if([5,10,15,30].includes(+stand.pause))$('#pause').value=stand.pause;
 const merken=()=>{try{localStorage.setItem('vk',JSON.stringify({empf:$('#empf').value,serienfotos:$('#serienfotos').checked,fotoAnzahl:$('#fotoAnzahl').value,fotoAbstand:$('#fotoAbstand').value,pause:$('#pause').value,zoom:stand.zoom,belichtung:$('#belichtung').value}))}catch(e){}};
 addEventListener('change',merken);
