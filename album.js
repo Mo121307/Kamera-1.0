@@ -695,7 +695,7 @@ const sammelbuch = (() => {
       const bild = foto.querySelector('img');
       const zeigeFotoInfo = aufnahme => {
         const zeit = aufnahme.datum instanceof Date ? aufnahme.datum : new Date(aufnahme.datum || aufnahme.id || Date.now());
-        const datum = Number.isFinite(zeit.getTime()) ? new Intl.DateTimeFormat('de-DE',{dateStyle:'long',timeStyle:'short'}).format(zeit) : 'Aufnahmezeit unbekannt';
+        const datum = Number.isFinite(zeit.getTime()) ? new Intl.DateTimeFormat('de-DE',{year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(zeit) : 'Aufnahmezeit unbekannt';
         const details = [datum];
         if (aufnahme.p) details.push(`Bestimmung: ${Math.round(aufnahme.p)} %`);
         fotoinfo.textContent = details.join(' · ');
@@ -746,7 +746,7 @@ const sammelbuch = (() => {
       for(const fund of beobachtungen.slice(0,8)){
         const zeile=element('li','');
         const zeit=fund.datum instanceof Date?fund.datum:new Date(fund.datum);
-        const lesbar=Number.isFinite(zeit.getTime())?new Intl.DateTimeFormat('de-DE',{dateStyle:'medium',timeStyle:'short'}).format(zeit):'Datum unbekannt';
+        const lesbar=Number.isFinite(zeit.getTime())?new Intl.DateTimeFormat('de-DE',{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(zeit):'Datum unbekannt';
         zeile.append(element('strong','',lesbar));
         if(fund.ort)zeile.append(element('span','',' · '+fund.ort));
         zeile.append(element('small','',fund.fotos?`${fund.fotos} ${fund.fotos===1?'Foto':'Fotos'} aus diesem Besuch`:'Beobachtung ohne Foto'));
