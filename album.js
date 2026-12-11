@@ -134,6 +134,16 @@ const sammelbuch = (() => {
     balken.max = ARTEN.length;
     balken.value = daten.size;
     balken.setAttribute('aria-valuetext', `${daten.size} von ${ARTEN.length} Arten entdeckt`);
+    const fehlende=$('#fehlendeArtenTipps');
+    if(fehlende){
+      const vorschlaege=ARTEN.filter(([name])=>!daten.has(name)).slice(0,3);
+      fehlende.replaceChildren(...vorschlaege.map(([name,, ,groesse,merkmale,lebensraum,nahrung,tipp])=>{
+        const karte=element('article','fehlende-art');
+        karte.append(element('strong','',name),element('p','',`${lebensraum} · Nahrung: ${nahrung}`),element('small','',tipp));
+        return karte;
+      }));
+      if(!vorschlaege.length)fehlende.append(element('p','','Du hast alle Arten entdeckt – großartig!'));
+    }
     $('#abzeichen').replaceChildren(...abzeichen.map(([name, verdient]) => {
       const eintrag = element('li', verdient ? 'verdient' : '');
       eintrag.append(icon(verdient ? 'abzeichen' : 'schloss'), element('span', '', name), element('small', '', verdient ? 'Erreicht' : 'Offen'));
@@ -629,7 +639,11 @@ const sammelbuch = (() => {
     taste.dataset.fotos = String(eintrag?.fotos?.length || (eintrag?.foto ? 1 : 0));
     taste.setAttribute('aria-haspopup', 'dialog');
     taste.setAttribute('aria-label', `${art[0]}${eintrag ? ', entdeckt' : ', noch nicht entdeckt'} – Steckbrief öffnen`);
-    // Klicks werden zentral delegiert, damit Buchseiten nach dem Neurendern zuverlässig reagieren.
+    taste.addEventListener('click', event => {
+      event.preventDefault();
+      if (!$('#kartendialog').open) oeffneKarte(karte, abschnitt);
+    });
+    // Zusätzlich zur zentralen Delegation reagiert jede Karte direkt auf Berührung und Klick.
     const kopf = element('span', 'kartenkopf');
     const marke = element('span', 'artenmarke', eintrag ? '✓' : '✦');
     marke.setAttribute('aria-hidden', 'true');
@@ -728,7 +742,7 @@ const sammelbuch = (() => {
         const lesbar=Number.isFinite(zeit.getTime())?new Intl.DateTimeFormat('de-DE',{dateStyle:'medium',timeStyle:'short'}).format(zeit):'Datum unbekannt';
         zeile.append(element('strong','',lesbar));
         if(fund.ort)zeile.append(element('span','',' · '+fund.ort));
-        zeile.append(element('small','',fund.foto?'Foto gespeichert':'Beobachtung ohne Foto'));
+        zeile.append(element('small','',fund.fotos?`${fund.fotos} ${fund.fotos===1?'Foto':'Fotos'} aus diesem Besuch`:'Beobachtung ohne Foto'));
         fundliste.append(zeile);
       }
       if(fundliste.childElementCount)verlauf.append(fundliste);
