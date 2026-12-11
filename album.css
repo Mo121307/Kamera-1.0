@@ -592,3 +592,113 @@ dialog::backdrop { background: #17231ccc; backdrop-filter: blur(3px); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* A more welcoming field journal for the whole family. */
+.app-screen { animation: bildschirm-ein .22s ease-out; }
+@keyframes bildschirm-ein { from { opacity: .7; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+.abschnittskopf h2, .profilbereich h2 { color: #344a39; }
+.sammelkarte { border-radius: 16px; }
+.kartenbild { min-height: 114px; background: radial-gradient(ellipse at 50% 70%,#e7eddf 0,#f4f4ec 76%); }
+.artenillustration { filter: drop-shadow(0 3px 2px #34423018); }
+.sammelkarte .artenillustration { max-height: 144px; }
+.profilkopf { display: grid; grid-template-columns: 76px minmax(0,1fr); align-items: center; gap: 16px; margin: 24px 0 17px; padding: 18px; border: 1px solid #e4e6dc; border-radius: 20px; background: #fffefa; }
+.profilbild { display: block; width: 76px; height: 76px; object-fit: cover; object-position: 72% 54%; border: 3px solid #fff; border-radius: 23px; box-shadow: 0 2px 9px #3442301c; }
+.profilkopf h1 { margin: 3px 0 5px; font-size: clamp(29px,5vw,39px); line-height: 1.03; letter-spacing: -.025em; color: var(--tinte); }
+.profilkopf p:not(.rubrik) { color: var(--dezent); line-height: 1.4; }
+.profilreise { margin-bottom: 14px; padding: 18px; border: 1px solid #dfe7db; border-radius: 19px; background: #e8efe7; }
+.profilreise .profilbereich-kopf { margin-bottom: 11px; }
+.profilreise h2 { font-size: clamp(20px,4.2vw,27px); line-height: 1.14; color: #344a39; }
+.reisezeichen { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; color: #a95e39; background: #fff2df; font-size: 20px; }
+.profilreise progress { height: 9px; background: #d6e0d2; }
+.profilreise progress::-webkit-progress-bar { background: #d6e0d2; }
+.profilreise progress::-webkit-progress-value, .profilreise progress::-moz-progress-bar { background: #65855f; }
+.profilreise > p { margin: 9px 0 12px; color: #526457; font-size: 13px; }
+.profil-aktion { min-height: 42px; padding-inline: 12px; border: 0; border-radius: 11px; background: #fffefa; color: #3e6047; font-size: 13px; }
+.profilzahlen { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 9px; margin-bottom: 17px; }
+.profilzahlen article { position: relative; grid-template-columns: 28px 1fr; align-items: center; gap: 1px 5px; min-width: 0; padding: 13px 10px; border-radius: 15px; background: #fffefa; }
+.profilzahlen .profilzahl-icon { grid-row: span 2; font-size: 19px; }
+.profilzahlen strong { font-size: 23px; line-height: 1.1; }
+.profilzahlen article > span:last-child { grid-column: 2; font-size: 10px; line-height: 1.15; }
+.profilbereich { margin-top: 13px; padding: 17px; border-color: #e5e6dd; border-radius: 18px; box-shadow: 0 2px 8px #34423007; }
+.profilbereich-kopf { align-items: center; margin-bottom: 12px; }
+.profilbereich-kopf h2 { margin-top: 3px; font-size: clamp(21px,4vw,27px); letter-spacing: -.02em; }
+.profilbereich-kopf > button { min-height: 40px; white-space: nowrap; }
+.profilbereich-kopf > div > p:not(.rubrik) { margin-top: 4px; color: var(--dezent); font-size: 12px; }
+.profil-letzte { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; padding: 0; margin: 0; list-style: none; }
+.profil-letzte-taste { display: flex; align-items: center; gap: 9px; width: 100%; min-width: 0; min-height: 60px; padding: 8px; border: 1px solid #e6e9df; border-radius: 13px; background: #fbfaf6; text-align: left; }
+.profil-letzte-zeichen { display: grid; place-items: center; flex: 0 0 36px; width: 36px; height: 36px; border-radius: 12px; background: #eaf0e8; font-size: 18px; }
+.profil-letzte-text { display: grid; min-width: 0; gap: 2px; }
+.profil-letzte-text strong { overflow: hidden; color: #334639; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.profil-letzte-text small { color: var(--dezent); font-size: 10px; }
+.profil-letzte-pfeil { margin-left: auto; color: var(--moos); font-size: 22px; }
+.profil-leer { display: grid; grid-template-columns: 38px 1fr; align-items: center; gap: 5px 9px; padding: 11px; border-radius: 13px; background: #f7f7f1; color: var(--dezent); font-size: 12px; }
+.profil-leer .profil-letzte-zeichen { grid-row: span 2; }
+.profil-leer-aktion { grid-column: 2; justify-self: start; min-height: 38px; padding: 6px 11px; color: #3e6047; }
+.profil-tageskarte { background: #fff7e8; border-color: #eee2c9; }
+.profil-tageskarte .profilbereich-kopf { margin-bottom: 5px; }
+.profil-tageskarte #fuerdich { color: #5a5a49; font-size: 13px; line-height: 1.55; }
+.tippzeichen { font-size: 24px; }
+.abzeichen-vorschau { gap: 9px; }
+.abzeichen-chip { min-width: 82px; padding: 8px 6px; border-radius: 13px; background: #fbf8ef; font-size: 10px; }
+.abzeichen-rund { border-color: #ecd7aa; color: #9c7137; background: #fff1d2; }
+.ortkarte { border: 1px solid #dbe5d7; background: #edf2e8; }
+.profil-einstellungen { margin-bottom: 20px; }
+.profil-kurzwege { display: grid; gap: 8px; margin: 12px 0; }
+.profil-einstellkarte { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 62px; padding: 9px 12px; border-radius: 14px; background: #f6f7f1; text-align: left; }
+.profil-einstellkarte > span:first-child { display: grid; place-items: center; flex: 0 0 38px; width: 38px; height: 38px; border-radius: 12px; background: #e7eee4; font-size: 19px; }
+.profil-einstellkarte > span:nth-child(2) { display: grid; flex: 1; min-width: 0; gap: 3px; }
+.profil-einstellkarte strong { color: #344a39; font-size: 13px; }
+.profil-einstellkarte small { color: var(--dezent); font-size: 11px; line-height: 1.25; }
+.profil-einstellkarte > .icon { color: var(--moos); }
+.hilfekarten { display: grid; gap: 7px; margin-top: 13px; }
+.hilfeeintrag { overflow: hidden; border: 1px solid #e5e6dd; border-radius: 14px; background: #fffefa; }
+.hilfeeintrag summary { display: grid; grid-template-columns: 38px minmax(0,1fr); align-items: center; gap: 9px; min-height: 62px; padding: 8px 12px; list-style: none; }
+.hilfeeintrag summary::-webkit-details-marker { display: none; }
+.hilfeeintrag summary::after { content: '⌄'; grid-column: 2; justify-self: end; grid-row: 1; color: var(--moos); font-size: 17px; }
+.hilfeeintrag summary > span:first-child { display: grid; place-items: center; grid-row: span 2; width: 38px; height: 38px; border-radius: 12px; background: #edf1e8; font-size: 18px; }
+.hilfeeintrag summary > span:nth-child(2) { display: grid; gap: 2px; padding-right: 20px; }
+.hilfeeintrag summary strong { color: #344a39; font-size: 13px; }
+.hilfeeintrag summary small { color: var(--dezent); font-size: 11px; line-height: 1.3; }
+.hilfeeintrag[open] summary { border-bottom: 1px solid #ecece4; background: #fbfaf5; }
+.hilfeeintrag[open] summary::after { content: '⌃'; }
+.hilfeeintrag > p, .hilfeeintrag > ul, .hilfeeintrag > label, .hilfeeintrag > input, .hilfeeintrag > .reihe { margin: 10px 13px; }
+.hilfeeintrag > p, .hilfeeintrag > ul { color: #5b625b; font-size: 12px; line-height: 1.55; }
+.hilfeeintrag > ul { padding-left: 20px; }
+.hilfeeintrag > ul li + li { margin-top: 4px; }
+.hilfeeintrag > label { display: block; color: #344a39; font-size: 12px; font-weight: 650; }
+.hilfeeintrag > input { width: calc(100% - 26px); }
+.hilfeeintrag > .reihe { padding-bottom: 4px; }
+.profil-einstellungen > .datenschutz-hinweis { margin: 13px 2px 0; line-height: 1.5; }
+.artenwissen { display: grid; gap: 8px; margin: 13px 0; }
+.artenwissen-kachel { display: grid; grid-template-columns: 34px minmax(0,1fr); align-items: start; gap: 9px; padding: 11px; border: 1px solid #e7e9df; border-radius: 13px; background: #fbfaf5; }
+.wissen-zeichen { display: grid; place-items: center; width: 31px; height: 31px; border-radius: 10px; background: #e9f0e5; font-size: 16px; }
+.artenwissen-kachel strong { color: #3d5742; font-size: 12px; }
+.artenwissen-kachel p { margin-top: 3px; color: #5b625b; font-size: 12px; line-height: 1.45; }
+.detail-hinweis { margin: 12px 0; padding: 11px 12px; border-radius: 12px; background: #fff4e1; color: #5b5545; font-size: 13px; line-height: 1.45; }
+.detail-fakten { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.faktenkachel { min-width: 0; background: #e8efe7; }
+.faktenkachel strong { overflow-wrap: anywhere; line-height: 1.3; }
+.wissenschaftlich { margin-top: 2px; color: #758174; font-size: 12px; }
+.fundort-detail { margin-top: 9px; }
+
+@media (min-width: 760px) {
+  .profilkopf { grid-template-columns: 90px minmax(0,1fr); padding: 20px 24px; }
+  .profilbild { width: 90px; height: 90px; }
+  .profilzahlen { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .profilzahlen article { grid-template-columns: 32px 1fr; }
+  .profilzahlen .profilzahl-icon { font-size: 22px; }
+  .profilzahlen article > span:last-child { font-size: 11px; }
+  .profil-kurzwege { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .artenwissen { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 430px) {
+  .profilkopf { grid-template-columns: 61px minmax(0,1fr); gap: 11px; padding: 13px; }
+  .profilbild { width: 61px; height: 61px; border-radius: 19px; }
+  .profilbereich { padding: 14px; }
+  .profilzahlen article { padding: 10px 7px; }
+  .profilzahlen strong { font-size: 21px; }
+  .profilzahlen article > span:last-child { font-size: 9px; }
+  .profil-letzte-taste { min-height: 56px; gap: 6px; padding: 7px; }
+  .profil-letzte-zeichen { flex-basis: 30px; width: 30px; height: 30px; }
+  .profilbereich-kopf > button { padding: 5px; font-size: 11px; }
+}
