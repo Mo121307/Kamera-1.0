@@ -330,7 +330,7 @@ function beobachteSensoren(){
   if(typeof motion?.requestPermission==='function')requests.push(motion.requestPermission().catch(()=> 'denied'));
   if(typeof orientation?.requestPermission==='function')requests.push(orientation.requestPermission().catch(()=> 'denied'));
   Promise.all(requests).then(results=>{
-    if(results.includes('denied'))return;
+    if(results.includes('denied')||!kameraErwuenscht)return;
     window.addEventListener('devicemotion',meldeKamerabewegung,{passive:true});
     window.addEventListener('deviceorientation',meldeKameraschrage,{passive:true});
   }).catch(()=>{});
@@ -399,7 +399,7 @@ async function starteKamera(){
     navigator.storage?.persist?.();
     starteUeberwachung();
     if(stand.futterBereich)zeigeFutterRahmen();
-  }catch(e){kameraErwuenscht=false;status('Kamera nicht verfügbar. Öffne die Seite über HTTPS oder localhost und erlaube den Kamerazugriff.');$('#kamera').textContent='Kamera einschalten';$('#kamera').disabled=false;$('#los').disabled=true;$('#foto').disabled=true;entferneStabilitaetssensoren()}
+  }catch(e){video.srcObject?.getTracks?.().forEach(t=>t.stop());video.srcObject=null;$('#sucher').classList.remove('kamera-an');kameraErwuenscht=false;status('Kamera nicht verfügbar. Öffne die Seite über HTTPS oder localhost und erlaube den Kamerazugriff.');$('#kamera').textContent='Kamera einschalten';$('#kamera').disabled=false;$('#los').disabled=true;$('#foto').disabled=true;entferneStabilitaetssensoren()}
   laedt=false;
 }
 function schalteKameraAus(){
@@ -449,7 +449,7 @@ function aendereSonnenmodus(){
 }
 $('#sonnenmodus').addEventListener('change',aendereSonnenmodus);
 if($('#sonnenmodus').checked&&!stand.sonnenOrt){$('#sonnenmodus').checked=false;stand.sonnenmodus=false;}
-setInterval(pruefeSonnenmodus,60000);
+setInterval(pruefeSonnenmodus,60000);if($('#sonnenmodus').checked)setTimeout(pruefeSonnenmodus,1200);
 function beobachteAkku(){
   const ausgabe=$('#energieStatus');
   if(!navigator.getBattery){ausgabe.textContent='Akkustand kann dieser Browser nicht auslesen.';return}
@@ -570,12 +570,7 @@ document.addEventListener('visibilitychange',()=>{
   if(aktiv){wachhalten();if(vogelModell)pruefeLiveVogel()}
 });
 
-$('#los').onclick=()=>{
-  aktiv=!aktiv;vorher=null;treffer=0;
-  $('#los').textContent=aktiv?'Überwachung stoppen':'Überwachung starten';
-  if(aktiv){naechsteArtprobe=Date.now()+1200;letzteVogelSichtung=Date.now();wachhalten();archivPruefen=true;status('Läuft. Die lokale Vogelerkennung wird geladen.');starteErkennung().then(bereit=>{if(bereit)pruefeArchiv()});ladeLiveDetektor()}
-  else{if(besuch){besuch.beenden=true;if(!besuch.aufnahmeLaeuft)finalisiereBesuch()}sperre?.release?.();sperre=null;status('Gestoppt.')}
-};
+$('#los').onclick=()=>aktiv?stoppeUeberwachung():starteUeberwachung();
 $('#foto').onclick=()=>knipsen(false);
 
 const klein=document.createElement('canvas');klein.width=80;klein.height=60;
