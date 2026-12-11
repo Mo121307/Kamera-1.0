@@ -563,6 +563,13 @@ dialog::backdrop { background: #17231ccc; backdrop-filter: blur(3px); }
 .sammelkarte { box-shadow: 0 1px 3px #3442300a; }
 .sammelkarte:hover { box-shadow: 0 3px 9px #34423012; }
 
+.detail-verlauf { margin-top: 16px; }
+.detail-verlauf h3 { margin-bottom: 8px; color: #405b45; font-size: 19px; }
+.fundliste { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
+.fundliste li { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 2px 8px; padding: 9px 11px; border: 1px solid #e4e6dc; border-radius: 11px; background: #fbfaf5; color: var(--dezent); font-size: 12px; }
+.fundliste li strong { color: var(--tinte); font-size: 12px; }
+.fundliste li small { grid-column: 1 / -1; color: #587258; font-size: 11px; }
+
 
 @media (min-width: 760px) {
   .album-werkzeuge { grid-template-columns: minmax(220px, 1fr) auto; align-items: center; }
