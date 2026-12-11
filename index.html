@@ -115,13 +115,13 @@
       <div class="kamerasteuerung">
         <p id="status" role="status">Tippe auf „Kamera einschalten“.</p>
         <div class="reihe"><button class="haupt" id="kamera">Kamera einschalten</button><button id="los" disabled>Überwachung starten</button><button id="foto" disabled><svg class="icon" aria-hidden="true"><use href="#i-kamera"/></svg>Foto aufnehmen</button></div>
-        <p id="aufnahmeInfo" class="kameratipp">Der Autofokus folgt dem Vogel, wenn dein Gerät das unterstützt. Die App wählt anschließend das schärfste Foto.</p>
+        <p id="aufnahmeInfo" class="kameratipp">Die Kamera erkennt Bewegung, richtet den Autofokus automatisch auf den bewegten Bildbereich und nimmt bis zu acht Serienbilder auf. Gespeichert wird standardmäßig nur das schärfste Foto.</p>
         <p class="kameraqualitaet">Für klare Bilder: Linse sauber halten, Kamera fest montieren und den Futterplatz gut beleuchten. Vermeide digitales Zoomen, wenn dein Gerät kein optisches Zoom anbietet.</p>
         <div class="reihe" id="zoomfeld" hidden></div>
         <label>Bewegungserkennung<input type="range" id="empf" min="1" max="10" value="5"></label>
         <label id="belichtungLabel" hidden>Belichtungskorrektur <span id="belichtungWert">0 EV</span><input type="range" id="belichtung" min="-1" max="1" step="0.1" value="0"></label>
-        <label for="fotoAnzahl">Bilder pro Besuch <select id="fotoAnzahl"><option value="1">1 Bild</option><option value="3">3 Bilder</option><option value="5" selected>5 Bilder</option><option value="8">8 Bilder</option></select></label>
-        <p class="kameratipp">Pro Besuch nimmt die Kamera mehrere Bilder auf. Mit „Alle Bilder der Serie im Archiv behalten“ speicherst du jedes davon; sonst bleibt nur das schärfste. Bekannte Arten werden weiter fotografiert, fast gleiche Bilder derselben Art nur einmal pro Pause.</p>
+        <label for="fotoAnzahl">Bilder pro Besuch <select id="fotoAnzahl"><option value="1">1 Bild</option><option value="3">3 Bilder</option><option value="5">5 Bilder</option><option value="8" selected>8 Bilder</option></select></label>
+        <p class="kameratipp">Pro Besuch nimmt die Kamera acht Bilder mit kurzem Abstand auf. Die Arterkennung bewertet die Serie; standardmäßig bleibt nur das schärfste Foto. Fast gleiche Aufnahmen werden während der Pause aussortiert.</p>
         <label for="pause">Gleiche Aufnahme frühestens wieder speichern <select id="pause"><option value="5">nach 5 Minuten</option><option value="10" selected>nach 10 Minuten</option><option value="15">nach 15 Minuten</option><option value="30">nach 30 Minuten</option></select></label>
         <p><label><input type="checkbox" id="serienfotos"> Alle Bilder der Serie im Archiv behalten</label></p>
         <p><label><input type="checkbox" id="film"> Dazu ein kurzes Video aufnehmen</label></p>
@@ -363,21 +363,6 @@ async function fokussiereVogel(feld){
   if(faehigkeiten.exposureMode?.includes('continuous'))advanced.push({exposureMode:'continuous'});
   if(advanced.length)try{await spur.applyConstraints({advanced})}catch{}
 }
-// Manuelles Antippen ergänzt den kontinuierlichen Autofokus, wenn das Gerät Fokusmesspunkte unterstützt.
-video.addEventListener('pointerup',async event=>{
-  if(!video.videoWidth||!video.srcObject)return;
-  const rect=video.getBoundingClientRect();
-  const x=Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width));
-  const y=Math.max(0,Math.min(1,(event.clientY-rect.top)/rect.height));
-  const marke=document.createElement('span');
-  marke.className='fokus-marke';
-  marke.style.left=(x*100)+'%';marke.style.top=(y*100)+'%';
-  $('#sucher').querySelector('.fokus-marke')?.remove();
-  $('#sucher').append(marke);
-  setTimeout(()=>marke.remove(),950);
-  await fokussiereVogel({x,y,w:0,h:0});
-  status('Fokus wird auf den gewählten Bildbereich gesetzt.');
-});
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){sperre?.release?.();sperre=null;return}
   if(!kameraErwuenscht)return;
