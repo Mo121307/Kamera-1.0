@@ -757,7 +757,9 @@ const sammelbuch = (() => {
       vergleichTaste.onclick = () => { bildbereich.dataset.vergleich = 'ja';illustration.hidden = false;foto.hidden = false;fotogalerie.hidden = aufnahmen.length < 2;illTaste.classList.remove('aktiv');fotoTaste.classList.remove('aktiv');vergleichTaste.classList.add('aktiv') };
       illTaste.onclick = () => { delete bildbereich.dataset.vergleich;vergleichTaste.classList.remove('aktiv'); illustration.hidden = false;foto.hidden = true;fotogalerie.hidden = true;illTaste.classList.add('aktiv');fotoTaste.classList.remove('aktiv');illTaste.setAttribute('aria-pressed','true');fotoTaste.setAttribute('aria-pressed','false') };
       fotoTaste.onclick = () => { delete bildbereich.dataset.vergleich;vergleichTaste.classList.remove('aktiv'); illustration.hidden = true;foto.hidden = false;fotogalerie.hidden = aufnahmen.length < 2;fotoTaste.classList.add('aktiv');illTaste.classList.remove('aktiv');fotoTaste.setAttribute('aria-pressed','true');illTaste.setAttribute('aria-pressed','false') };
-      umschalter.append(illTaste, fotoTaste, vergleichTaste);bildbereich.append(umschalter);
+      umschalter.append(illTaste, fotoTaste, vergleichTaste);
+      fotoTaste.onclick(); // zuerst das eigene Foto zeigen
+      bildbereich.append(umschalter);
       if (aufnahmen.length > 1) bildbereich.append(fotogalerie);
       bildbereich.append(fotoinfo);
     }
