@@ -864,3 +864,7 @@ dialog::backdrop { background: #17231ccc; backdrop-filter: blur(3px); }
   .detailbild { aspect-ratio: 1.35; }
   .detail-foto-info { font-size: 11px; }
 }
+
+/* Vergleich Zeichnung und eigenes Foto nebeneinander */
+.detail-bildbereich[data-vergleich="ja"] { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.detail-bildbereich[data-vergleich="ja"] .detail-umschalter, .detail-bildbereich[data-vergleich="ja"] .detail-fotogalerie { grid-column: 1 / -1; }

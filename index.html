@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./album.css?v=18">
+<link rel="stylesheet" href="./album.css?v=18x">
 </head>
 <body>
 <svg class="symbole" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
@@ -266,7 +266,7 @@ Mehrere Futterstellen in verschiedener Höhe, Wasser und Sträucher als Deckung 
   <p class="rubrik"><span></span> Meilensteine</p><h2 id="abzeichentitel">Deine Abzeichen</h2>
   <ul id="abzeichen"></ul>
 </dialog>
-<script src="./album.js?v=24"></script>
+<script src="./album.js?v=25"></script>
 <script src="./vogeldetektor.js?v=2"></script>
 <script>
 const $=s=>document.querySelector(s);
@@ -646,13 +646,14 @@ function filmen(){
 }
 const endung=b=>b.type.startsWith('video')?(b.type.includes('mp4')?'mp4':'webm'):'jpg';
 
-let offen;
+let offen;let auswahlModus=false;
 function zeige(id,blob){
   const k=document.createElement('button');
   const url=URL.createObjectURL(blob);
   if(blob.type.startsWith('video'))k.textContent='▶ Video';
   else{const i=new Image();i.src=url;i.alt='Vogelfoto';i.loading='lazy';k.append(i)}
   k.onclick=()=>{
+    if(auswahlModus){k.classList.toggle('gewaehlt');aktualisiereAuswahl();return}
     offen=id;const film=blob.type.startsWith('video'),m=document.createElement(film?'video':'img');
     m.src=url;if(film){m.controls=m.autoplay=m.muted=m.playsInline=true}else m.alt='Aufgenommenes Vogelfoto';
     $('#inhalt').replaceChildren(m);$('#artwahl').hidden=film;
@@ -688,6 +689,23 @@ $('#gross').addEventListener('close',()=>{offen=undefined;$('#inhalt').replaceCh
 $('#zu').onclick=zu;
 $('#eins').onclick=()=>sichern([offen]);
 $('#sichern').onclick=()=>sichern([...fotos.keys()]);
+function entferne(id){
+  const a=fotos.get(id);if(!a)return;
+  a.img.remove();URL.revokeObjectURL(a.url);fotos.delete(id);delete meta[id];speichern();db?.transaction('f','readwrite').objectStore('f').delete(id);album();
+}
+{
+  const stil=document.createElement('style');stil.textContent='#galerie .gewaehlt{outline:4px solid #3f7d4f;outline-offset:-4px;opacity:.7}';document.head.append(stil);
+  const w=document.createElement('button'),d=document.createElement('button');
+  w.id='waehlen';w.type=d.type='button';w.textContent='Auswählen';d.id='wegauswahl';d.hidden=true;
+  $('#sichern').after(w,d);
+  window.aktualisiereAuswahl=()=>{const n=document.querySelectorAll('#galerie .gewaehlt').length;d.hidden=!auswahlModus;d.textContent='Ausgewählte löschen ('+n+')';d.disabled=!n;w.textContent=auswahlModus?'Fertig':'Auswählen'};
+  w.onclick=()=>{auswahlModus=!auswahlModus;if(!auswahlModus)document.querySelectorAll('#galerie .gewaehlt').forEach(k=>k.classList.remove('gewaehlt'));aktualisiereAuswahl()};
+  d.onclick=()=>{
+    const ids=[...fotos].filter(([,f])=>f.img.classList.contains('gewaehlt')).map(([id])=>id);
+    if(!ids.length||!confirm(ids.length+' Aufnahmen löschen?'))return;
+    ids.forEach(entferne);auswahlModus=false;aktualisiereAuswahl();aktualisiereArchiv();
+  };
+}
 $('#weg').onclick=()=>{
   if(!confirm('Diese Aufnahme löschen?'))return;
   const aufnahme=fotos.get(offen);
@@ -826,7 +844,7 @@ function starteErkennung(){
   if(ladevorgang)return ladevorgang;
   $('#ki').disabled=true;$('#kitaste').textContent='Vogelerkennung lädt …';
   $('#kistand').textContent='Beim ersten Laden ist eine Internetverbindung nötig.';
-  ladevorgang=import('./vogelerkennung.js?v=3').then(({ladeVogelerkennung})=>ladeVogelerkennung(ARTEN)).then(pruefen=>{
+  ladevorgang=import('./vogelerkennung.js?v=4').then(({ladeVogelerkennung})=>ladeVogelerkennung(ARTEN)).then(pruefen=>{
     ki=pruefen;
     kette=kette.then(async()=>{for(const [id,aufnahme] of fotos)if(meta[id]?.hand&&meta[id]?.art)await ki.lernen(aufnahme.blob,meta[id].art,id)}).catch(()=>{});
     $('#kitaste').textContent='Arterkennung ist bereit';

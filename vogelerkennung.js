@@ -33,6 +33,7 @@ export async function ladeVogelerkennung(arten) {
     katalog.set(taxon, deutsch);
     katalog.set(taxon.split(' ').slice(0, 2).join(' '), deutsch);
   }
+  const zuArt = Array.from(namen, name => { const t = normalisiere(name); return katalog.get(t) || katalog.get(t.split(' ').slice(0, 2).join(' ')) || ''; });
   const eingabe = document.createElement('canvas');
   eingabe.width = eingabe.height = groesse;
   const kontext = eingabe.getContext('2d', { willReadFrequently: true });
@@ -85,9 +86,16 @@ export async function ladeVogelerkennung(arten) {
 
     const name = namen[top];
     const taxon = normalisiere(name);
-    const vorschlag = katalog.get(taxon) || katalog.get(taxon.split(' ').slice(0, 2).join(' '));
-    const art = gelernt || (vorschlag && sicherheit >= 0.32 && sicherheit - zweitwert >= 0.08 ? vorschlag : '');
-    return { art, vorschlag: vorschlag || name, p, ausserhalb: !vorschlag, gelernt: !!gelernt };
+    const direkt = katalog.get(taxon) || katalog.get(taxon.split(' ').slice(0, 2).join(' '));
+    const art = gelernt || (direkt && sicherheit >= 0.32 && sicherheit - zweitwert >= 0.08 ? direkt : '');
+    // Gartenvögel bevorzugen: Liegt die beste Art deines Albums knapp hinter einer fremden Art, wird sie als (unsicherer) Vorschlag angeboten
+    let besteKat = -1;
+    mittel.forEach((wert, index) => { if (zuArt[index] && (besteKat < 0 || wert > mittel[besteKat])) besteKat = index; });
+    const katWert = besteKat >= 0 ? mittel[besteKat] : 0;
+    if (!direkt && besteKat >= 0 && katWert >= 0.08 && katWert >= sicherheit * 0.5) {
+      return { art: gelernt || '', vorschlag: zuArt[besteKat], p: Math.round(katWert * 100), ausserhalb: false, gelernt: !!gelernt };
+    }
+    return { art, vorschlag: direkt || name, p, ausserhalb: !direkt, gelernt: !!gelernt };
   };
 
   klassifizieren.lernen = async (blob, art, id) => {
