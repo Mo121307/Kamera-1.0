@@ -533,6 +533,33 @@ async function fokussiereVogel(feld){
   if(faehigkeiten.exposureMode?.includes('continuous'))advanced.push({exposureMode:'continuous'});
   if(advanced.length)try{await spur.applyConstraints({advanced})}catch{}
 }
+async function optimiereZoom(feld){
+  const spur=video.srcObject?.getVideoTracks?.()[0],jetzt=Date.now();if(!spur||jetzt-letzteZoomAnpassung<1500)return;
+  const k=spur.getCapabilities?.().zoom;if(!k||!Number.isFinite(k.max)||k.max<=k.min)return;
+  const cx=feld.x+feld.w/2,cy=feld.y+feld.h/2;
+  if(Math.abs(cx-.5)>.22||Math.abs(cy-.5)>.22)return;
+  const aktuell=spur.getSettings?.().zoom||stand.zoom||k.min||1,ratio=Math.min(.55/Math.max(feld.w,.02),.48/Math.max(feld.h,.02));
+  const ziel=Math.max(k.min,Math.min(k.max,aktuell*Math.max(.75,Math.min(1.35,ratio))));
+  if(Math.abs(ziel-aktuell)<(k.step||.1))return;
+  letzteZoomAnpassung=jetzt;
+  try{await spur.applyConstraints({advanced:[{zoom:ziel}]});stand.zoom=ziel;merken()}catch{}
+}
+async function optimiereBelichtung(feld){
+  const spur=video.srcObject?.getVideoTracks?.()[0],jetzt=Date.now();if(!spur||jetzt-letzteBelichtungsAnpassung<1800)return;
+  const k=spur.getCapabilities?.().exposureCompensation;if(!k)return;
+  try{
+    const canvas=document.createElement('canvas');canvas.width=24;canvas.height=18;
+    const x=Math.max(0,Math.min(video.videoWidth-1,feld.x*video.videoWidth)),y=Math.max(0,Math.min(video.videoHeight-1,feld.y*video.videoHeight));
+    const w=Math.max(1,Math.min(video.videoWidth-x,feld.w*video.videoWidth)),h=Math.max(1,Math.min(video.videoHeight-y,feld.h*video.videoHeight));
+    const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(video,x,y,w,h,0,0,24,18);
+    const px=ctx.getImageData(0,0,24,18).data;let hell=0;for(let i=0;i<24*18;i++)hell+=(px[i*4]+2*px[i*4+1]+px[i*4+2])/4;hell/=24*18;canvas.width=canvas.height=0;
+    if(hell>92&&hell<178)return;
+    const aktuell=Number.isFinite(spur.getSettings?.().exposureCompensation)?spur.getSettings().exposureCompensation:(Number(stand.belichtung)||0),schritt=(k.step||.1)*2;
+    const ziel=Math.max(k.min,Math.min(k.max,aktuell+(hell<92?schritt:-schritt)));if(Math.abs(ziel-aktuell)<(k.step||.1))return;
+    letzteBelichtungsAnpassung=jetzt;await spur.applyConstraints({advanced:[{exposureCompensation:ziel}]});stand.belichtung=ziel;
+    $('#belichtung').value=ziel;$('#belichtungWert').textContent=ziel.toFixed(1)+' EV';merken();
+  }catch{}
+}
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){sperre?.release?.();sperre=null;return}
   pruefeSonnenmodus();
@@ -624,11 +651,22 @@ async function pruefeLiveVogel(){
         rahmen.style.top=(video.offsetTop+box.y*video.clientHeight)+'px';
         rahmen.style.width=(box.w*video.clientWidth)+'px';
         rahmen.style.height=(box.h*video.clientHeight)+'px';
-        rahmen.hidden=false;anzeige.hidden=false;
-        if(!besuch)starteBesuch();
-        fokussiereVogel(box);
-      }
-    }else{if(Date.now()-letzteTrefferZeit>5000)vogelTreffer=0;anzeige.hidden=true;rahmen.hidden=true;}
+        const flaeche=box.w*box.h,groesseGut=box.w>=.035&&box.h>=.035&&flaeche>=.002&&flaeche<=.82;
+        if(!groesseGut){vogelTreffer=0;rahmen.hidden=true;anzeige.hidden=true;}
+        else{
+          rahmen.hidden=false;anzeige.hidden=false;
+          if(Date.now()>=kameraWackeltBis){
+            fokussiereVogel(box);optimiereZoom(box);optimiereBelichtung(box);
+            if(!besuch)starteBesuch();
+          }
+        }
+      }else{vogelTreffer=0;rahmen.hidden=true;anzeige.hidden=true;}
+      aktualisiereFotoTaste();
+    }else{
+      if(Date.now()-letzteTrefferZeit>5000)vogelTreffer=0;
+      if(Date.now()-letzteVogelSichtung>2600)box=null;
+      anzeige.hidden=true;rahmen.hidden=true;aktualisiereFotoTaste();
+    }
   }catch(e){
     vogelModell=null;vogelModellLade=null;
     vogelTreffer=0;box=null;aktualisiereFotoTaste();status('Live-Vogelerkennung ausgefallen. Es werden keine automatischen Fotos ausgelöst.');
