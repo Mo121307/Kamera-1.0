@@ -631,7 +631,6 @@ const sammelbuch = (() => {
     const { art, id } = karte;
     const eintrag = daten.get(art[0]);
     const taste = element('button', `sammelkarte ${eintrag ? 'entdeckt' : 'verdeckt'}`);
-    taste.type = 'button';
     taste.dataset.kartennummer = id;
     taste.dataset.vogelname = art[0].toLocaleLowerCase('de');
     taste.dataset.lebensraum = art[5].toLocaleLowerCase('de');
@@ -699,7 +698,6 @@ const sammelbuch = (() => {
         const datum = Number.isFinite(zeit.getTime()) ? new Intl.DateTimeFormat('de-DE',{dateStyle:'long',timeStyle:'short'}).format(zeit) : 'Aufnahmezeit unbekannt';
         const details = [datum];
         if (aufnahme.p) details.push(`Bestimmung: ${Math.round(aufnahme.p)} %`);
-        if (aufnahme.schaerfe) details.push(aufnahme.schaerfe>1000?'Schärfe: gut':aufnahme.schaerfe>350?'Schärfe: mittel':'Schärfe: eher weich');
         fotoinfo.textContent = details.join(' · ');
       };
       zeigeFotoInfo(aufnahmen[0]);
