@@ -269,6 +269,24 @@ const sammelbuch = (() => {
 
   function vogelillustration(art) {
     const [name]=art,[koerper,fluegel,brust,kopf,akzent,schnabel]=federfarben[name]||vogelpalette(name,art);
+    const taxon=(art[1]||'').toLowerCase();
+    const specht=/dryocopus|dendrocopos|dryobates|picus|jynx/.test(taxon);
+    const greif=/accipiter|buteo|falco|milvus/.test(taxon);
+    const wasser=/anas|anser|branta|alopochen|gallinula|fulica/.test(taxon);
+    const koerperform=specht
+      ? 'M87 119 C80 104 83 82 100 66 C111 56 127 54 141 64 C154 74 163 89 162 103 L149 108 C143 123 126 131 109 129 C99 128 92 125 87 119 Z'
+      : greif
+        ? 'M57 102 C68 82 93 68 119 69 C143 70 160 83 169 99 C179 96 186 97 195 102 L169 109 C156 124 136 131 112 127 C88 124 68 115 57 102 Z'
+        : wasser
+          ? 'M53 103 C65 85 91 78 117 80 C140 81 157 91 166 102 L190 103 L168 110 C157 124 136 130 111 127 C85 125 65 116 53 103 Z'
+          : 'M67 98 C71 83 83 68 101 62 C119 54 143 58 157 73 C164 80 167 88 168 94 C176 94 184 96 190 99 L170 105 C162 120 143 128 119 128 C96 128 77 119 67 106 C64 103 64 101 67 98 Z';
+    const fluegelpfad=greif
+      ? 'M68 101 C81 78 108 65 131 70 C148 74 159 86 165 98 C147 91 127 92 108 103 C91 112 77 111 68 101 Z'
+      : specht
+        ? 'M86 104 C91 83 107 69 127 68 C142 71 151 82 154 96 C143 107 126 116 107 120 C96 117 89 112 86 104 Z'
+        : wasser
+          ? 'M67 103 C82 87 108 82 134 88 C147 92 155 100 158 108 C143 118 125 122 106 120 C89 117 75 111 67 103 Z'
+          : 'M75 101 C85 88 99 78 116 75 C129 72 141 76 151 84 C146 100 132 113 113 118 C97 117 83 111 75 101 Z';
     const svg=document.createElementNS(svgNS,'svg');svg.setAttribute('viewBox','0 0 240 160');svg.setAttribute('class','artenillustration');svg.setAttribute('role','img');svg.setAttribute('aria-label',`Feldbuchzeichnung: ${name}`);
     const add=(tag,attrs)=>{const e=document.createElementNS(svgNS,tag);for(const[k,v]of Object.entries(attrs))e.setAttribute(k,v);svg.append(e);return e};
     const linie=(d,stroke='#685c48',width=1.2)=>add('path',{d,fill:'none',stroke,'stroke-width':String(width),'stroke-linecap':'round','stroke-linejoin':'round'});
@@ -283,16 +301,17 @@ const sammelbuch = (() => {
     fleck('M35 113 Q31 102 21 104 Q24 115 35 113 M207 103 Q209 92 221 91 Q220 102 207 103','#85956e');
     linie('M78 118 Q84 127 92 121 M142 119 Q147 126 155 120','#635941',1.7);
     fleck('M75 100 Q57 95 41 110 L27 126 Q50 118 75 111 Z',fluegel);
-    fleck('M67 98 C71 83 83 68 101 62 C119 54 143 58 157 73 C164 80 167 88 168 94 C176 94 184 96 190 99 L170 105 C162 120 143 128 119 128 C96 128 77 119 67 106 C64 103 64 101 67 98 Z',koerperton);
-    fleck('M75 101 C85 88 99 78 116 75 C129 72 141 76 151 84 C146 100 132 113 113 118 C97 117 83 111 75 101 Z',fluegelton);
+    fleck(koerperform,koerperton);
+    fleck(fluegelpfad,fluegelton);
     fleck('M114 94 C126 86 140 89 152 98 C157 103 159 108 158 112 C149 119 137 123 124 121 C116 115 112 105 114 94 Z',brustton);
     fleck('M125 69 C127 56 137 47 149 47 C161 47 169 57 168 68 C168 75 165 81 161 85 C147 85 135 79 125 69 Z',koerperton);
     // Fine, curved feather strokes add texture while keeping the small cards legible.
-    linie('M83 100 Q103 82 126 82 M88 106 Q108 91 133 89 M96 111 Q116 99 139 96','#fff8e9',1.05);
+    linie(greif?'M77 99 Q102 74 133 78 M83 105 Q110 84 141 87 M91 110 Q117 94 148 96':'M83 100 Q103 82 126 82 M88 106 Q108 91 133 89 M96 111 Q116 99 139 96','#fff8e9',1.05);
     linie('M81 97 Q94 91 104 90 M87 103 Q99 98 110 97 M95 108 Q106 104 117 103',kopf,.8);
     linie('M70 101 Q56 111 38 122 M78 108 Q59 120 43 128',fluegel,1.05);
     // Family-specific field marks retain the bird's identity even before it is discovered.
     if(['Haubenmeise','Seidenschwanz','Waldkauz','Waldohreule'].includes(name))fleck('M132 54 Q139 34 151 47 L159 51 Q147 48 132 59 Z',akzent);
+    if(['Feldlerche','Zaunkönig','Sommergoldhähnchen','Wintergoldhähnchen'].includes(name))fleck('M132 54 Q140 37 149 49 L159 53 Q147 50 132 60 Z',akzent);
     if(name==='Stockente')fleck('M135 54 Q150 46 163 56 L164 64 Q149 59 136 62 Z','#3a7865');
     if(['Buntspecht','Grünspecht','Mittelspecht','Kleinspecht','Schwarzspecht'].includes(name))fleck('M139 48 Q151 39 161 49 L161 56 Q150 52 139 57 Z','#c64d3e');
     if(['Buntspecht','Mittelspecht','Kleinspecht'].includes(name)){
@@ -329,6 +348,8 @@ const sammelbuch = (() => {
     }else if(['Mäusebussard','Turmfalke','Habicht','Rotmilan','Sperber','Neuntöter'].includes(name))fleck('M169 61 Q181 61 181 69 Q177 76 170 73 Q177 71 174 67 Z',schnabel);
     else if(['Stockente','Graugans','Kanadagans','Nilgans'].includes(name))fleck('M169 61 Q189 61 201 67 L200 73 L169 74 Z',schnabel);
     else fleck('M168 61 L191 68 L168 73 Z',schnabel);
+    if(['Kohlmeise','Blaumeise','Buchfink','Grünfink','Stieglitz','Haussperling','Feldsperling','Gimpel','Kernbeißer','Goldammer'].includes(name))
+      fleck('M168 62 Q181 62 188 68 L168 73 Z',schnabel);
     add('circle',{cx:'159',cy:'59',r:'3.2',fill:'#f7f1df',opacity:'.88'});
     add('circle',{cx:'159.3',cy:'59',r:'2',fill:'#292923'});
     add('circle',{cx:'159.9',cy:'58.35',r:'.65',fill:'#fff'});
@@ -343,6 +364,15 @@ const sammelbuch = (() => {
       if(name==='Ringeltaube')fleck('M149 72 Q154 68 160 72 L160 78 Q154 75 149 78 Z','#e8e2d4');
     }
     if(['Mauersegler','Rauchschwalbe','Mehlschwalbe'].includes(name))fleck('M108 87 L42 58 L96 94 L140 100 L205 69 L156 107 Z',fluegel);
+    if(wasser){
+      linie('M108 124 L106 140 M133 124 L132 140','#75684f',1.4);
+      fleck('M100 140 L113 142 L108 145 L99 143 Z','#75684f');
+      fleck('M126 140 L139 142 L134 145 L125 143 Z','#75684f');
+    }
+    if(greif){
+      linie('M95 123 Q91 130 96 132 M142 123 Q139 130 144 132','#554438',1.8);
+      linie('M94 132 q-3 5 -6 0 M96 132 q2 5 5 1 M142 132 q-3 5 -6 0 M144 132 q2 5 5 1','#554438',1.3);
+    }
     return svg;
   }
 
@@ -419,13 +449,20 @@ const sammelbuch = (() => {
       umschalter.append(illTaste, fotoTaste);bildbereich.append(umschalter);
     }
     inhalt.append(bildbereich);
+    const kennzeichen=element('p','wissenschaftlich',wissenschaftlich);
+    const fakten=element('div','detail-fakten');
+    for(const [schluessel,wert] of [['Größe',groesse],['Lebensraum',lebensraum],['Nahrung',nahrung]]){
+      const kachel=element('article','faktenkachel');kachel.append(element('span','',schluessel),element('strong','',wert));fakten.append(kachel);
+    }
+    const wissen=element('div','artenwissen');
+    const merkmal=element('article','artenwissen-kachel');merkmal.append(element('span','wissen-zeichen','👀'),element('div','',undefined));
+    merkmal.lastChild.append(element('strong','','Woran du ihn erkennst'),element('p','',merkmale));
+    const tippKachel=element('article','artenwissen-kachel');tippKachel.append(element('span','wissen-zeichen','🌱'),element('div','',undefined));
+    tippKachel.lastChild.append(element('strong','','So kannst du helfen'),element('p','',tipp));
+    wissen.append(merkmal,tippKachel);
+    inhalt.append(kennzeichen,fakten,wissen);
     if (eintrag) {
-      const fakten = element('div', 'detail-fakten');
-      for (const [schluessel, wert] of [['Größe', groesse], ['Lebensraum', lebensraum], ['Beobachtet', `${eintrag.besuche} ${eintrag.besuche === 1 ? 'Mal' : 'Mal'}`]]) {
-        const kachel = element('article', 'faktenkachel');
-        kachel.append(element('span', '', schluessel), element('strong', '', wert));fakten.append(kachel);
-      }
-      const kennzeichen = element('p', 'wissenschaftlich', wissenschaftlich);
+      const anzahl=element('p','fundort-detail',`Schon ${eintrag.besuche} ${eintrag.besuche===1?'Mal':'Mal'} in deinem Album`);
       const notizen = element('div', 'detail-notizen');
       const notizlabel = element('label', 'notizlabel', 'Deine Notiz');
       notizlabel.htmlFor = 'kartennotiz';
@@ -435,14 +472,14 @@ const sammelbuch = (() => {
       try { notiz.value = localStorage.getItem(`vn${name}`) || ''; } catch {}
       notiz.addEventListener('change', () => { try { localStorage.setItem(`vn${name}`, notiz.value); } catch {} });
       notizen.append(notizlabel, notiz);
-      inhalt.append(kennzeichen, fakten, notizen);
+      inhalt.append(anzahl,notizen);
       if (eintrag.ort) inhalt.append(element('p', 'fundort-detail', `Zuletzt gesehen: ${eintrag.ort}`));
     } else {
       const taste = element('button', 'haupt', 'Fund eintragen');
       taste.type = 'button';
       taste.prepend(icon('plus'));
       taste.addEventListener('click', () => { $('#kartendialog').close(); sichtungsdialogOeffnen(); });
-      inhalt.append(element('p', 'detail-hinweis', `Noch nicht entdeckt · ${merkmale}. ${lebensraum}.`), taste);
+      inhalt.append(element('p', 'detail-hinweis', `Vielleicht entdeckst du ihn bald bei dir. Halte die Augen offen und ergänze deinen Fund, wenn du ihn siehst.`), taste);
     }
     const gesang=element('div','gesangspieler');
     const abspielen=element('button','gesang-link');abspielen.type='button';abspielen.setAttribute('aria-label',`Gesang von ${name} abspielen`);
