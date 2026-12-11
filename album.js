@@ -55,18 +55,18 @@ const sammelbuch = (() => {
     });
     $('#buchansicht').addEventListener('click', () => ansichtWechseln('buch'));
     const kartenOeffnen = event => {
-      const taste = event.target.closest('button[data-kartennummer]');
-      if (!taste || !event.currentTarget.contains(taste)) return;
+      const taste = event.target.closest('button.sammelkarte[data-kartennummer]');
+      if (!taste) return;
       const id = Number(taste.dataset.kartennummer);
       const karte = boegen.flatMap(bogen => bogen.karten).find(eintrag => eintrag.id === id);
-      if (!karte) return;
       const abschnitt = kapitel.find(eintrag => eintrag.karten.some(k => k.id === id));
-      if (!abschnitt) return;
-      event.preventDefault();
-      if (!$('#kartendialog').open) oeffneKarte(karte, abschnitt);
+      if (!karte || !abschnitt) return;
+      event.preventDefault();event.stopPropagation();
+      try { oeffneKarte(karte, abschnitt); }
+      catch (fehler) { console.error('Vogelkarte konnte nicht geöffnet werden', fehler); meldung('Die Vogelkarte konnte nicht geöffnet werden. Bitte lade das Vogelbuch neu.'); }
     };
-    $('#doppelseite').addEventListener('click', kartenOeffnen);
-    $('#album').addEventListener('click', kartenOeffnen);
+    // Capture-Phase: Karten bleiben auch auf Mobilgeräten antippbar, wenn ein Kind-Element den Klick abfängt.
+    document.addEventListener('click', kartenOeffnen, true);
     $('#listenansicht').addEventListener('click', () => ansichtWechseln('liste'));
 
     for (const taste of document.querySelectorAll('[data-sichtung]')) taste.addEventListener('click', sichtungsdialogOeffnen);
@@ -639,11 +639,7 @@ const sammelbuch = (() => {
     taste.dataset.fotos = String(eintrag?.fotos?.length || (eintrag?.foto ? 1 : 0));
     taste.setAttribute('aria-haspopup', 'dialog');
     taste.setAttribute('aria-label', `${art[0]}${eintrag ? ', entdeckt' : ', noch nicht entdeckt'} – Steckbrief öffnen`);
-    taste.onclick = event => {
-      event.preventDefault();event.stopPropagation();
-      try { oeffneKarte(karte, abschnitt); }
-      catch (fehler) { console.error('Vogelkarte konnte nicht geöffnet werden', fehler); meldung('Die Vogelkarte konnte nicht geöffnet werden. Bitte lade das Vogelbuch neu.'); }
-    };
+    taste.type = 'button';
     // Zusätzlich zur zentralen Delegation reagiert jede Karte direkt auf Berührung und Klick.
     const kopf = element('span', 'kartenkopf');
     const marke = element('span', 'artenmarke', eintrag ? '✓' : '✦');
