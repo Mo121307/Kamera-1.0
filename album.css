@@ -776,3 +776,5 @@ dialog::backdrop { background: #17231ccc; backdrop-filter: blur(3px); }
 
 /* Live-Hinweis für den lokalen Vogel-Detektor */
 .vogel-live { position:absolute; z-index:2; top:12px; left:12px; padding:6px 10px; border:1px solid #d5e5d1; border-radius:999px; background:#edf5e9ed; color:#36563b; font-size:11px; font-weight:700; box-shadow:0 2px 8px #0002; }
+
+.vogel-rahmen { position:absolute; z-index:1; pointer-events:none; border:2px solid #e6d59a; border-radius:8px; box-shadow:0 0 0 9999px #0b171322,0 0 12px #0008; }
