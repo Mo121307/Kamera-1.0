@@ -271,7 +271,7 @@ Mehrere Futterstellen in verschiedener Höhe, Wasser und Sträucher als Deckung 
 const $=s=>document.querySelector(s);
 const video=$('video'),status=t=>$('#status').textContent=t;
 let z={x:0,y:0,w:1,h:1},aktiv=false,belegt=false,vorher=null,treffer=0,db,sperre,box,kameraErwuenscht=false,naechsteArtprobe=0,fotoaufnahme=null,fotoAufloesung=null,letzteFokussierung=0;
-let vogelModell=null,vogelModellLade=null,besuch=null,letzteVogelSichtung=0,vogelTreffer=0,letzteArtenProbe=0,artenProbeLaeuft=false;
+let vogelModell=null,vogelModellLade=null,besuch=null,letzteVogelSichtung=0,vogelTreffer=0,letzteTrefferZeit=0,letzteArtenProbe=0,artenProbeLaeuft=false;
 let dbBereitAufloesen;const dbBereit=new Promise(resolve=>dbBereitAufloesen=resolve);
 async function speichereFoto(id,blob){await dbBereit;if(!db)throw new Error('Der Fotospeicher ist nicht verfügbar');return new Promise((ok,nein)=>{let tx;try{tx=db.transaction('f','readwrite');tx.objectStore('f').put(blob,id)}catch(e){nein(e);return}tx.oncomplete=()=>ok(true);tx.onerror=tx.onabort=()=>nein(tx.error||new Error('Speichern fehlgeschlagen'))})}
 async function fotoKomprimieren(blob,maxKante=5120,qualität=.95){
@@ -461,7 +461,8 @@ async function pruefeLiveVogel(){
     if(vogel){
       const [x,y,w,h]=vogel.bbox;
       box={x:x/video.videoWidth,y:y/video.videoHeight,w:w/video.videoWidth,h:h/video.videoHeight};
-      letzteVogelSichtung=Date.now();vogelTreffer=Math.min(3,vogelTreffer+1);
+      letzteVogelSichtung=Date.now();
+      vogelTreffer=Date.now()-letzteTrefferZeit<5000?Math.min(3,vogelTreffer+1):1;letzteTrefferZeit=Date.now();
       if(vogel.score>=.5||vogelTreffer>=2){
         rahmen.style.left=(video.offsetLeft+box.x*video.clientWidth)+'px';
         rahmen.style.top=(video.offsetTop+box.y*video.clientHeight)+'px';
@@ -471,7 +472,7 @@ async function pruefeLiveVogel(){
         if(!besuch)starteBesuch();
         fokussiereVogel(box);
       }
-    }else{vogelTreffer=Math.max(0,vogelTreffer-1);anzeige.hidden=true;rahmen.hidden=true;}
+    }else{if(Date.now()-letzteTrefferZeit>5000)vogelTreffer=0;anzeige.hidden=true;rahmen.hidden=true;}
   }catch(e){
     vogelModell=null;vogelModellLade=null;
     status('Live-KI ist ausgefallen. Die Bewegungserkennung übernimmt.');
