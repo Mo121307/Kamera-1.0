@@ -532,19 +532,41 @@ const sammelbuch = (() => {
     const illustration = artbild(eintrag ? { foto: null } : null, art);
     illustration.classList.add('detailbild');
     bildbereich.append(illustration);
-    if (eintrag?.foto) {
-      const foto = artbild(eintrag);
+    const aufnahmen = eintrag?.fotos?.length ? eintrag.fotos : eintrag?.foto ? [{url:eintrag.foto,datum:eintrag.datum}] : [];
+    if (aufnahmen.length) {
+      const foto = artbild({foto:aufnahmen[0].url});
       foto.classList.add('detailbild', 'detailfoto');
+      foto.querySelector('img').alt = `${name}, bestes gespeichertes Foto`;
       foto.hidden = true;
       bildbereich.append(foto);
       const umschalter = element('div', 'detail-umschalter');
-      const illTaste = element('button', 'aktiv', 'Illustration');
-      const fotoTaste = element('button', '', 'Foto');
+      const illTaste = element('button', 'aktiv', 'Zeichnung');
+      const fotoTaste = element('button', '', aufnahmen.length > 1 ? `Fotos (${aufnahmen.length})` : 'Mein Foto');
       illTaste.type = fotoTaste.type = 'button';
       illTaste.setAttribute('aria-pressed', 'true');fotoTaste.setAttribute('aria-pressed', 'false');
-      illTaste.onclick = () => { illustration.hidden = false;foto.hidden = true;illTaste.classList.add('aktiv');fotoTaste.classList.remove('aktiv');illTaste.setAttribute('aria-pressed','true');fotoTaste.setAttribute('aria-pressed','false') };
-      fotoTaste.onclick = () => { illustration.hidden = true;foto.hidden = false;fotoTaste.classList.add('aktiv');illTaste.classList.remove('aktiv');fotoTaste.setAttribute('aria-pressed','true');illTaste.setAttribute('aria-pressed','false') };
+      const fotogalerie = element('div', 'detail-fotogalerie');
+      fotogalerie.hidden = true;
+      const bild = foto.querySelector('img');
+      aufnahmen.forEach((aufnahme, index) => {
+        const taste = element('button', `detail-fotoauswahl${index === 0 ? ' aktiv' : ''}`);
+        taste.type = 'button';
+        taste.setAttribute('aria-label', `${index === 0 ? 'Bestes Foto' : `Foto ${index + 1}`} von ${name} ansehen`);
+        taste.setAttribute('aria-pressed', String(index === 0));
+        const mini = element('img');mini.src = aufnahme.url;mini.alt = '';
+        taste.append(mini, element('span', '', index === 0 ? 'Bestes Foto' : `Foto ${index + 1}`));
+        taste.addEventListener('click', () => {
+          bild.src = aufnahme.url;
+          bild.alt = `${name}, ${index === 0 ? 'bestes Foto' : `Foto ${index + 1}`}`;
+          fotogalerie.querySelectorAll('button').forEach((knopf, nummer) => {
+            const aktiv = nummer === index;knopf.classList.toggle('aktiv', aktiv);knopf.setAttribute('aria-pressed', String(aktiv));
+          });
+        });
+        fotogalerie.append(taste);
+      });
+      illTaste.onclick = () => { illustration.hidden = false;foto.hidden = true;fotogalerie.hidden = true;illTaste.classList.add('aktiv');fotoTaste.classList.remove('aktiv');illTaste.setAttribute('aria-pressed','true');fotoTaste.setAttribute('aria-pressed','false') };
+      fotoTaste.onclick = () => { illustration.hidden = true;foto.hidden = false;fotogalerie.hidden = aufnahmen.length < 2;fotoTaste.classList.add('aktiv');illTaste.classList.remove('aktiv');fotoTaste.setAttribute('aria-pressed','true');illTaste.setAttribute('aria-pressed','false') };
       umschalter.append(illTaste, fotoTaste);bildbereich.append(umschalter);
+      if (aufnahmen.length > 1) bildbereich.append(fotogalerie);
     }
     inhalt.append(bildbereich);
     const kennzeichen=element('p','wissenschaftlich',wissenschaftlich);
