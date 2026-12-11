@@ -34,6 +34,7 @@ export async function ladeVogelerkennung(arten) {
     katalog.set(taxon.split(' ').slice(0, 2).join(' '), deutsch);
   }
   const zuArt = Array.from(namen, name => { const t = normalisiere(name); return katalog.get(t) || katalog.get(t.split(' ').slice(0, 2).join(' ')) || ''; });
+  if (katalog.has('curruca communis')) katalog.set('sylvia communis', katalog.get('curruca communis'));
   const eingabe = document.createElement('canvas');
   eingabe.width = eingabe.height = groesse;
   const kontext = eingabe.getContext('2d', { willReadFrequently: true });
@@ -92,7 +93,7 @@ export async function ladeVogelerkennung(arten) {
     let besteKat = -1;
     mittel.forEach((wert, index) => { if (zuArt[index] && (besteKat < 0 || wert > mittel[besteKat])) besteKat = index; });
     const katWert = besteKat >= 0 ? mittel[besteKat] : 0;
-    if (!direkt && besteKat >= 0 && katWert >= 0.08 && katWert >= sicherheit * 0.5) {
+    if (!direkt && besteKat >= 0 && katWert >= 0.05 && katWert >= sicherheit * 0.35) {
       return { art: gelernt || '', vorschlag: zuArt[besteKat], p: Math.round(katWert * 100), ausserhalb: false, gelernt: !!gelernt };
     }
     return { art, vorschlag: direkt || name, p, ausserhalb: !direkt, gelernt: !!gelernt };
