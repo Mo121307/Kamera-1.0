@@ -54,6 +54,19 @@ const sammelbuch = (() => {
       if (aufKarte && vorher !== seite) $('#doppelseite [data-kartennummer]')?.focus({ preventScroll: true });
     });
     $('#buchansicht').addEventListener('click', () => ansichtWechseln('buch'));
+    const kartenOeffnen = event => {
+      const taste = event.target.closest('button[data-kartennummer]');
+      if (!taste || !event.currentTarget.contains(taste)) return;
+      const id = Number(taste.dataset.kartennummer);
+      const karte = boegen.flatMap(bogen => bogen.karten).find(eintrag => eintrag.id === id);
+      if (!karte) return;
+      const abschnitt = kapitel.find(eintrag => eintrag.karten.some(k => k.id === id));
+      if (!abschnitt) return;
+      event.preventDefault();
+      if (!$('#kartendialog').open) oeffneKarte(karte, abschnitt);
+    };
+    $('#doppelseite').addEventListener('click', kartenOeffnen);
+    $('#album').addEventListener('click', kartenOeffnen);
     $('#listenansicht').addEventListener('click', () => ansichtWechseln('liste'));
 
     for (const taste of document.querySelectorAll('[data-sichtung]')) taste.addEventListener('click', sichtungsdialogOeffnen);
@@ -616,7 +629,7 @@ const sammelbuch = (() => {
     taste.dataset.fotos = String(eintrag?.fotos?.length || (eintrag?.foto ? 1 : 0));
     taste.setAttribute('aria-haspopup', 'dialog');
     taste.setAttribute('aria-label', `${art[0]}${eintrag ? ', entdeckt' : ', noch nicht entdeckt'} – Steckbrief öffnen`);
-    taste.addEventListener('click', () => oeffneKarte(karte, abschnitt));
+    // Klicks werden zentral delegiert, damit Buchseiten nach dem Neurendern zuverlässig reagieren.
     const kopf = element('span', 'kartenkopf');
     const marke = element('span', 'artenmarke', eintrag ? '✓' : '✦');
     marke.setAttribute('aria-hidden', 'true');
