@@ -1,15 +1,17 @@
 :root {
   color-scheme: light;
   color-scheme: light;
-  --grund: #f7f5ed;
-  --papier: #fdfbf4;
-  --tinte: #23382e;
-  --wald: #173a2c;
-  --moos: #53644b;
-  --dezent: #626a58;
-  --linie: #e0ddcf;
-  --gold: #eecc78;
-  --gold-dunkel: #876529;
+  --grund: #f6f2e8;
+  --papier: #fffdf7;
+  --tinte: #26352d;
+  --wald: #315a43;
+  --moos: #557658;
+  --dezent: #626c63;
+  --linie: #e2ddcf;
+  --gold: #edcc7a;
+  --gold-dunkel: #886b35;
+  --terracotta: #bd684d;
+  --bachblau: #507a7a;
   --anzeige: 'Fraunces', Georgia, serif;
   --text: 'DM Sans', sans-serif;
 }
@@ -40,7 +42,12 @@ h1, h2, h3 { font-family: var(--anzeige); font-weight: 600; }
 .sprunglink:focus { transform: translateY(0); }
 
 .kopf { background: #fbf9f2; border-bottom: 1px solid #e9e4d7; }
-.kopfzeile { min-height: 70px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 18px; }
+.kopfzeile { min-height: 70px; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 18px; }
+.kopfzeile #teilen { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 8px 13px; border-color: #d8dfd3; border-radius: 999px; background: #edf2e9; color: #355a41; font-size: 13px; }
+.kopfzeile #teilen:hover { background: #e2ecdf; border-color: #b7c8b3; }
+.teilmeldung { min-height: 0; color: #49624d; text-align: right; font-size: 12px; }
+.teilmeldung { overflow-wrap: anywhere; }
+.teilmeldung:not(:empty) { padding: 0 0 9px; }
 .marke { display: inline-flex; align-items: center; gap: 10px; width: max-content; }
 .marke img { width: 38px; height: 38px; }
 .marke > span { font: 700 22px/.95 var(--anzeige); letter-spacing: -.035em; }
@@ -128,7 +135,7 @@ section[id] { scroll-margin-top: 18px; }
 .kartenkopf { display: flex; justify-content: space-between; align-items: center; color: #626a53; font-size: 10px; font-weight: 700; letter-spacing: .065em; }
 .kartenkopf .icon { width: 13px; height: 13px; }
 .entdeckt .kartenkopf { color: #47634a; }
-.kartenbild { position: relative; isolation: isolate; display: grid; place-items: center; width: 100%; aspect-ratio: 1.28; overflow: hidden; border: 1px solid #d8dacc; border-radius: 5px; color: #a8b29a; background: #e8eadc radial-gradient(#7d8a7129 .65px, transparent .75px) 0 0 / 5px 5px; }
+.kartenbild { position: relative; isolation: isolate; display: grid; place-items: center; width: 100%; aspect-ratio: 1.28; overflow: hidden; border: 1px solid #d8dacc; border-radius: 5px; color: #a8b29a; background: radial-gradient(ellipse at 50% 70%, color-mix(in srgb, var(--vogel-akzent, #8b9b79) 18%, #fffdf7), #f6f3e9 78%); }
 .kartenbild img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .entdeckt .kartenbild { background-color: #e2e9d7; color: #688267; border-color: #bdc8af; }
 .zielkreis { position: absolute; z-index: -1; width: 57%; aspect-ratio: 1; border: 1px solid #80907640; border-radius: 50%; }
@@ -563,7 +570,7 @@ dialog::backdrop { background: #17231ccc; backdrop-filter: blur(3px); }
 @media (max-width: 650px) {
   body { padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
   .rahmen { width: calc(100% - 28px); }
-  .kopfzeile { display: flex; justify-content: center; min-height: 60px; padding-block: 8px; }
+  .kopfzeile { display: flex; justify-content: space-between; min-height: 60px; padding-block: 8px; }
   .titelbild { margin-top: 5px; min-height: 360px; }
   .titelbild::before { background: linear-gradient(180deg,#172b23ef 0%,#172b23c6 44%,#172b2360 74%,#172b2320 100%); }
   .titelillustration { width: 135%; }
@@ -601,6 +608,20 @@ dialog::backdrop { background: #17231ccc; backdrop-filter: blur(3px); }
 .kartenbild { min-height: 114px; background: radial-gradient(ellipse at 50% 70%,#e7eddf 0,#f4f4ec 76%); }
 .artenillustration { filter: drop-shadow(0 3px 2px #34423018); }
 .sammelkarte .artenillustration { max-height: 144px; }
+.kartenbild.motiv-eule { background: radial-gradient(ellipse at 52% 55%,#e8e2d3 0,#e5e9dd 70%,#f4f2e9); }
+.kartenbild.motiv-reiher, .kartenbild.motiv-watvogel, .kartenbild.motiv-wasser { background: radial-gradient(ellipse at 52% 77%,#d6e5e0 0,#edf1e8 64%,#f6f3e9); }
+.kartenbild.motiv-specht { background: radial-gradient(ellipse at 53% 66%,#e7d8bf 0,#f1eadb 57%,#f7f3e9); }
+.kartenbild.motiv-greif { background: radial-gradient(ellipse at 52% 62%,#eeddbd 0,#f3ead6 60%,#f8f3e8); }
+.kartenbild.motiv-flug { background: radial-gradient(ellipse at 52% 48%,#d9e7e5 0,#e8efeb 55%,#f7f4ec); }
+.kartenbild.motiv-taube { background: radial-gradient(ellipse at 50% 70%,#e7e2d5 0,#f1eee5 69%,#f8f5ed); }
+.kartenbild.motiv-rabe { background: radial-gradient(ellipse at 55% 60%,#dce4e1 0,#edf0e9 66%,#f7f3e9); }
+.artenillustration.form-eule { transform: scale(1.08) translateY(3px); }
+.artenillustration.form-reiher, .artenillustration.form-watvogel { transform: scale(.99) translateY(-2px); }
+.artenillustration.form-specht { transform: scale(1.04) translateY(-2px); }
+.artenillustration.form-greif { transform: scale(1.08); }
+.artenillustration.form-flug { transform: rotate(-5deg) scale(1.12); }
+.artenillustration.form-taube { transform: scale(1.08) translateY(1px); }
+.artenillustration.form-rabenvogel { transform: scale(1.05); }
 .profilkopf { display: grid; grid-template-columns: 76px minmax(0,1fr); align-items: center; gap: 16px; margin: 24px 0 17px; padding: 18px; border: 1px solid #e4e6dc; border-radius: 20px; background: #fffefa; }
 .profilbild { display: block; width: 76px; height: 76px; object-fit: cover; object-position: 72% 54%; border: 3px solid #fff; border-radius: 23px; box-shadow: 0 2px 9px #3442301c; }
 .profilkopf h1 { margin: 3px 0 5px; font-size: clamp(29px,5vw,39px); line-height: 1.03; letter-spacing: -.025em; color: var(--tinte); }
@@ -638,6 +659,13 @@ dialog::backdrop { background: #17231ccc; backdrop-filter: blur(3px); }
 .profil-tageskarte .profilbereich-kopf { margin-bottom: 5px; }
 .profil-tageskarte #fuerdich { color: #5a5a49; font-size: 13px; line-height: 1.55; }
 .tippzeichen { font-size: 24px; }
+.vogelschutz { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 12px; padding: 16px; border: 1px solid #ead8c7; border-radius: 17px; background: #fbf0e5; }
+.vogelschutz h2 { margin: 3px 0 4px; color: #543f32; font-size: clamp(20px,4vw,25px); }
+.vogelschutz p:not(.rubrik) { color: #66594d; font-size: 12px; line-height: 1.45; }
+.vogelschutz .taste { min-height: 42px; border: 0; border-radius: 12px; background: var(--terracotta); color: white; font-size: 12px; white-space: nowrap; }
+.vogelschutz .taste:hover { background: #a9533b; }
+.vogelschutz .rubrik { color: #a05b43; }
+.kameraqualitaet { margin: 8px 0 12px; padding: 11px 13px; border-left: 3px solid var(--bachblau); border-radius: 0 11px 11px 0; background: #edf3ef; color: #52635a; font-size: 12px; line-height: 1.45; }
 .abzeichen-vorschau { gap: 9px; }
 .abzeichen-chip { min-width: 82px; padding: 8px 6px; border-radius: 13px; background: #fbf8ef; font-size: 10px; }
 .abzeichen-rund { border-color: #ecd7aa; color: #9c7137; background: #fff1d2; }
@@ -701,4 +729,10 @@ dialog::backdrop { background: #17231ccc; backdrop-filter: blur(3px); }
   .profil-letzte-taste { min-height: 56px; gap: 6px; padding: 7px; }
   .profil-letzte-zeichen { flex-basis: 30px; width: 30px; height: 30px; }
   .profilbereich-kopf > button { padding: 5px; font-size: 11px; }
+  .vogelschutz { grid-template-columns: 1fr; }
+  .vogelschutz .taste { justify-self: start; }
+  .kopfzeile #teilen { min-width: 42px; justify-content: center; padding-inline: 10px; }
+}
+@media (max-width: 360px) {
+  .kopfzeile #teilen span { display: none; }
 }
