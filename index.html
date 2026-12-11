@@ -228,6 +228,7 @@ Mehrere Futterstellen in verschiedener Höhe, Wasser und Sträucher als Deckung 
   <div id="inhalt"></div>
   <div id="artwahl" class="erkennungsfeld" hidden>
     <p id="fotostand" role="status"></p>
+    <button id="vorschlagtaste" type="button" class="haupt" hidden></button>
     <div class="reihe">
       <label for="fotoart">Vogelart <select id="fotoart"></select></label>
       <button id="fotopruefung" type="button" aria-describedby="fotostand"><svg class="icon" aria-hidden="true"><use href="#i-sichtung"/></svg><span id="fototaste">Foto prüfen</span></button>
@@ -265,7 +266,7 @@ Mehrere Futterstellen in verschiedener Höhe, Wasser und Sträucher als Deckung 
   <p class="rubrik"><span></span> Meilensteine</p><h2 id="abzeichentitel">Deine Abzeichen</h2>
   <ul id="abzeichen"></ul>
 </dialog>
-<script src="./album.js?v=23"></script>
+<script src="./album.js?v=24"></script>
 <script src="./vogeldetektor.js?v=2"></script>
 <script>
 const $=s=>document.querySelector(s);
@@ -884,6 +885,9 @@ function aktualisiereArtwahl(id,hinweis=''){
     option.dataset.kiVorschlag='true';$('#fotoart').add(option,1);
   }
   $('#fotoart').value=eintrag?.art||(vorschlag&&!eintrag?.hand?vorschlag:'');
+  const vorschlagAktiv=!!(vorschlag&&!eintrag?.hand&&!eintrag?.art);
+  $('#vorschlagtaste').hidden=!vorschlagAktiv;
+  $('#vorschlagtaste').textContent='Ja, das ist: '+vorschlag;
   $('#fotopruefung').hidden=!pruefbar(id)||(!wartet&&!hinweis&&(eintrag?.leer||eintrag?.vorschlag));
   $('#fotopruefung').disabled=wartet;
   $('#fototaste').textContent=ki?'Foto prüfen':'Vogelerkennung laden & Foto prüfen';
@@ -906,6 +910,7 @@ fotoart.onchange=()=>{
   meta[offen]={...meta[offen],art:fotoart.value,hand:true};
   speichern();if(fotoart.value&&ki?.lernen){const id=offen,blob=fotos.get(id)?.blob;kette=kette.then(()=>blob&&ki.lernen(blob,fotoart.value,id)).catch(()=>{})}album();aktualisiereArtwahl(offen);
 };
+$('#vorschlagtaste').onclick=()=>fotoart.onchange();
 $('#fotopruefung').onclick=async()=>{
   const id=offen;
   if(!pruefbar(id))return;
