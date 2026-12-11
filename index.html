@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./album.css?v=18x">
+<link rel="stylesheet" href="./album.css?v=19">
 </head>
 <body>
 <svg class="symbole" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
@@ -365,6 +365,11 @@ function entferneStabilitaetssensoren(){
   letzteSensorBewegung=null;orientierungsBasis=null;
 }
 function vogelAufnahmeBereit(){return !!(kameraErwuenscht&&aktiv&&vogelModell&&box&&vogelTreffer>=2&&Date.now()-letzteVogelSichtung<2400&&Date.now()>=kameraWackeltBis)}
+function vogelImZielbereich(feld){
+  const r=stand.futterBereich;if(!r)return true;
+  const x=Math.max(0,Math.min(feld.x+feld.w,r.x+r.w)-Math.max(feld.x,r.x)),y=Math.max(0,Math.min(feld.y+feld.h,r.y+r.h)-Math.max(feld.y,r.y));
+  return feld.w>0&&feld.h>0&&(x*y)/(feld.w*feld.h)>=.2;
+}
 function aktualisiereFotoTaste(){if($('#foto'))$('#foto').disabled=!vogelAufnahmeBereit()||belegt}
 async function starteKamera(){
   if(laedt||document.hidden)return;laedt=true;kameraErwuenscht=true;void beobachteSensoren();
@@ -570,8 +575,8 @@ document.addEventListener('visibilitychange',()=>{
   if(aktiv){wachhalten();if(vogelModell)pruefeLiveVogel()}
 });
 
-$('#los').onclick=()=>aktiv?stoppeUeberwachung():starteUeberwachung();
-$('#foto').onclick=()=>knipsen(false);
+
+
 
 const klein=document.createElement('canvas');klein.width=80;klein.height=60;
 const kc=klein.getContext('2d',{willReadFrequently:true});
@@ -646,12 +651,12 @@ async function pruefeLiveVogel(){
         rahmen.style.top=(video.offsetTop+box.y*video.clientHeight)+'px';
         rahmen.style.width=(box.w*video.clientWidth)+'px';
         rahmen.style.height=(box.h*video.clientHeight)+'px';
-        const flaeche=box.w*box.h,groesseGut=box.w>=.035&&box.h>=.035&&flaeche>=.002&&flaeche<=.82;
+        const flaeche=box.w*box.h,seiten=box.w/Math.max(box.h,.001),groesseGut=box.w>=.035&&box.h>=.035&&flaeche>=.002&&flaeche<=(vogel.artenFallback?1:.82)&&seiten>=.18&&seiten<=5&&vogelImZielbereich(box);
         if(!groesseGut){vogelTreffer=0;rahmen.hidden=true;anzeige.hidden=true;}
         else{
           rahmen.hidden=false;anzeige.hidden=false;
           if(Date.now()>=kameraWackeltBis){
-            fokussiereVogel(box);optimiereZoom(box);optimiereBelichtung(box);
+            fokussiereVogel(box);if(!vogel.artenFallback)optimiereZoom(box);optimiereBelichtung(box);
             if(!besuch)starteBesuch();
           }
         }
