@@ -690,22 +690,26 @@ function starteBesuch(){
 }
 async function nehmeBesuchsbild(){
   if(!besuch||besuch.aufnahmeLaeuft||belegt||!video.videoWidth||!aktiv)return;
-  const sitzung=besuch;
-  if(sitzung.serie.length>=+$('#fotoAnzahl').value)return;
-  sitzung.aufnahmeLaeuft=true;
+  const sitzung=besuch;if(sitzung.serie.length>=+$('#fotoAnzahl').value)return;
+  if(!vogelAufnahmeBereit()||Date.now()<kameraWackeltBis){sitzung.letzteAufnahme=Date.now();return}
+  sitzung.aufnahmeLaeuft=true;let scharfeNeue=0;
   try{
-    const feld=box?{...box}:null;
-    if(feld)await fokussiereVogel(feld);
-    await new Promise(resolve=>setTimeout(resolve,320));
-    const blob=await kameraFoto();
-    const schaerfe=await schaerfeFoto(blob,feld);
-    const kiBlob=feld?await fotoAusschnitt(blob,feld).catch(()=>null):null;
-    if(besuch===sitzung)sitzung.serie.push({blob,schaerfe,kiBlob,zeit:Date.now()});
+    for(let i=0;i<3&&sitzung.serie.length<+$('#fotoAnzahl').value;i++){
+      if(!vogelAufnahmeBereit()||besuch!==sitzung)break;
+      const feld={...box};await fokussiereVogel(feld);
+      await new Promise(resolve=>setTimeout(resolve,240));
+      if(!vogelAufnahmeBereit())break;
+      const blob=await kameraFoto(),schaerfe=await schaerfeFoto(blob,feld);
+      if(schaerfe<MIN_SCHAERFE){status('Unscharfes Bild verworfen. Ich warte auf einen ruhigen Moment.');await new Promise(resolve=>setTimeout(resolve,220));continue}
+      const kiBlob=await fotoAusschnitt(blob,feld).catch(()=>null);
+      if(besuch===sitzung){sitzung.serie.push({blob,schaerfe,kiBlob,feld,zeit:Date.now()});scharfeNeue++;}
+      aktualisiereBesuchFortschritt();
+      await new Promise(resolve=>setTimeout(resolve,220));
+    }
     sitzung.letzteAufnahme=Date.now();
-    aktualisiereBesuchFortschritt();
-    status('Vogelbesuch: '+sitzung.serie.length+' von '+$('#fotoAnzahl').value+' Momentaufnahmen.');
-  }catch(e){status('Ein Momentfoto konnte nicht aufgenommen werden.')}
-  finally{sitzung.aufnahmeLaeuft=false;if(sitzung.beenden&&besuch===sitzung)finalisiereBesuch()}
+    if(scharfeNeue)status('Vogel erkannt: '+scharfeNeue+' scharfe Momentaufnahme(n) in der Bildserie.');
+  }catch(e){status('Ein Bild konnte nicht aufgenommen werden.')}
+  finally{sitzung.aufnahmeLaeuft=false;if(sitzung.beenden&&besuch===sitzung)finalisiereBesuch();aktualisiereFotoTaste()}
 }
 setInterval(()=>{
   if(!aktiv||!besuch)return;
@@ -719,7 +723,7 @@ const pc=probe.getContext('2d',{willReadFrequently:true});
 function schaerfe(){
   const g=ausschnitt(pc,320,240);let s=0;
   for(let y=1;y<239;y++)for(let x=1;x<319;x++){const i=y*320+x,l=4*g[i]-g[i-1]-g[i+1]-g[i-320]-g[i+320];s+=l*l}
-  return s;
+  return s/(320*240);
 }
 function videokoordinaten(W,H){
   if(!video.videoWidth||!video.videoHeight)return{ox:0,oy:0,sx:1,sy:1};
@@ -738,7 +742,7 @@ async function schaerfeFoto(blob,feld){
     const pixels=context.getImageData(0,0,320,240).data,gray=new Float32Array(320*240);
     for(let i=0;i<gray.length;i++)gray[i]=(pixels[4*i]+2*pixels[4*i+1]+pixels[4*i+2])/4;
     let score=0;for(let y=1;y<239;y++)for(let x=1;x<319;x++){const i=y*320+x,l=4*gray[i]-gray[i-1]-gray[i+1]-gray[i-320]-gray[i+320];score+=l*l}
-    canvas.width=canvas.height=0;return score;
+    canvas.width=canvas.height=0;return score/(320*240);
   }catch{return schaerfe()}
 }
 async function fotoAusschnitt(blob,feld){
@@ -761,25 +765,26 @@ async function kameraFoto(){
   try{return await new Promise((ok,nein)=>canvas.toBlob(b=>b?ok(b):nein(new Error('Foto konnte nicht aufgenommen werden')),'image/jpeg',.96))}
   finally{canvas.width=canvas.height=0}
 }
-async function knipsen(bewegung){
-  if(bewegung){if(!besuch)starteBesuch();return}
-  if(belegt||!video.videoWidth)return;
-  belegt=true;$('#foto').disabled=true;
+async async function knipsen(bewegung){
+  if(bewegung)return;
+  if(!vogelAufnahmeBereit()||belegt||!video.videoWidth){status('Ich löse nur aus, wenn ein Vogel sicher im Bild erkannt ist.');return}
+  belegt=true;aktualisiereFotoTaste();
   try{
-    const blob=await kameraFoto(),id=Date.now();
-    const gespeichert=await fotoKomprimieren(blob);
+    const original=await kameraFoto(),feld={...box},ausschnitt=await fotoAusschnitt(original,feld).catch(()=>null),quelle=ausschnitt||original,gespeichert=await fotoKomprimieren(quelle);
+    let id=Date.now();while(meta[id]||fotos.has(id))id++;
     await speichereFoto(id,gespeichert);zeige(id,gespeichert);
-    status('Foto aufgenommen und im Archiv gespeichert.');
+    if(ki){const ergebnis=await ki([ausschnitt||original]).catch(()=>null);if(ergebnis)meta[id]=ergebnis}
+    speichern();album();status('Vogelfoto aufgenommen und gespeichert.');
   }catch(e){status(e?.message||'Das Foto konnte nicht gespeichert werden.')}
-  finally{belegt=false;$('#foto').disabled=!video.videoWidth}
+  finally{belegt=false;aktualisiereFotoTaste()}
 }
 async function finalisiereBesuch(){
   const sitzung=besuch;
   if(!sitzung)return;
   if(sitzung.aufnahmeLaeuft){sitzung.beenden=true;return}
   besuch=null;$('#vogelLive').hidden=true;$('#vogelRahmen').hidden=true;$('#besuchFortschritt').hidden=true;
-  if(!sitzung.serie.length){status('Vogelbesuch beendet. Es war kein verwertbares Foto dabei.');return}
-  const serie=sitzung.serie.sort((a,b)=>b.schaerfe-a.schaerfe);
+  const serie=sitzung.serie.filter(aufnahme=>aufnahme.schaerfe>=MIN_SCHAERFE).sort((a,b)=>b.schaerfe-a.schaerfe);
+  if(!serie.length){status('Besuch beendet. Alle Bilder waren zu unscharf und wurden verworfen.');return}
   status('Besuch beendet. Die besten Momente werden geprüft …');
   let ergebnis=null;
   try{
@@ -798,10 +803,11 @@ async function finalisiereBesuch(){
       const aufnahme=ausgewaehlt[index];
       let id=startId+index;
       while(meta[id]||fotos.has(id))id++;
-      // Das Original bleibt im Archiv; der KI-Ausschnitt wird nur für die Bestimmung genutzt.
-      let blob=await fotoKomprimieren(aufnahme.blob);
+      // Der auf den Vogel zugeschnittene Ausschnitt wird gespeichert; fehlt er, bleibt das Original erhalten.
+      const quelle=aufnahme.kiBlob||aufnahme.blob;
+      let blob=await fotoKomprimieren(quelle);
       try{await speichereFoto(id,blob)}catch(fehler){
-        try{blob=await fotoKomprimieren(aufnahme.blob,2560,.86);await speichereFoto(id,blob)}
+        try{blob=await fotoKomprimieren(quelle,2560,.86);await speichereFoto(id,blob)}
         catch(zweiterFehler){throw new Error(zweiterFehler?.name==='QuotaExceededError'?'Der Gerätespeicher ist voll. Bitte lösche alte Aufnahmen oder exportiere sie.':'Der Browser konnte das Foto nicht speichern.')}
       }
       zeige(id,blob);ids.push(id);
