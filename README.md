@@ -20,11 +20,11 @@ Die GitHub-Pages-Kopie behält das Sicherungsformat und die bisherigen Speichers
 
 ## Bedienung
 
-- Im Album lassen sich Arten suchen und nach Entdeckungen, Wald oder Garten filtern. Auch unentdeckte Arten haben eine farbige, an ihren Merkmalen orientierte Feldbuchzeichnung und bleiben klar benannt. Eine Aufnahme kann im Kartenfenster direkt abgespielt werden. Das blätterbare Sammelbuch bleibt zusätzlich verfügbar.
+- Im Album lassen sich Arten suchen und nach Entdeckungen, Wald oder Garten filtern. Auch unentdeckte Arten haben farbige Feldbuchzeichnungen mit je nach Vogelgruppe eigener Körperform und Merkmalen. Jeder Steckbrief zeigt Größe, Lebensraum, Nahrung, Erkennungsmerkmale und einen passenden Naturtipp. Das blätterbare Sammelbuch bleibt zusätzlich verfügbar.
 - Das Artenbuch enthält jetzt 104 benannte Arten aus Garten, Wald, Offenland und Gewässern. Das Erkennungsmodell kann insgesamt 964 Vogelklassen vorschlagen; die zusätzlichen lokalen Karten sind auf häufige mitteleuropäische Besucher ausgerichtet.
 - Die Kamera fordert bis zu 4K an, nutzt den Autofokus und passt die Belichtung bei erkannter Bewegung nach Möglichkeit an. Die Zahl der Serienbilder lässt sich auf 1, 3, 5 oder 8 einstellen. Die App vergleicht die Aufnahmen auf Schärfe und verwendet auf unterstützten Handys `ImageCapture` für native Fotos. Bei älteren Browsern oder fehlender Unterstützung bleibt der hochauflösende Videobild-Fallback verfügbar. Eine feste Halterung und gutes Licht helfen bei scharfen Aufnahmen.
 - Über das Plus oder „Sichtung eintragen“ erfasst du Art, Datum, Notizfoto und optional einen Ort. Die App merkt sich grob gerundete GPS-Koordinaten nur nach deiner ausdrücklichen Eingabe über „Standort ergänzen“; es werden keine Kartenkacheln oder Standortdaten an einen Kartendienst übertragen.
-- Das Profil zeigt Sammelstatistik, verdiente Abzeichen und eine schematische Übersicht selbst eingetragener Fundorte.
+- Das Familienprofil zeigt den Fortschritt, Aufnahmen, die letzten Beobachtungen, Abzeichen und eingetragene Fundorte. Der Hilfebereich erklärt Kamera, Erkennung, Benachrichtigungen und Sicherung in kurzen, übersichtlichen Schritten.
 - Ein Fund bleibt auch dann erhalten, wenn das zugehörige optionale Foto nicht gespeichert werden kann.
 - Jede Vogelkarte hat eine Play-Taste: Sie sucht eine frei verfügbare Aufnahme in Wikimedia Commons und spielt sie direkt in der App ab. Ein Quellenlink nennt Aufnahme und Urheber; weitere Hörproben lassen sich bei Xeno-canto öffnen. Internet ist nötig.
 
