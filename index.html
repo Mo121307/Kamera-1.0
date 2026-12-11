@@ -266,7 +266,7 @@ Mehrere Futterstellen in verschiedener Höhe, Wasser und Sträucher als Deckung 
 const $=s=>document.querySelector(s);
 const video=$('video'),status=t=>$('#status').textContent=t;
 let z={x:0,y:0,w:1,h:1},aktiv=false,belegt=false,vorher=null,treffer=0,db,sperre,box,kameraErwuenscht=false,naechsteArtprobe=0,fotoaufnahme=null,fotoAufloesung=null,letzteFokussierung=0;
-let vogelModell=null,vogelModellLade=null,detektorLaeuft=false,besuch=null,letzteVogelSichtung=0;
+let vogelModell=null,vogelModellLade=null,besuch=null,letzteVogelSichtung=0;
 let dbBereitAufloesen;const dbBereit=new Promise(resolve=>dbBereitAufloesen=resolve);
 async function speichereFoto(id,blob){await dbBereit;if(!db)throw new Error('Der Fotospeicher ist nicht verfügbar');return new Promise((ok,nein)=>{let tx;try{tx=db.transaction('f','readwrite');tx.objectStore('f').put(blob,id)}catch(e){nein(e);return}tx.oncomplete=()=>ok(true);tx.onerror=tx.onabort=()=>nein(tx.error||new Error('Speichern fehlgeschlagen'))})}
 async function fotoKomprimieren(blob,maxKante=5120,qualität=.95){
@@ -378,7 +378,7 @@ $('#los').onclick=()=>{
   aktiv=!aktiv;vorher=null;treffer=0;
   $('#los').textContent=aktiv?'Überwachung stoppen':'Überwachung starten';
   if(aktiv){naechsteArtprobe=Date.now()+1200;letzteVogelSichtung=Date.now();wachhalten();archivPruefen=true;status('Läuft. Die lokale Vogelerkennung wird geladen.');starteErkennung().then(bereit=>{if(bereit)pruefeArchiv()});ladeLiveDetektor()}
-  else{if(besuch)finalisiereBesuch();sperre?.release?.();sperre=null;status('Gestoppt.')}
+  else{if(besuch){besuch.beenden=true;if(!besuch.aufnahmeLaeuft)finalisiereBesuch()}sperre?.release?.();sperre=null;status('Gestoppt.')}
 };
 $('#foto').onclick=()=>knipsen(false);
 
@@ -414,7 +414,8 @@ setInterval(()=>{
 },100);
 
 async function ladeLiveDetektor(){
-  if(vogelModell||vogelModellLade)return vogelModellLade;
+  if(vogelModell){if(aktiv)pruefeLiveVogel();return true}
+  if(vogelModellLade)return vogelModellLade.then(bereit=>{if(aktiv&&bereit)pruefeLiveVogel();return bereit});
   vogelModellLade=(async()=>{
     try{
       if(typeof window.ladeVogeldetektor!=='function')throw new Error('Detektor nicht verfügbar');
@@ -471,7 +472,7 @@ async function nehmeBesuchsbild(){
     sitzung.letzteAufnahme=Date.now();
     status('Vogelbesuch: '+sitzung.serie.length+' von '+$('#fotoAnzahl').value+' möglichen Momentaufnahmen.');
   }catch(e){status('Ein Momentfoto konnte nicht aufgenommen werden.')}
-  finally{sitzung.aufnahmeLaeuft=false}
+  finally{sitzung.aufnahmeLaeuft=false;if(sitzung.beenden&&besuch===sitzung)finalisiereBesuch()}
 }
 setInterval(()=>{
   if(!aktiv||!besuch)return;
