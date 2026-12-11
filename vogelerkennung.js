@@ -26,7 +26,13 @@ export async function ladeVogelerkennung(arten) {
   ort.env.wasm.wasmPaths = LAUFZEIT;
   ort.env.wasm.numThreads = 1;
   const netz = await ort.InferenceSession.create(modell, { executionProviders: ['wasm'] });
-  const katalog = new Map(arten.map(([deutsch, wissenschaftlich]) => [wissenschaftlich, deutsch]));
+  const normalisiere = name => name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const katalog = new Map();
+  for (const [deutsch, wissenschaftlich] of arten) {
+    const taxon = normalisiere(wissenschaftlich);
+    katalog.set(taxon, deutsch);
+    katalog.set(taxon.split(' ').slice(0, 2).join(' '), deutsch);
+  }
   const eingabe = document.createElement('canvas');
   eingabe.width = eingabe.height = groesse;
   const kontext = eingabe.getContext('2d', { willReadFrequently: true });
@@ -78,7 +84,8 @@ export async function ladeVogelerkennung(arten) {
     if (top === hintergrund) return { art: '', p, leer: true, leerSicher: sicherheit >= 0.8 };
 
     const name = namen[top];
-    const vorschlag = katalog.get(name) || katalog.get(name.split(' ').slice(0, 2).join(' '));
+    const taxon = normalisiere(name);
+    const vorschlag = katalog.get(taxon) || katalog.get(taxon.split(' ').slice(0, 2).join(' '));
     const art = gelernt || (vorschlag && sicherheit >= 0.32 && sicherheit - zweitwert >= 0.08 ? vorschlag : '');
     return { art, vorschlag: vorschlag || name, p, ausserhalb: !vorschlag, gelernt: !!gelernt };
   };
