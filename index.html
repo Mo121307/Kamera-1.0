@@ -109,23 +109,27 @@
 
   <section class="app-screen" id="screen-entdecken" aria-label="Entdecken" hidden>
   <section class="werkstatt" id="vogelkamera" aria-labelledby="kameratitel">
-    <div class="abschnittskopf"><div><p class="rubrik">Am Futterplatz</p><h2 id="kameratitel">Vogelkamera</h2><p>Die Kamera begleitet jeden Vogelbesuch mit zeitlich verteilten Momentaufnahmen und wählt das schärfste Foto.</p></div></div>
+    <div class="abschnittskopf"><div><p class="rubrik">Am Futterplatz</p><h2 id="kameratitel">Vogelkamera</h2><p>Die Kamera wartet auf einen erkannten Vogel und behält automatisch das schärfste, gut ausgerichtete Foto.</p></div></div>
     <div class="kamerapanel">
-      <div id="sucher"><div class="sucherhinweis" aria-hidden="true"><svg class="icon"><use href="#i-kamera"/></svg></div><video playsinline muted autoplay aria-label="Livebild der Vogelkamera"></video><span class="sucher-live" aria-hidden="true">● LIVE</span><span id="vogelLive" class="vogel-live" hidden>Vogel erkannt</span><span id="vogelRahmen" class="vogel-rahmen" hidden></span></div>
+      <div id="sucher"><div class="sucherhinweis" aria-hidden="true"><svg class="icon"><use href="#i-kamera"/></svg></div><video playsinline muted autoplay aria-label="Livebild der Vogelkamera"></video><span class="sucher-live" aria-hidden="true">● LIVE</span><span id="vogelLive" class="vogel-live" hidden>Vogel erkannt</span><span id="vogelRahmen" class="vogel-rahmen" hidden></span><span id="futterRahmen" class="futter-rahmen" hidden></span></div>
       <div class="kamerasteuerung">
         <p id="status" role="status">Tippe auf „Kamera einschalten“.</p>
         <div class="besuchfortschritt" id="besuchFortschritt" hidden aria-live="polite"><div><span id="besuchFortschrittText">Dieser Besuch</span><strong id="besuchFortschrittZahl">0 / 8 Fotos</strong></div><progress id="besuchBalken" value="0" max="8" aria-label="Aufnahmen dieses Vogelbesuchs"></progress></div>
         <div class="reihe"><button class="haupt" id="kamera">Kamera einschalten</button><button id="los" disabled>Überwachung starten</button><button id="foto" disabled><svg class="icon" aria-hidden="true"><use href="#i-kamera"/></svg>Foto aufnehmen</button></div>
-        <p id="aufnahmeInfo" class="kameratipp">Die Kamera erkennt Vögel nach Möglichkeit direkt im Livebild. Während eines Besuchs entstehen über mehrere Momente verteilt Fotos; gespeichert wird standardmäßig das schärfste.</p>
+        <p id="aufnahmeInfo" class="kameratipp">Automatisch ausgelöst wird nur bei wiederholt erkanntem Vogel. Die Kamera verwirft unscharfe Bilder und wählt aus kurzen Bildserien das beste aus.</p>
         <p class="kameraqualitaet">Für klare Bilder: Linse sauber halten, Kamera fest montieren und den Futterplatz gut beleuchten. Vermeide digitales Zoomen, wenn dein Gerät kein optisches Zoom anbietet.</p>
         <div class="reihe" id="zoomfeld" hidden></div>
+        <p><label><input type="checkbox" id="sonnenmodus"> Bei Sonnenaufgang automatisch starten, bei Sonnenuntergang stoppen</label></p>
+        <p id="sonnenstatus" class="kameratipp" aria-live="polite">Optional: Standort wird nur zur lokalen Sonnenzeitberechnung verwendet und gerundet auf diesem Gerät gespeichert. Die Seite muss geöffnet bleiben.</p>
+        <div class="energiehinweis"><p id="energieStatus" aria-live="polite">Akkustand prüfen wird geladen …</p><p>Der Browser kann die Gerätetemperatur nicht zuverlässig auslesen. Wird das Gerät warm, schalte die Kamera aus. Apps können das Laden nicht abschalten; nutze dafür ein OS-Ladelimit oder eine Smart-Steckdose.</p></div>
+        <div class="energiehinweis"><strong>Futterstellen-Check (Beta)</strong><p>Markiere den Futterbereich und speichere ein Referenzbild, wenn die Stelle leer ist. Lichtwechsel und Bewegungen können den Vergleich verfälschen.</p><div class="reihe"><button type="button" id="futterBereichTaste">Futterbereich im Bild markieren</button><button type="button" id="futterReferenzTaste" disabled>Leeren Zustand speichern</button></div><p id="futterStatus" aria-live="polite">Noch kein Futterbereich gespeichert.</p></div>
         <label>Bewegungserkennung<input type="range" id="empf" min="1" max="10" value="5"></label>
         <label id="belichtungLabel" hidden>Belichtungskorrektur <span id="belichtungWert">0 EV</span><input type="range" id="belichtung" min="-1" max="1" step="0.1" value="0"></label>
         <label for="fotoAnzahl">Maximale Bilder pro Besuch <select id="fotoAnzahl"><option value="1">1 Bild</option><option value="3">3 Bilder</option><option value="5">5 Bilder</option><option value="8" selected>8 Bilder</option></select></label>
         <label for="fotoAbstand">Abstand zwischen den Fotos <select id="fotoAbstand"><option value="3">3 Sekunden</option><option value="5" selected>5 Sekunden</option><option value="8">8 Sekunden</option><option value="12">12 Sekunden</option></select></label>
-        <p class="kameratipp">Die Bilder entstehen zeitlich verteilt während des Besuchs – nicht als schnelle Serie. Bleibt der Vogel länger aus dem Bild, wird der Besuch beendet. Die App wählt anschließend das schärfste Foto aus.</p>
+        <p class="kameratipp">Es entstehen kurze Bildserien bei erkanntem Vogel. Unscharfe Bilder werden verworfen; standardmäßig bleibt nur das beste Einzelbild.</p>
         <label for="pause">Gleiche Aufnahme frühestens wieder speichern <select id="pause"><option value="5">nach 5 Minuten</option><option value="10" selected>nach 10 Minuten</option><option value="15">nach 15 Minuten</option><option value="30">nach 30 Minuten</option></select></label>
-        <p><label><input type="checkbox" id="serienfotos" checked> Alle schönen Momentaufnahmen im Sammelalbum behalten</label></p>
+        <p><label><input type="checkbox" id="serienfotos"> Alle scharfen Momentaufnahmen im Sammelalbum behalten</label></p>
         <p><label><input type="checkbox" id="film"> Dazu ein kurzes Video aufnehmen</label></p>
         <div class="reihe"><button id="sparen">Bildschirm abdunkeln</button></div>
         <div class="erkennungsfeld">
