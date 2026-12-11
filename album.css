@@ -807,3 +807,58 @@ dialog::backdrop { background: #17231ccc; backdrop-filter: blur(3px); }
   .besuchfortschritt { padding:11px 12px; }
   .fehlende-arten-tipps { grid-template-columns:1fr; }
 }
+
+
+/* Vogel-Steckbrief: eigene Aufnahmen mit gut lesbaren Bildinformationen */
+.detail-foto-info {
+  margin: 9px 2px 2px;
+  padding: 10px 12px;
+  border: 1px solid #e4e8df;
+  border-radius: 12px;
+  background: #f7f8f3;
+  color: #58665a;
+  font-size: 12px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.detail-foto-info:empty { display:none; }
+.sammelkarte {
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+.sammelkarte:active {
+  border-color: #8da18a;
+  background: #edf2e9;
+}
+.sammelkarte.entdeckt::after {
+  content: 'Steckbrief ansehen  ›';
+  justify-self: end;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: #f9fbf7;
+  color: #557158;
+  font-size: 10px;
+  font-weight: 650;
+}
+#kartendialog[open] {
+  animation: dialog-auf .18s ease-out;
+}
+#karteninhalt > .rubrik { margin-bottom: 5px; }
+#karteninhalt > h2 { margin-bottom: 8px; }
+#karteninhalt .detail-verlauf {
+  margin-top: 16px;
+  padding: 15px;
+  border: 1px solid #e5e9e0;
+  border-radius: 15px;
+  background: #fbfaf6;
+}
+#karteninhalt .detail-verlauf h3 { margin-bottom: 10px; font-size: 20px; }
+#karteninhalt .fundliste { padding-left: 20px; }
+#karteninhalt .fundliste li { padding: 8px 0; color: #4c5c4e; }
+#karteninhalt .fundliste li small { display:block; margin-top:3px; color:#718071; }
+#fotostand { line-height:1.5; }
+@media (max-width:430px) {
+  #kartendialog { padding: 19px 16px; }
+  .detailbild { aspect-ratio: 1.35; }
+  .detail-foto-info { font-size: 11px; }
+}
