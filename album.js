@@ -13,6 +13,29 @@ const sammelbuch = (() => {
     return knoten;
   }
 
+  function zeigeDialog(dialog) {
+    if (typeof dialog.showModal === 'function') {
+      dialog.showModal();
+      return;
+    }
+    dialog.classList.add('dialog-fallback');
+    dialog.setAttribute('open', '');
+    document.body.classList.add('dialog-fallback-open');
+  }
+
+  function schliesseDialog(dialog) {
+    if (dialog.classList.contains('dialog-fallback')) {
+      dialog.removeAttribute('open');
+      dialog.classList.remove('dialog-fallback');
+      if (!document.querySelector('dialog.dialog-fallback[open]')) document.body.classList.remove('dialog-fallback-open');
+      dialog.dispatchEvent(new Event('close'));
+    } else if (typeof dialog.close === 'function') {
+      dialog.close();
+    } else {
+      dialog.removeAttribute('open');
+    }
+  }
+
   function icon(name, klasse = 'icon') {
     const svg = document.createElementNS(svgNS, 'svg');
     const use = document.createElementNS(svgNS, 'use');
@@ -70,7 +93,7 @@ const sammelbuch = (() => {
     $('#listenansicht').addEventListener('click', () => ansichtWechseln('liste'));
 
     for (const taste of document.querySelectorAll('[data-sichtung]')) taste.addEventListener('click', sichtungsdialogOeffnen);
-    for (const taste of document.querySelectorAll('[data-schliessen]')) taste.addEventListener('click', () => taste.closest('dialog').close());
+    for (const taste of document.querySelectorAll('[data-schliessen]')) taste.addEventListener('click', () => schliesseDialog(taste.closest('dialog')));
     $('#abzeichentaste').addEventListener('click', () => $('#abzeichendialog').showModal());
     $('#profilAbzeichenTaste').addEventListener('click', () => $('#abzeichendialog').showModal());
     $('#sichtungsformular').addEventListener('submit', event => {
@@ -770,7 +793,7 @@ const sammelbuch = (() => {
       const taste = element('button', 'haupt', 'Fund eintragen');
       taste.type = 'button';
       taste.prepend(icon('plus'));
-      taste.addEventListener('click', () => { $('#kartendialog').close(); sichtungsdialogOeffnen(); });
+      taste.addEventListener('click', () => { schliesseDialog($('#kartendialog')); sichtungsdialogOeffnen(); });
       inhalt.append(element('p', 'detail-hinweis', `Vielleicht entdeckst du ihn bald bei dir. Halte die Augen offen und ergänze deinen Fund, wenn du ihn siehst.`), taste);
     }
     const gesang=element('div','gesangspieler');
@@ -778,7 +801,7 @@ const sammelbuch = (() => {
     const playIcon=icon('abspielen','gesang-playicon');abspielen.append(playIcon,element('span','','Gesang anhören'),element('span','gesang-status','Suche Aufnahme …'));
     const credit=element('a','gesang-credit','Aufnahme ansehen');credit.hidden=true;credit.target='_blank';credit.rel='noopener noreferrer';
     const alternative=element('a','gesang-alternative','Weitere Aufnahmen öffnen');alternative.href=`https://xeno-canto.org/species/${encodeURIComponent(wissenschaftlich.replace(/ /g,'-'))}`;alternative.target='_blank';alternative.rel='noopener noreferrer';
-    const audioplayer=new Audio();audioplayer.preload='none';let audioUrl='',audioSuche;
+    const audioplayer=document.createElement('audio');audioplayer.preload='none';let audioUrl='',audioSuche;
     const sucheGesang=()=>{
       if(audioSuche)return audioSuche;
       const parameter=new URLSearchParams({action:'query',generator:'search',gsrsearch:`filetype:audio "${wissenschaftlich}" bird song`,gsrnamespace:'6',gsrlimit:'8',prop:'imageinfo',iiprop:'url|mime|extmetadata',format:'json',origin:'*'});
@@ -798,7 +821,7 @@ const sammelbuch = (() => {
     audioplayer.onended=()=>{playIcon.querySelector('use').setAttribute('href','#i-abspielen');abspielen.querySelector('.gesang-status').textContent='Erneut abspielen'};
     gesang.append(abspielen,credit,alternative);inhalt.append(gesang);sucheGesang();
     $('#kartendialog').addEventListener('close',()=>audioplayer.pause(),{once:true});
-    $('#kartendialog').showModal();
+    zeigeDialog($('#kartendialog'));
   }
 
   function oeffneArt(name) {
