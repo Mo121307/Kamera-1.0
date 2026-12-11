@@ -868,3 +868,10 @@ dialog::backdrop { background: #17231ccc; backdrop-filter: blur(3px); }
 /* Vergleich Zeichnung und eigenes Foto nebeneinander */
 .detail-bildbereich[data-vergleich="ja"] { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .detail-bildbereich[data-vergleich="ja"] .detail-umschalter, .detail-bildbereich[data-vergleich="ja"] .detail-fotogalerie { grid-column: 1 / -1; }
+
+/* Kamera: Futterbereich und Hinweise zu Energie/Sensoren */
+.futter-rahmen { position: absolute; z-index: 4; border: 2px dashed #f2d879; background: #f2d87922; pointer-events: none; box-sizing: border-box; }
+.energiehinweis { margin: 12px 0; padding: 12px; border: 1px solid var(--linie); border-radius: 8px; background: #faf8ef; font-size: 13px; }
+.energiehinweis p { margin: 5px 0; }
+.energiehinweis strong { color: var(--tinte); }
+#sonnenstatus, #futterStatus { font-size: 13px; color: var(--dezent); }
