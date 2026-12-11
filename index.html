@@ -415,6 +415,112 @@ $('#sparen').onclick=()=>$('#dunkel').style.display='grid';
 $('#dunkel').onclick=()=>$('#dunkel').style.display='none';
 $('#dunkel').hidden=false;
 
+function berechneSonnenzeit(datum,lat,lon,aufgang){
+  const jahr=datum.getFullYear(),monat=datum.getMonth(),tag=datum.getDate();
+  const n=Math.floor((Date.UTC(jahr,monat,tag)-Date.UTC(jahr,0,0))/86400000),lng=lon/15,zeit=n+((aufgang?6:18)-lng)/24;
+  const M=0.9856*zeit-3.289,L=(M+1.916*Math.sin(M*Math.PI/180)+0.020*Math.sin(2*M*Math.PI/180)+282.634+360)%360;
+  let RA=Math.atan(0.91764*Math.tan(L*Math.PI/180))*180/Math.PI;
+  RA=(RA+(Math.floor(L/90)*90-Math.floor(RA/90)*90))/15;
+  const sinDec=0.39782*Math.sin(L*Math.PI/180),cosDec=Math.cos(Math.asin(sinDec));
+  const cosH=(Math.cos(90.833*Math.PI/180)-sinDec*Math.sin(lat*Math.PI/180))/(cosDec*Math.cos(lat*Math.PI/180));
+  if(cosH>1||cosH< -1)return null;
+  let H=(aufgang?360-Math.acos(cosH)*180/Math.PI:Math.acos(cosH)*180/Math.PI)/15;
+  const utc=(H+RA-0.06571*zeit-6.622-lng);
+  return new Date(Date.UTC(jahr,monat,tag)+utc*3600000);
+}
+function pruefeSonnenmodus(){
+  const ort=stand.sonnenOrt;if(!$('#sonnenmodus').checked||!ort)return;
+  const jetzt=new Date(),auf=berechneSonnenzeit(jetzt,ort.lat,ort.lon,true),unter=berechneSonnenzeit(jetzt,ort.lat,ort.lon,false);
+  if(!auf||!unter){$('#sonnenstatus').textContent='Sonnenaufgang/-untergang für diesen Breitengrad nicht berechenbar.';return}
+  const formatter=new Intl.DateTimeFormat('de-DE',{hour:'2-digit',minute:'2-digit'});
+  $('#sonnenstatus').textContent='Lokal berechnet · heute Sonnenaufgang '+formatter.format(auf)+', Sonnenuntergang '+formatter.format(unter)+'. Seite geöffnet lassen.';
+  const tag=jetzt>=auf&&jetzt<unter;
+  if(tag&&!kameraErwuenscht&&!laedt){status('Sonnenaufgang: Kamera startet automatisch.');starteKamera()}
+  else if(!tag&&kameraErwuenscht){status('Sonnenuntergang: Kamera wird ausgeschaltet.');schalteKameraAus()}
+}
+function aendereSonnenmodus(){
+  const toggle=$('#sonnenmodus');
+  if(!toggle.checked){stand.sonnenmodus=false;stand.sonnenOrt=null;merken();$('#sonnenstatus').textContent='Automatischer Sonnenzeitplan ausgeschaltet.';return}
+  if(!navigator.geolocation){toggle.checked=false;status('Dieser Browser stellt keinen Standort für die Sonnenzeit bereit.');return}
+  $('#sonnenstatus').textContent='Bitte erlaube den Standort einmalig. Die gerundeten Koordinaten bleiben auf diesem Gerät.';
+  navigator.geolocation.getCurrentPosition(position=>{
+    stand.sonnenOrt={lat:Number(position.coords.latitude.toFixed(2)),lon:Number(position.coords.longitude.toFixed(2))};stand.sonnenmodus=true;merken();pruefeSonnenmodus();
+  },()=>{toggle.checked=false;stand.sonnenmodus=false;stand.sonnenOrt=null;merken();$('#sonnenstatus').textContent='Kein Standortzugriff. Sonnenzeitplan ausgeschaltet.';},{enableHighAccuracy:false,maximumAge:86400000,timeout:15000});
+}
+$('#sonnenmodus').addEventListener('change',aendereSonnenmodus);
+if($('#sonnenmodus').checked&&!stand.sonnenOrt){$('#sonnenmodus').checked=false;stand.sonnenmodus=false;}
+setInterval(pruefeSonnenmodus,60000);
+function beobachteAkku(){
+  const ausgabe=$('#energieStatus');
+  if(!navigator.getBattery){ausgabe.textContent='Akkustand kann dieser Browser nicht auslesen.';return}
+  navigator.getBattery().then(akku=>{
+    const aktualisiere=()=>{
+      const prozent=Math.round(akku.level*100);
+      ausgabe.textContent='Akkustand: '+prozent+' %'+(akku.charging?' · lädt':'');
+      if(!akku.charging&&prozent<=20)ausgabe.textContent+=' · Bitte Stromsparmodus nutzen.';
+      if(!akku.charging&&prozent<=10&&kameraErwuenscht){ausgabe.textContent+=' Kamera zum Schutz des Akkus ausgeschaltet.';schalteKameraAus()}
+    };
+    aktualisiere();akku.addEventListener('levelchange',aktualisiere);akku.addEventListener('chargingchange',aktualisiere);
+  }).catch(()=>{ausgabe.textContent='Akkustand kann dieser Browser nicht auslesen.'});
+}
+beobachteAkku();
+function zeigeFutterRahmen(){
+  const r=stand.futterBereich,rahmen=$('#futterRahmen');
+  if(!r){rahmen.hidden=true;return}
+  rahmen.style.left=(r.x*100)+'%';rahmen.style.top=(r.y*100)+'%';rahmen.style.width=(r.w*100)+'%';rahmen.style.height=(r.h*100)+'%';rahmen.hidden=false;
+  $('#futterReferenzTaste').disabled=!video.videoWidth;
+}
+$('#futterBereichTaste').onclick=()=>{
+  if(!video.videoWidth){$('#futterStatus').textContent='Schalte zuerst die Kamera ein.';return}
+  futterMarkieren=true;$('#futterStatus').textContent='Tippe einmal auf die Mitte der Futterstelle im Livebild.';
+};
+$('#sucher').addEventListener('click',event=>{
+  if(!futterMarkieren||!video.videoWidth)return;
+  const r=video.getBoundingClientRect(),scale=Math.min(r.width/video.videoWidth,r.height/video.videoHeight),vw=video.videoWidth*scale,vh=video.videoHeight*scale;
+  const links=r.left+(r.width-vw)/2,oben=r.top+(r.height-vh)/2,cx=(event.clientX-links)/vw,cy=(event.clientY-oben)/vh,w=.28,h=.28;
+  if(cx<0||cx>1||cy<0||cy>1){$('#futterStatus').textContent='Bitte direkt auf das Livebild tippen.';return}
+  stand.futterBereich={x:Math.max(0,Math.min(1-w,cx-w/2)),y:Math.max(0,Math.min(1-h,cy-h/2)),w,h};stand.futterReferenz=null;futterMarkieren=false;merken();zeigeFutterRahmen();
+  $('#futterStatus').textContent='Bereich markiert. Leere die Futterstelle und speichere dann die Referenz.';
+});
+function futterProbe(){
+  const r=stand.futterBereich;if(!r||!video.videoWidth)return null;
+  const canvas=document.createElement('canvas');canvas.width=20;canvas.height=15;const ctx=canvas.getContext('2d',{willReadFrequently:true});
+  ctx.drawImage(video,r.x*video.videoWidth,r.y*video.videoHeight,r.w*video.videoWidth,r.h*video.videoHeight,0,0,20,15);
+  const d=ctx.getImageData(0,0,20,15).data,out=[];for(let i=0;i<20*15;i++)out.push(Math.round((d[i*4]+2*d[i*4+1]+d[i*4+2])/4));
+  canvas.width=canvas.height=0;return out;
+}
+$('#futterReferenzTaste').onclick=()=>{
+  const probe=futterProbe();if(!probe){$('#futterStatus').textContent='Schalte die Kamera ein und markiere den Futterbereich.';return}
+  stand.futterReferenz=probe;merken();$('#futterStatus').textContent='Leere Referenz lokal gespeichert. Der Beta-Check vergleicht den Bildausschnitt.';
+};
+setInterval(()=>{
+  if(!aktiv||besuch||!stand.futterReferenz||Date.now()-letzteVogelSichtung<9000)return;
+  const aktuell=futterProbe();if(!aktuell)return;
+  const abweichung=aktuell.reduce((sum,v,index)=>sum+Math.abs(v-stand.futterReferenz[index]),0)/aktuell.length;
+  if(abweichung<12)$('#futterStatus').textContent='Beta: Bild ähnelt der Leer-Referenz – Futterstelle eventuell leer.';
+  else if(abweichung>30)$('#futterStatus').textContent='Beta: Bild weicht von der Leer-Referenz ab – Futter vermutlich vorhanden; bitte prüfen.';
+  else $('#futterStatus').textContent='Beta: Futterstand unklar. Lichtwechsel können den Vergleich beeinflussen.';
+},7000);
+
+function starteUeberwachung(){
+  if(aktiv||!kameraErwuenscht||!video.videoWidth)return;
+  aktiv=true;vorher=null;treffer=0;letzteVogelSichtung=Date.now();vogelTreffer=0;box=null;
+  $('#los').textContent='Überwachung stoppen';$('#los').disabled=false;aktualisiereFotoTaste();
+  naechsteArtprobe=Date.now()+1200;wachhalten();archivPruefen=true;
+  status('Läuft. Die lokale Vogelerkennung wird geladen.');
+  starteErkennung().then(bereit=>{if(bereit)pruefeArchiv()});
+  ladeLiveDetektor();
+}
+function stoppeUeberwachung(text='Gestoppt.'){
+  aktiv=false;vorher=null;treffer=0;vogelTreffer=0;box=null;
+  $('#los').textContent='Überwachung starten';$('#los').disabled=!video.videoWidth;aktualisiereFotoTaste();
+  if(besuch){besuch.beenden=true;if(!besuch.aufnahmeLaeuft)finalisiereBesuch()}
+  sperre?.release?.();sperre=null;$('#vogelLive').hidden=true;$('#vogelRahmen').hidden=true;
+  status(text);
+}
+$('#los').onclick=()=>aktiv?stoppeUeberwachung():starteUeberwachung();
+$('#foto').onclick=()=>knipsen(false);
+
 async function wachhalten(){try{if('wakeLock'in navigator)sperre=await navigator.wakeLock.request('screen')}catch(e){}}
 async function fokussiereVogel(feld){
   const spur=video.srcObject?.getVideoTracks?.()[0],jetzt=Date.now();if(!spur||jetzt-letzteFokussierung<900)return;letzteFokussierung=jetzt;
@@ -429,6 +535,7 @@ async function fokussiereVogel(feld){
 }
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){sperre?.release?.();sperre=null;return}
+  pruefeSonnenmodus();
   if(!kameraErwuenscht)return;
   const spur=video.srcObject?.getVideoTracks?.()[0];
   if(!spur||spur.readyState!=='live'){starteKamera();return}
@@ -463,12 +570,6 @@ setInterval(()=>{
     let n=0,x0=80,y0=60,x1=0,y1=0;
     for(let i=0;i<g.length;i++)if(Math.abs(g[i]-vorher[i]-licht)>25){
       n++;const x=i%80,y=i/80|0;x0=Math.min(x0,x);x1=Math.max(x1,x+1);y0=Math.min(y0,y);y1=Math.max(y1,y+1)}
-    if(n>5&&!vogelModell&&!vogelModellLade){
-      const bewegungsfeld={x:(x0+x1)/160,y:(y0+y1)/120,w:(x1-x0)/80,h:(y1-y0)/60};
-      box=bewegungsfeld;
-      letzteVogelSichtung=Date.now();
-      if(!besuch)starteBesuch();
-    }
     treffer=n/g.length>(11-$('#empf').value)*.012?treffer+1:0;
     if(treffer<2&&n===0)treffer=0;
   }
@@ -488,7 +589,7 @@ async function ladeLiveDetektor(){
       return true;
     }catch(fehler){
       vogelModell=null;vogelModellLade=null;
-      status('KI-Liveerkennung nicht verfügbar. Die Bewegungserkennung übernimmt.');
+      status('Live-Vogelerkennung nicht verfügbar. Es werden keine automatischen Fotos ausgelöst.');
       return false;
     }
   })();
@@ -530,7 +631,7 @@ async function pruefeLiveVogel(){
     }else{if(Date.now()-letzteTrefferZeit>5000)vogelTreffer=0;anzeige.hidden=true;rahmen.hidden=true;}
   }catch(e){
     vogelModell=null;vogelModellLade=null;
-    status('Live-KI ist ausgefallen. Die Bewegungserkennung übernimmt.');
+    vogelTreffer=0;box=null;aktualisiereFotoTaste();status('Live-Vogelerkennung ausgefallen. Es werden keine automatischen Fotos ausgelöst.');
   }
   finally{livePruefungLaeuft=false;if(aktiv&&vogelModell)setTimeout(pruefeLiveVogel,1400)}
 }
