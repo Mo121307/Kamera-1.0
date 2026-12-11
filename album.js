@@ -804,6 +804,7 @@ const sammelbuch = (() => {
     const audioplayer=document.createElement('audio');audioplayer.preload='none';let audioUrl='',audioSuche;
     const sucheGesang=()=>{
       if(audioSuche)return audioSuche;
+      if(typeof fetch!=='function'||typeof URLSearchParams!=='function'){abspielen.disabled=false;abspielen.querySelector('.gesang-status').textContent='Gesangssuche auf diesem Gerät nicht verfügbar';return Promise.resolve('')}
       const parameter=new URLSearchParams({action:'query',generator:'search',gsrsearch:`filetype:audio "${wissenschaftlich}" bird song`,gsrnamespace:'6',gsrlimit:'8',prop:'imageinfo',iiprop:'url|mime|extmetadata',format:'json',origin:'*'});
       audioSuche=fetch(`https://commons.wikimedia.org/w/api.php?${parameter}`).then(r=>{if(!r.ok)throw Error();return r.json()}).then(data=>{
         const page=Object.values(data.query?.pages||{}).find(p=>p.imageinfo?.[0]?.mime?.startsWith('audio/'));
@@ -819,7 +820,7 @@ const sammelbuch = (() => {
       else{audioplayer.pause();playIcon.querySelector('use').setAttribute('href','#i-abspielen');abspielen.querySelector('.gesang-status').textContent='Pausiert'}
     };
     audioplayer.onended=()=>{playIcon.querySelector('use').setAttribute('href','#i-abspielen');abspielen.querySelector('.gesang-status').textContent='Erneut abspielen'};
-    gesang.append(abspielen,credit,alternative);inhalt.append(gesang);sucheGesang();
+    gesang.append(abspielen,credit,alternative);inhalt.append(gesang);
     $('#kartendialog').addEventListener('close',()=>audioplayer.pause(),{once:true});
     zeigeDialog($('#kartendialog'));
   }
