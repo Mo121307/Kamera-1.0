@@ -323,7 +323,7 @@ async function starteKamera(){
   try{
     video.srcObject?.getTracks().forEach(t=>t.stop());
     if(!navigator.mediaDevices?.getUserMedia)throw new Error('Kamera-API nicht verfügbar');
-    video.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:3840},height:{ideal:2160},frameRate:{ideal:30,max:30}},audio:false});
+    video.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:24,max:30}},audio:false});
     await video.play();$('#sucher').classList.add('kamera-an');vorher=null;
     const spur=video.srcObject.getVideoTracks()[0];
     fotoaufnahme=null;fotoAufloesung=null;
@@ -444,7 +444,7 @@ async function pruefeLiveVogel(){
   if(livePruefungLaeuft||!aktiv||!vogelModell||!video.videoWidth)return;
   livePruefungLaeuft=true;
   try{
-    const funde=await vogelModell.detect(video,12,.22);
+    const funde=await vogelModell.detect(video,8,.20);
     let vogel=funde.filter(f=>f.class==='bird'&&f.score>=.22).sort((a,b)=>b.score-a.score)[0];
     const anzeige=$('#vogelLive'),rahmen=$('#vogelRahmen');
     if(!vogel&&ki&&Date.now()-letzteArtenProbe>4500&&!artenProbeLaeuft){
@@ -876,7 +876,14 @@ function erkennen(id,bilder){
 
 function aktualisiereArtwahl(id,hinweis=''){
   const eintrag=meta[id],wartet=pruefungen.has(id);
-  $('#fotoart').value=eintrag?.art||'';
+  const vorschlag=eintrag?.vorschlag&&ARTEN.some(([name])=>name===eintrag.vorschlag)?eintrag.vorschlag:'';
+  const alteVorschlagsOption=[...$('#fotoart').options].find(option=>option.dataset.kiVorschlag==='true');
+  if(alteVorschlagsOption)alteVorschlagsOption.remove();
+  if(vorschlag&&!eintrag?.hand&&!eintrag?.art){
+    const option=new Option(`KI-Vorschlag: ${vorschlag}${eintrag.p?` (${Math.round(eintrag.p)} %)` : ''}`,vorschlag);
+    option.dataset.kiVorschlag='true';$('#fotoart').add(option,1);
+  }
+  $('#fotoart').value=eintrag?.art||vorschlag||'';
   $('#fotopruefung').hidden=!pruefbar(id)||(!wartet&&!hinweis&&(eintrag?.leer||eintrag?.vorschlag));
   $('#fotopruefung').disabled=wartet;
   $('#fototaste').textContent=ki?'Foto prüfen':'Vogelerkennung laden & Foto prüfen';
@@ -887,7 +894,7 @@ function aktualisiereArtwahl(id,hinweis=''){
   else if(eintrag?.leer||eintrag?.vorschlag==='kein Vogel')text='Kein Vogel eindeutig erkannt. Du kannst selbst eine Art wählen.';
   else if(eintrag?.ausserhalb)text='Mögliche Art außerhalb deines Sammelalbums: '+eintrag.vorschlag+' ('+eintrag.p+' %).';
   else if(eintrag?.art)text='Automatisch zugeordnet: '+eintrag.art+' ('+eintrag.p+' %).';
-  else if(eintrag?.vorschlag)text='Unsicherer Vorschlag: '+eintrag.vorschlag+' ('+eintrag.p+' %). Prüfe ihn und wähle die Art selbst.';
+  else if(eintrag?.vorschlag)text='Die KI vermutet '+eintrag.vorschlag+' ('+eintrag.p+' %). Der Vorschlag steht oben in der Auswahlliste – bitte prüfe ihn, bevor du ihn bestätigst.';
   $('#fotostand').textContent=text;
 }
 
@@ -971,7 +978,7 @@ function album(){
       const zeichen=document.createElement('span');zeichen.className='profil-letzte-zeichen';zeichen.setAttribute('aria-hidden','true');zeichen.textContent='🐦';
       const text=document.createElement('span');text.className='profil-letzte-text';const vogel=document.createElement('strong');vogel.textContent=name;const datum=document.createElement('small');datum.textContent=new Intl.DateTimeFormat('de',{day:'numeric',month:'short'}).format(new Date(zeit));text.append(vogel,datum);
       const pfeil=document.createElement('span');pfeil.className='profil-letzte-pfeil';pfeil.setAttribute('aria-hidden','true');pfeil.textContent='›';taste.append(zeichen,text,pfeil);
-      taste.addEventListener('click',()=>{document.querySelector('[data-app-tab="album"]').click();$('#listenansicht').click();$('#albumSuche').value=name;filterAlbum()});li.append(taste);return li;
+      taste.addEventListener('click',()=>{document.querySelector('[data-app-tab="album"]').click();sammelbuch.oeffneArt(name)});li.append(taste);return li;
     }));
   }else{
     letzteListe.replaceChildren();
