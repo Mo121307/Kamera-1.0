@@ -403,9 +403,9 @@ setInterval(()=>{
     let n=0,x0=80,y0=60,x1=0,y1=0;
     for(let i=0;i<g.length;i++)if(Math.abs(g[i]-vorher[i]-licht)>25){
       n++;const x=i%80,y=i/80|0;x0=Math.min(x0,x);x1=Math.max(x1,x+1);y0=Math.min(y0,y);y1=Math.max(y1,y+1)}
-    if(n>5){
+    if(n>5&&!vogelModell&&!vogelModellLade){
       const bewegungsfeld={x:(x0+x1)/160,y:(y0+y1)/120,w:(x1-x0)/80,h:(y1-y0)/60};
-      if($('#vogelLive').hidden)box=bewegungsfeld;
+      box=bewegungsfeld;
       letzteVogelSichtung=Date.now();
       if(!besuch)starteBesuch();
     }
@@ -454,7 +454,10 @@ async function pruefeLiveVogel(){
       if(!besuch)starteBesuch();
       fokussiereVogel(box);
     }else{anzeige.hidden=true;rahmen.hidden=true;}
-  }catch(e){}
+  }catch(e){
+    vogelModell=null;vogelModellLade=null;
+    status('Live-KI ist ausgefallen. Die Bewegungserkennung übernimmt.');
+  }
   finally{livePruefungLaeuft=false;if(aktiv&&vogelModell)setTimeout(pruefeLiveVogel,1400)}
 }
 function starteBesuch(){
@@ -580,7 +583,11 @@ async function finalisiereBesuch(){
       zeige(id,blob);ids.push(id);
       if(ergebnis)meta[id]={...ergebnis,art:artName,schaerfe:Math.round(aufnahme.schaerfe||0),besuchId:startId};
     }
-  }catch(fehler){status(fehler?.message||'Die Momentaufnahmen konnten nicht gespeichert werden.');return}
+  }catch(fehler){
+    if(ids.length){speichern();album();status(ids.length+' Momentaufnahme(n) wurden gespeichert; weitere Bilder konnten nicht gesichert werden.')}
+    else status(fehler?.message||'Die Momentaufnahmen konnten nicht gespeichert werden.');
+    return;
+  }
   if(artName)fingerMerken(artName,hash);
   speichern();album();
   if(!ergebnis&&ids.length){
