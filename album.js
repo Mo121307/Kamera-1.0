@@ -777,7 +777,7 @@ const sammelbuch = (() => {
     const abspielen=element('button','gesang-link');abspielen.type='button';abspielen.setAttribute('aria-label',`Gesang von ${name} abspielen`);
     const playIcon=icon('abspielen','gesang-playicon');abspielen.append(playIcon,element('span','','Gesang anhören'),element('span','gesang-status','Suche Aufnahme …'));
     const credit=element('a','gesang-credit','Aufnahme ansehen');credit.hidden=true;credit.target='_blank';credit.rel='noopener noreferrer';
-    const alternative=element('a','gesang-alternative','Weitere Aufnahmen öffnen');alternative.href=`https://xeno-canto.org/species/${encodeURIComponent(wissenschaftlich.replaceAll(' ','-'))}`;alternative.target='_blank';alternative.rel='noopener noreferrer';
+    const alternative=element('a','gesang-alternative','Weitere Aufnahmen öffnen');alternative.href=`https://xeno-canto.org/species/${encodeURIComponent(wissenschaftlich.replace(/ /g,'-'))}`;alternative.target='_blank';alternative.rel='noopener noreferrer';
     const audioplayer=new Audio();audioplayer.preload='none';let audioUrl='',audioSuche;
     const sucheGesang=()=>{
       if(audioSuche)return audioSuche;
