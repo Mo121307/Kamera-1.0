@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./album.css?v=12">
+<link rel="stylesheet" href="./album.css?v=13">
 </head>
 <body>
 <svg class="symbole" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
@@ -259,7 +259,7 @@ Mehrere Futterstellen in verschiedener Höhe, Wasser und Sträucher als Deckung 
   <p class="rubrik"><span></span> Meilensteine</p><h2 id="abzeichentitel">Deine Abzeichen</h2>
   <ul id="abzeichen"></ul>
 </dialog>
-<script src="./album.js?v=11"></script>
+<script src="./album.js?v=12"></script>
 <script>
 const $=s=>document.querySelector(s);
 const video=$('video'),status=t=>$('#status').textContent=t;
@@ -292,16 +292,14 @@ async function fotoFingerprint(blob){
   }catch{return ''}
 }
 function doppelt(name,hash){
-  if(!name||!hash)return false;const dauer=+$('#pause').value*60000,jetzt=Date.now();
-  return fingerprints.some(e=>e.art===name&&jetzt-e.zeit<dauer&&[...e.hash].reduce((n,b,i)=>n+(b!==hash[i]),0)<=8);
+  if(!hash)return false;const jetzt=Date.now();
+  return fingerprints.some(e=>jetzt-e.zeit<10*60000&&(!name||!e.art||e.art===name)&&e.hash?.length===hash.length&&[...e.hash].reduce((n,b,i)=>n+(b!==hash[i]),0)<=10);
 }
 function fingerMerken(name,hash){
-  if(!name||!hash)return;const jetzt=Date.now();fingerprints=fingerprints.filter(e=>jetzt-e.zeit<30*60000);
+  if(!hash)return;const jetzt=Date.now();fingerprints=fingerprints.filter(e=>jetzt-e.zeit<30*60000);
   fingerprints.push({art:name,hash,zeit:jetzt});fingerprints=fingerprints.slice(-500);
   try{localStorage.setItem(fingerprintKey,JSON.stringify(fingerprints))}catch{}
 }
-function fingerKuerzlich(){return fingerprints.some(e=>Date.now()-e.zeit<+$('#pause').value*60000)}
-
 video.onresize=()=>{vorher=null};
 
 let stand={};try{stand=JSON.parse(localStorage.getItem('vk'))||{}}catch(e){}
@@ -403,7 +401,7 @@ setInterval(()=>{
     if(n){box={x:(x0+x1)/160,y:(y0+y1)/120,w:(x1-x0)/80,h:(y1-y0)/60};if(n>5)fokussiereVogel(box)}
     treffer=n/g.length>(11-$('#empf').value)*.012?treffer+1:0;
     const jetzt=Date.now();
-    if(treffer>=2&&jetzt>=naechsteArtprobe){naechsteArtprobe=jetzt+(fingerKuerzlich()?3200:1500);knipsen(true)}
+    if(treffer>=2&&jetzt>=naechsteArtprobe){naechsteArtprobe=jetzt+12000;knipsen(true)}
   }
   vorher=g;
 },100);
@@ -457,9 +455,8 @@ async function kameraFoto(){
 }
 async function knipsen(bewegung){
   if(belegt||!video.videoWidth)return;
-  if(fotos.size>=200){status('200 Aufnahmen erreicht. Bitte aussortieren.');return}
   belegt=true;$('#foto').disabled=true;
-  const mitFilm=bewegung&&$('#film').checked&&fotos.size<199;
+  const mitFilm=bewegung&&$('#film').checked;
   if(mitFilm)filmen();
   status(bewegung?'Vogel entdeckt. Die Kamera macht eine kurze Fotoserie …':'Foto wird aufgenommen …');
   const serie=[],gruppen=bewegung?+$('#fotoAnzahl').value:1,feld=bewegung&&box?box:null;
@@ -498,13 +495,13 @@ async function knipsen(bewegung){
     if(ids.length>1&&fotos.get(ids[0])?.img)$('#galerie').prepend(fotos.get(ids[0]).img);
     const id=ids[0];
     status(artName?`${artName} erkannt. ${ausgewaehlt.length>1?'Die scharfe Serie ist':'Das schärfste Bild ist'} im Album.`:'Foto gespeichert. Eine Art lässt sich später zuordnen.');
-    if(ergebnis){for(const fotoId of ids)meta[fotoId]={...ergebnis};speichern();album();fingerMerken(artName,hash)}
+    fingerMerken(artName,hash);
+    if(ergebnis){for(const fotoId of ids)meta[fotoId]={...ergebnis};speichern();album()}
     else erkennen(id,serie.map(aufnahme=>aufnahme.kiBlob||aufnahme.blob)).then(ergebnis=>{
       if(ergebnis?.art)status('Erkannt: '+ergebnis.art+'.');
       else if(ergebnis?.vorschlag)status('Vorschlag: '+ergebnis.vorschlag+' ('+ergebnis.p+' %).');
-      if(ergebnis){for(const fotoId of ids)if(fotos.has(fotoId)&&!meta[fotoId]?.hand)meta[fotoId]={...ergebnis};speichern();album();fingerMerken(ergebnis.art||ergebnis.vorschlag,hash)}
+      if(ergebnis){for(const fotoId of ids)if(fotos.has(fotoId)&&!meta[fotoId]?.hand)meta[fotoId]={...ergebnis};speichern();album()}
     });
-    if(fotos.size>=200){if(aktiv)$('#los').click();status('200 Aufnahmen erreicht. Bitte aussortieren.')}
   }catch(e){
     status(e?.message||'Das Foto konnte nicht im Gerätespeicher gesichert werden.');
   }finally{
@@ -704,7 +701,7 @@ function starteErkennung(){
   if(ladevorgang)return ladevorgang;
   $('#ki').disabled=true;$('#kitaste').textContent='Vogelerkennung lädt …';
   $('#kistand').textContent='Beim ersten Laden ist eine Internetverbindung nötig.';
-  ladevorgang=import('./vogelerkennung.js?v=2').then(({ladeVogelerkennung})=>ladeVogelerkennung(ARTEN)).then(pruefen=>{
+  ladevorgang=import('./vogelerkennung.js?v=3').then(({ladeVogelerkennung})=>ladeVogelerkennung(ARTEN)).then(pruefen=>{
     ki=pruefen;
     kette=kette.then(async()=>{for(const [id,aufnahme] of fotos)if(meta[id]?.hand&&meta[id]?.art)await ki.lernen(aufnahme.blob,meta[id].art,id)}).catch(()=>{});
     $('#kitaste').textContent='Arterkennung ist bereit';
