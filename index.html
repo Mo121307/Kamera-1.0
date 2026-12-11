@@ -295,8 +295,9 @@ async function fotoFingerprint(blob){
   }catch{return ''}
 }
 function doppelt(name,hash){
-  if(!hash)return false;const jetzt=Date.now();
-  return fingerprints.some(e=>jetzt-e.zeit<10*60000&&(!name||!e.art||e.art===name)&&e.hash?.length===hash.length&&[...e.hash].reduce((n,b,i)=>n+(b!==hash[i]),0)<=10);
+  if(!name||!hash)return false;
+  const jetzt=Date.now(),pause=Math.max(1,Number($('#pause').value)||10)*60000;
+  return fingerprints.some(e=>e.art===name&&jetzt-e.zeit<pause&&e.hash?.length===hash.length&&[...e.hash].reduce((n,b,i)=>n+(b!==hash[i]),0)<=6);
 }
 function fingerMerken(name,hash){
   if(!hash)return;const jetzt=Date.now();fingerprints=fingerprints.filter(e=>jetzt-e.zeit<30*60000);
@@ -371,7 +372,8 @@ document.addEventListener('visibilitychange',()=>{
   if(!kameraErwuenscht)return;
   const spur=video.srcObject?.getVideoTracks?.()[0];
   if(!spur||spur.readyState!=='live'){starteKamera();return}
-  video.play().catch(()=>{});if(aktiv)wachhalten();
+  video.play().catch(()=>{});
+  if(aktiv){wachhalten();if(vogelModell)pruefeLiveVogel()}
 });
 
 $('#los').onclick=()=>{
@@ -415,7 +417,7 @@ setInterval(()=>{
 
 async function ladeLiveDetektor(){
   if(vogelModell){if(aktiv)pruefeLiveVogel();return true}
-  if(vogelModellLade)return vogelModellLade.then(bereit=>{if(aktiv&&bereit)pruefeLiveVogel();return bereit});
+  if(vogelModellLade)return vogelModellLade.then(bereit=>{if(aktiv&&bereit)pruefeLiveVogel();return bereit}).catch(()=>{vogelModellLade=null;return ladeLiveDetektor()});
   vogelModellLade=(async()=>{
     try{
       if(typeof window.ladeVogeldetektor!=='function')throw new Error('Detektor nicht verfügbar');
@@ -425,7 +427,7 @@ async function ladeLiveDetektor(){
       pruefeLiveVogel();
       return true;
     }catch(fehler){
-      vogelModell=null;
+      vogelModell=null;vogelModellLade=null;
       status('KI-Liveerkennung nicht verfügbar. Die Bewegungserkennung übernimmt.');
       return false;
     }
@@ -546,7 +548,8 @@ async function knipsen(bewegung){
 }
 async function finalisiereBesuch(){
   const sitzung=besuch;
-  if(!sitzung||sitzung.aufnahmeLaeuft)return;
+  if(!sitzung)return;
+  if(sitzung.aufnahmeLaeuft){sitzung.beenden=true;return}
   besuch=null;$('#vogelLive').hidden=true;$('#vogelRahmen').hidden=true;
   if(!sitzung.serie.length){status('Vogelbesuch beendet. Es war kein verwertbares Foto dabei.');return}
   const serie=sitzung.serie.sort((a,b)=>b.schaerfe-a.schaerfe);
@@ -556,32 +559,42 @@ async function finalisiereBesuch(){
     const bereit=ki?true:await starteErkennung();
     if(bereit)ergebnis=await ki(serie.map(e=>e.kiBlob||e.blob));
   }catch(e){}
-  const artName=ergebnis?.art||ergebnis?.vorschlag||'';
+  const artName=ergebnis?.art&&ARTEN.some(([name])=>name===ergebnis.art)?ergebnis.art:'';
   const hash=await fotoFingerprint(serie[0].kiBlob||serie[0].blob);
   if(doppelt(artName,hash)){
-    status('Ähnliche Aufnahme ist bereits im Album. Der nächste Besuch wird wieder separat erfasst.');
+    status('Eine nahezu identische Aufnahme dieser Art wurde in der eingestellten Pause bereits gespeichert.');
     return;
   }
   const ausgewaehlt=$('#serienfotos').checked?serie:[serie[0]],startId=Date.now(),ids=[];
   try{
     for(let index=0;index<ausgewaehlt.length;index++){
-      const aufnahme=ausgewaehlt[index],id=startId+index;
-      let blob=aufnahme.kiBlob||await fotoKomprimieren(aufnahme.blob);
+      const aufnahme=ausgewaehlt[index];
+      let id=startId+index;
+      while(meta[id]||fotos.has(id))id++;
+      // Das Original bleibt im Archiv; der KI-Ausschnitt wird nur für die Bestimmung genutzt.
+      let blob=await fotoKomprimieren(aufnahme.blob);
       try{await speichereFoto(id,blob)}catch(fehler){
-        try{blob=await fotoKomprimieren(blob,2560,.86);await speichereFoto(id,blob)}
+        try{blob=await fotoKomprimieren(aufnahme.blob,2560,.86);await speichereFoto(id,blob)}
         catch(zweiterFehler){throw new Error(zweiterFehler?.name==='QuotaExceededError'?'Der Gerätespeicher ist voll. Bitte lösche alte Aufnahmen oder exportiere sie.':'Der Browser konnte das Foto nicht speichern.')}
       }
       zeige(id,blob);ids.push(id);
-      if(ergebnis)meta[id]={...ergebnis,schaerfe:Math.round(aufnahme.schaerfe||0)};
+      if(ergebnis)meta[id]={...ergebnis,art:artName,schaerfe:Math.round(aufnahme.schaerfe||0),besuchId:startId};
     }
   }catch(fehler){status(fehler?.message||'Die Momentaufnahmen konnten nicht gespeichert werden.');return}
-  if(ids.length>1&&fotos.get(ids[0])?.img)$('#galerie').prepend(fotos.get(ids[0]).img);
-  fingerMerken(artName,hash);
-  if(ergebnis){speichern();album()}
-  else erkennen(ids[0],serie.map(e=>e.kiBlob||e.blob)).then(result=>{
-    if(result){for(const id of ids)if(fotos.has(id)&&!meta[id]?.hand)meta[id]={...result};speichern();album()}
-  });
-  status(artName?artName+' erkannt. '+(ausgewaehlt.length>1?'Die Momentaufnahmen sind':'Das schärfste Momentfoto ist')+' im Album.':'Besuch beendet. '+(ausgewaehlt.length>1?'Die Fotos sind':'Das schärfste Foto ist')+' im Archiv; die Art kannst du später zuordnen.');
+  if(artName)fingerMerken(artName,hash);
+  speichern();album();
+  if(!ergebnis&&ids.length){
+    erkennen(ids[0],serie.map(e=>e.kiBlob||e.blob)).then(result=>{
+      if(result){
+        for(const id of ids)if(fotos.has(id)&&!meta[id]?.hand)meta[id]={...result,besuchId:startId};
+        speichern();album();
+        status(result.art?result.art+' wurde erkannt und ins Sammelbuch einsortiert.': 'Die Art ist noch unsicher. Die Fotos bleiben im Archiv und können manuell zugeordnet werden.');
+      }
+    });
+  }
+  if(artName)status(artName+' erkannt und ins Sammelbuch einsortiert. '+(ausgewaehlt.length>1?'Alle Momentaufnahmen sind in der Fotogalerie der Karte.':'Das schärfste Originalfoto ist auf der Karte gespeichert.'));
+  else if(ergebnis)status('Die Art ist noch nicht sicher genug für eine automatische Zuordnung. Die Fotos bleiben im Archiv und können manuell zugeordnet werden.');
+  else status('Besuch gespeichert. Die Arterkennung wird versucht; bis dahin findest du die Fotos im Archiv.');
 }
 function filmen(){
   if(!window.MediaRecorder)return status('Dieses Gerät kann im Browser kein Video aufnehmen.');
