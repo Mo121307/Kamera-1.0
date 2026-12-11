@@ -114,6 +114,7 @@
       <div id="sucher"><div class="sucherhinweis" aria-hidden="true"><svg class="icon"><use href="#i-kamera"/></svg></div><video playsinline muted autoplay aria-label="Livebild der Vogelkamera"></video><span class="sucher-live" aria-hidden="true">● LIVE</span><span id="vogelLive" class="vogel-live" hidden>Vogel erkannt</span><span id="vogelRahmen" class="vogel-rahmen" hidden></span></div>
       <div class="kamerasteuerung">
         <p id="status" role="status">Tippe auf „Kamera einschalten“.</p>
+        <div class="besuchfortschritt" id="besuchFortschritt" hidden aria-live="polite"><div><span id="besuchFortschrittText">Dieser Besuch</span><strong id="besuchFortschrittZahl">0 / 8 Fotos</strong></div><progress id="besuchBalken" value="0" max="8" aria-label="Aufnahmen dieses Vogelbesuchs"></progress></div>
         <div class="reihe"><button class="haupt" id="kamera">Kamera einschalten</button><button id="los" disabled>Überwachung starten</button><button id="foto" disabled><svg class="icon" aria-hidden="true"><use href="#i-kamera"/></svg>Foto aufnehmen</button></div>
         <p id="aufnahmeInfo" class="kameratipp">Die Kamera erkennt Vögel nach Möglichkeit direkt im Livebild. Während eines Besuchs entstehen über mehrere Momente verteilt Fotos; gespeichert wird standardmäßig das schärfste.</p>
         <p class="kameraqualitaet">Für klare Bilder: Linse sauber halten, Kamera fest montieren und den Futterplatz gut beleuchten. Vermeide digitales Zoomen, wenn dein Gerät kein optisches Zoom anbietet.</p>
@@ -124,7 +125,7 @@
         <label for="fotoAbstand">Abstand zwischen den Fotos <select id="fotoAbstand"><option value="3">3 Sekunden</option><option value="5" selected>5 Sekunden</option><option value="8">8 Sekunden</option><option value="12">12 Sekunden</option></select></label>
         <p class="kameratipp">Die Bilder entstehen zeitlich verteilt während des Besuchs – nicht als schnelle Serie. Bleibt der Vogel länger aus dem Bild, wird der Besuch beendet. Die App wählt anschließend das schärfste Foto aus.</p>
         <label for="pause">Gleiche Aufnahme frühestens wieder speichern <select id="pause"><option value="5">nach 5 Minuten</option><option value="10" selected>nach 10 Minuten</option><option value="15">nach 15 Minuten</option><option value="30">nach 30 Minuten</option></select></label>
-        <p><label><input type="checkbox" id="serienfotos"> Alle Bilder der Serie im Archiv behalten</label></p>
+        <p><label><input type="checkbox" id="serienfotos" checked> Alle schönen Momentaufnahmen im Sammelalbum behalten</label></p>
         <p><label><input type="checkbox" id="film"> Dazu ein kurzes Video aufnehmen</label></p>
         <div class="reihe"><button id="sparen">Bildschirm abdunkeln</button></div>
         <div class="erkennungsfeld">
@@ -266,7 +267,7 @@ Mehrere Futterstellen in verschiedener Höhe, Wasser und Sträucher als Deckung 
 const $=s=>document.querySelector(s);
 const video=$('video'),status=t=>$('#status').textContent=t;
 let z={x:0,y:0,w:1,h:1},aktiv=false,belegt=false,vorher=null,treffer=0,db,sperre,box,kameraErwuenscht=false,naechsteArtprobe=0,fotoaufnahme=null,fotoAufloesung=null,letzteFokussierung=0;
-let vogelModell=null,vogelModellLade=null,besuch=null,letzteVogelSichtung=0;
+let vogelModell=null,vogelModellLade=null,besuch=null,letzteVogelSichtung=0,vogelTreffer=0,letzteArtenProbe=0,artenProbeLaeuft=false;
 let dbBereitAufloesen;const dbBereit=new Promise(resolve=>dbBereitAufloesen=resolve);
 async function speichereFoto(id,blob){await dbBereit;if(!db)throw new Error('Der Fotospeicher ist nicht verfügbar');return new Promise((ok,nein)=>{let tx;try{tx=db.transaction('f','readwrite');tx.objectStore('f').put(blob,id)}catch(e){nein(e);return}tx.oncomplete=()=>ok(true);tx.onerror=tx.onabort=()=>nein(tx.error||new Error('Speichern fehlgeschlagen'))})}
 async function fotoKomprimieren(blob,maxKante=5120,qualität=.95){
@@ -439,30 +440,52 @@ async function pruefeLiveVogel(){
   if(livePruefungLaeuft||!aktiv||!vogelModell||!video.videoWidth)return;
   livePruefungLaeuft=true;
   try{
-    const funde=await vogelModell.detect(video,5,.32);
-    const vogel=funde.filter(f=>f.class==='bird').sort((a,b)=>b.score-a.score)[0];
+    const funde=await vogelModell.detect(video,12,.22);
+    let vogel=funde.filter(f=>f.class==='bird'&&f.score>=.22).sort((a,b)=>b.score-a.score)[0];
     const anzeige=$('#vogelLive'),rahmen=$('#vogelRahmen');
-    if(vogel&&vogel.score>=.32){
+    if(!vogel&&ki&&Date.now()-letzteArtenProbe>4500&&!artenProbeLaeuft){
+      artenProbeLaeuft=true;letzteArtenProbe=Date.now();
+      try{
+        const canvas=document.createElement('canvas');canvas.width=640;canvas.height=Math.round(640*video.videoHeight/video.videoWidth);
+        canvas.getContext('2d').drawImage(video,0,0,canvas.width,canvas.height);
+        const bild=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.82));
+        canvas.width=canvas.height=0;
+        const artErgebnis=bild?await ki([bild]):null;
+        if(artErgebnis?.art&&artErgebnis.p>=58){vogel={bbox:[0,0,video.videoWidth,video.videoHeight],score:artErgebnis.p/100,class:'bird',artenFallback:true};vogelTreffer=2;}
+      }catch{}finally{artenProbeLaeuft=false}
+    }
+    if(vogel){
       const [x,y,w,h]=vogel.bbox;
       box={x:x/video.videoWidth,y:y/video.videoHeight,w:w/video.videoWidth,h:h/video.videoHeight};
-      rahmen.style.left=(video.offsetLeft+x/video.videoWidth*video.clientWidth)+'px';
-      rahmen.style.top=(video.offsetTop+y/video.videoHeight*video.clientHeight)+'px';
-      rahmen.style.width=(w/video.videoWidth*video.clientWidth)+'px';
-      rahmen.style.height=(h/video.videoHeight*video.clientHeight)+'px';
-      rahmen.hidden=false;letzteVogelSichtung=Date.now();
-      anzeige.hidden=false;
-      if(!besuch)starteBesuch();
-      fokussiereVogel(box);
-    }else{anzeige.hidden=true;rahmen.hidden=true;}
+      letzteVogelSichtung=Date.now();vogelTreffer=Math.min(3,vogelTreffer+1);
+      if(vogel.score>=.5||vogelTreffer>=2){
+        rahmen.style.left=(video.offsetLeft+box.x*video.clientWidth)+'px';
+        rahmen.style.top=(video.offsetTop+box.y*video.clientHeight)+'px';
+        rahmen.style.width=(box.w*video.clientWidth)+'px';
+        rahmen.style.height=(box.h*video.clientHeight)+'px';
+        rahmen.hidden=false;anzeige.hidden=false;
+        if(!besuch)starteBesuch();
+        fokussiereVogel(box);
+      }
+    }else{vogelTreffer=Math.max(0,vogelTreffer-1);anzeige.hidden=true;rahmen.hidden=true;}
   }catch(e){
     vogelModell=null;vogelModellLade=null;
     status('Live-KI ist ausgefallen. Die Bewegungserkennung übernimmt.');
   }
   finally{livePruefungLaeuft=false;if(aktiv&&vogelModell)setTimeout(pruefeLiveVogel,1400)}
 }
+function aktualisiereBesuchFortschritt(){
+  const feld=$('#besuchFortschritt');
+  if(!besuch){feld.hidden=true;return}
+  const max=Number($('#fotoAnzahl').value)||8,anzahl=besuch.serie.length;
+  feld.hidden=false;$('#besuchFortschrittText').textContent='Vogelbesuch – schöne Momente sammeln';
+  $('#besuchFortschrittZahl').textContent=`${anzahl} / ${max} Fotos`;
+  $('#besuchBalken').max=max;$('#besuchBalken').value=anzahl;
+}
 function starteBesuch(){
   if(besuch||!aktiv)return;
   besuch={serie:[],start:Date.now(),letzteAufnahme:0,aufnahmeLaeuft:false};
+  aktualisiereBesuchFortschritt();
   status('Vogelbesuch erkannt. Die Kamera sammelt über mehrere Momente Fotos …');
   nehmeBesuchsbild();
 }
@@ -474,12 +497,14 @@ async function nehmeBesuchsbild(){
   try{
     const feld=box?{...box}:null;
     if(feld)await fokussiereVogel(feld);
+    await new Promise(resolve=>setTimeout(resolve,320));
     const blob=await kameraFoto();
     const schaerfe=await schaerfeFoto(blob,feld);
     const kiBlob=feld?await fotoAusschnitt(blob,feld).catch(()=>null):null;
     if(besuch===sitzung)sitzung.serie.push({blob,schaerfe,kiBlob,zeit:Date.now()});
     sitzung.letzteAufnahme=Date.now();
-    status('Vogelbesuch: '+sitzung.serie.length+' von '+$('#fotoAnzahl').value+' möglichen Momentaufnahmen.');
+    aktualisiereBesuchFortschritt();
+    status('Vogelbesuch: '+sitzung.serie.length+' von '+$('#fotoAnzahl').value+' Momentaufnahmen.');
   }catch(e){status('Ein Momentfoto konnte nicht aufgenommen werden.')}
   finally{sitzung.aufnahmeLaeuft=false;if(sitzung.beenden&&besuch===sitzung)finalisiereBesuch()}
 }
@@ -553,7 +578,7 @@ async function finalisiereBesuch(){
   const sitzung=besuch;
   if(!sitzung)return;
   if(sitzung.aufnahmeLaeuft){sitzung.beenden=true;return}
-  besuch=null;$('#vogelLive').hidden=true;$('#vogelRahmen').hidden=true;
+  besuch=null;$('#vogelLive').hidden=true;$('#vogelRahmen').hidden=true;$('#besuchFortschritt').hidden=true;
   if(!sitzung.serie.length){status('Vogelbesuch beendet. Es war kein verwertbares Foto dabei.');return}
   const serie=sitzung.serie.sort((a,b)=>b.schaerfe-a.schaerfe);
   status('Besuch beendet. Die besten Momente werden geprüft …');
