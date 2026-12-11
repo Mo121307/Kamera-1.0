@@ -760,12 +760,6 @@ dialog::backdrop { background: #17231ccc; backdrop-filter: blur(3px); }
 .kamerapanel { border-radius: 18px; box-shadow: 0 8px 26px #26352d0b; }
 #sucher { background: radial-gradient(ellipse at 50% 45%, #304b3d, #172b23 78%); }
 #sucher video { width: 100%; max-height: min(68vh, 620px); object-fit: contain; touch-action: manipulation; cursor: crosshair; }
-.fokus-hinweis { position: absolute; left: 12px; bottom: 12px; padding: 7px 10px; border: 1px solid #ffffff36; border-radius: 999px; background: #162d24c9; color: #fff9e9; font-size: 11px; pointer-events: none; }
-.fokus-marke { position: absolute; z-index: 3; width: 54px; height: 54px; margin: -27px 0 0 -27px; border: 2px solid #f3d58b; border-radius: 50%; box-shadow: 0 0 0 999px #14281d12, 0 0 0 5px #f3d58b35; pointer-events: none; animation: fokus-puls .9s ease-out both; }
-.fokus-marke::before, .fokus-marke::after { content: ''; position: absolute; background: #f3d58b; }
-.fokus-marke::before { width: 1px; height: 70px; left: 50%; top: -10px; }
-.fokus-marke::after { height: 1px; width: 70px; top: 50%; left: -10px; }
-@keyframes fokus-puls { from { transform: scale(1.2); opacity: .35; } to { transform: scale(1); opacity: 1; } }
 .sammelkarte { cursor: pointer; min-height: 100%; }
 .sammelkarte:focus-visible { outline: 3px solid #9a773c; outline-offset: 3px; }
 .kartenbild { aspect-ratio: 1.15; }
@@ -775,7 +769,6 @@ dialog::backdrop { background: #17231ccc; backdrop-filter: blur(3px); }
 @media (max-width: 650px) {
   .kamerapanel { border-radius: 16px; }
   #sucher video { max-height: 52vh; }
-  .fokus-hinweis { font-size: 10px; }
   .kartenraster { gap: 7px; }
   .sammelkarte { padding: 6px; }
   .kartenfuss strong { font-size: 12px; }
