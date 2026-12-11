@@ -502,7 +502,9 @@ const sammelbuch = (() => {
     marke.setAttribute('aria-hidden', 'true');
     kopf.append(element('span', '', `#${nummer(id)}`), marke);
     const fuss = element('span', 'kartenfuss');
-    fuss.append(element('strong', '', art[0]), element('small', '', eintrag ? `${eintrag.besuche} ${eintrag.besuche === 1 ? 'Besuch' : 'Besuche'}` : 'Noch zu entdecken'));
+    const fotomenge = eintrag ? (eintrag.fotos?.length || (eintrag.foto ? 1 : 0)) : 0;
+    const fundtext = eintrag ? `${eintrag.besuche} ${eintrag.besuche === 1 ? 'Besuch' : 'Besuche'} · ${fotomenge ? `${fotomenge} ${fotomenge === 1 ? 'Foto' : 'Fotos'}` : 'noch kein Foto'}` : 'Noch zu entdecken';
+    fuss.append(element('strong', '', art[0]), element('small', '', fundtext));
     taste.append(kopf, artbild(eintrag, art), fuss);
     return taste;
   }
