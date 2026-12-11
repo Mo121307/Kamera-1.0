@@ -873,8 +873,15 @@ $('#fotopruefung').onclick=async()=>{
 };
 function album(){
   const da=Object.entries(meta).filter(([id,m])=>m.art&&(m.ohne||fotos.has(+id))).sort((a,b)=>a[0]-b[0]);
-  const letzte={},besuche=[];
-  for(const[id,m]of da){if(!letzte[m.art]||id-letzte[m.art]>300000)besuche.push([+id,m.art]);letzte[m.art]=+id}
+  const letzte={},besuche=[],erkannteBesuche=new Set();
+  for(const[id,m]of da){
+    if(m.besuchId){
+      const schluessel=m.art+':'+m.besuchId;
+      if(!erkannteBesuche.has(schluessel)){besuche.push([Number(m.besuchId),m.art]);erkannteBesuche.add(schluessel)}
+    }else if(!letzte[m.art]||Number(id)-letzte[m.art]>300000)besuche.push([+id,m.art]);
+    letzte[m.art]=+id;
+  }
+  besuche.sort((a,b)=>a[0]-b[0]);
   const zahl=n=>besuche.filter(b=>b[1]===n).length;
   const gefunden=ARTEN.filter(a=>zahl(a[0]));
   const stunden={};besuche.forEach(([id])=>{const h=new Date(id).getHours();stunden[h]=(stunden[h]||0)+1});
