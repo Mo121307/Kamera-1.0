@@ -59,6 +59,15 @@ const sammelbuch = (() => {
     for (const taste of document.querySelectorAll('[data-sichtung]')) taste.addEventListener('click', sichtungsdialogOeffnen);
     for (const taste of document.querySelectorAll('[data-schliessen]')) taste.addEventListener('click', () => taste.closest('dialog').close());
     $('#abzeichentaste').addEventListener('click', () => $('#abzeichendialog').showModal());
+    document.addEventListener('click', event => {
+      const taste = event.target.closest('button.sammelkarte[data-kartennummer]');
+      if (!taste) return;
+      const id = Number(taste.dataset.kartennummer);
+      for (const abschnitt of kapitel) {
+        const karte = abschnitt.karten.find(eintrag => eintrag.id === id);
+        if (karte) { oeffneKarte(karte, abschnitt); break; }
+      }
+    });
     $('#profilAbzeichenTaste').addEventListener('click', () => $('#abzeichendialog').showModal());
     $('#sichtungsformular').addEventListener('submit', event => {
       event.preventDefault();
@@ -365,6 +374,33 @@ const sammelbuch = (() => {
     if(name==='Stieglitz')fleck('M139 51 Q153 47 163 59 L160 68 Q148 64 139 59 Z','#bd4d3e');
     if(name==='Blaumeise')fleck('M132 48 Q148 39 160 51 L161 57 Q146 53 134 59 Z','#557da0');
     if(name==='Kohlmeise')fleck('M139 69 L143 111 L149 70 Z','#252a27');
+    if(['Kohlmeise','Blaumeise','Sumpfmeise','Tannenmeise','Haubenmeise','Feldsperling','Haussperling'].includes(name)){
+      fleck('M143 70 Q153 65 161 72 L160 84 Q152 88 143 81 Z','#f5f0e2');
+      linie('M80 91 Q105 79 133 83 M86 96 Q109 87 137 89',name.includes('Meise')?'#f5f0df':'#f1e6d3',1.8);
+    }
+    if(name==='Feldsperling')add('circle',{cx:'154',cy:'68',r:'3.2',fill:'#292923'});
+    if(name==='Haussperling')fleck('M137 79 Q150 76 159 84 L155 96 Q145 94 137 88 Z','#31312d');
+    if(['Eichelhäher','Tannenhäher','Elster'].includes(name)){
+      fleck('M82 96 Q101 81 126 80 L139 89 Q117 90 91 108 Z',name==='Eichelhäher'?'#557e9d':'#292e2d');
+      if(name==='Eichelhäher')for(let x=91;x<122;x+=7)linie(`M${x} 91 l4 7`,'#e4d8c3',1.6);
+      if(name==='Elster')fleck('M104 116 Q84 128 63 145 L92 129 Z','#f8f6ec');
+    }
+    if(['Rauchschwalbe','Mehlschwalbe'].includes(name)){
+      fleck('M126 76 Q145 69 162 78 L159 87 Q144 82 130 87 Z','#303636');
+      fleck('M121 86 Q140 84 154 94 L149 105 Q135 98 123 99 Z',name==='Rauchschwalbe'?'#a9543d':'#f2eee4');
+    }
+    if(['Goldammer','Schafstelze','Baumpieper','Wiesenpieper'].includes(name)){
+      fleck('M127 78 Q146 75 158 85 L154 97 Q140 92 126 91 Z',name==='Goldammer'||name==='Schafstelze'?'#d4bd58':'#a98450');
+      if(name==='Baumpieper'||name==='Wiesenpieper')for(const [x,y] of [[124,94],[136,100],[146,92],[151,105]])add('ellipse',{cx:String(x),cy:String(y),rx:'1.5',ry:'3',fill:'#655345'});
+    }
+    if(name==='Schwanzmeise'){
+      fleck('M133 48 Q146 38 159 49 L156 57 Q144 52 133 59 Z','#f7f3e7');
+      fleck('M76 104 L0 137 L73 112 Z','#383b38');
+    }
+    if(name==='Wendehals'){
+      for(const [x,y] of [[91,94],[101,89],[111,99],[121,91],[132,101],[140,92]])add('ellipse',{cx:String(x),cy:String(y),rx:'1.8',ry:'2.8',fill:'#665949'});
+      linie('M82 87 Q104 75 128 82 M85 112 Q105 103 126 108','#6e5948',1.3);
+    }
     if(['Graureiher','Silberreiher'].includes(name)){
       fleck('M153 56 C167 49 166 32 156 25 C149 20 151 13 159 8 C155 22 174 27 174 40 C174 54 167 64 160 72 Z',koerper);
       fleck('M163 12 L201 10 L166 18 Z',schnabel);
@@ -459,6 +495,8 @@ const sammelbuch = (() => {
     taste.dataset.vogelname = art[0].toLocaleLowerCase('de');
     taste.dataset.lebensraum = art[5].toLocaleLowerCase('de');
     taste.dataset.entdeckt = String(Boolean(eintrag));
+    taste.setAttribute('aria-haspopup', 'dialog');
+    taste.setAttribute('aria-label', `${art[0]}${eintrag ? ', entdeckt' : ', noch nicht entdeckt'} – Steckbrief öffnen`);
     const kopf = element('span', 'kartenkopf');
     const marke = element('span', 'artenmarke', eintrag ? '✓' : '✦');
     marke.setAttribute('aria-hidden', 'true');
@@ -466,7 +504,6 @@ const sammelbuch = (() => {
     const fuss = element('span', 'kartenfuss');
     fuss.append(element('strong', '', art[0]), element('small', '', eintrag ? `${eintrag.besuche} ${eintrag.besuche === 1 ? 'Besuch' : 'Besuche'}` : 'Noch zu entdecken'));
     taste.append(kopf, artbild(eintrag, art), fuss);
-    taste.addEventListener('click', () => oeffneKarte(karte, abschnitt));
     return taste;
   }
 
