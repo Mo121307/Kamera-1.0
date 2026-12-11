@@ -86,7 +86,15 @@ const sammelbuch = (() => {
       if (!karte || !abschnitt) return;
       event.preventDefault();event.stopPropagation();
       try { oeffneKarte(karte, abschnitt); }
-      catch (fehler) { console.error('Vogelkarte konnte nicht geöffnet werden', fehler); meldung('Die Vogelkarte konnte nicht geöffnet werden. Bitte lade das Vogelbuch neu.'); }
+      catch (fehler) {
+        console.error('Kartenansicht', fehler);
+        const inhalt = $('#karteninhalt');
+        inhalt.replaceChildren(
+          element('h2', '', karte.art[0]),
+          element('p', '', karte.art[1] + ' · ' + karte.art[3] + '\n' + karte.art[7])
+        );
+        if (!$('#kartendialog').open) zeigeDialog($('#kartendialog'));
+      }
     };
     // Capture-Phase: Karten bleiben auch auf Mobilgeräten antippbar, wenn ein Kind-Element den Klick abfängt.
     document.addEventListener('click', kartenOeffnen, true);
@@ -730,7 +738,11 @@ const sammelbuch = (() => {
         taste.setAttribute('aria-label', `${index === 0 ? 'Bestes Foto' : `Foto ${index + 1}`} von ${name} ansehen`);
         taste.setAttribute('aria-pressed', String(index === 0));
         const mini = element('img');mini.src = aufnahme.url;mini.alt = '';
-        taste.append(mini, element('span', '', index === 0 ? 'Bestes Foto' : `Foto ${index + 1}`));
+        const zeitpunkt = aufnahme.datum ? new Date(aufnahme.datum) : null;
+        const zeitText = zeitpunkt && Number.isFinite(zeitpunkt.getTime())
+          ? new Intl.DateTimeFormat('de-DE', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).format(zeitpunkt)
+          : '';
+        taste.append(mini, element('span', '', (index === 0 ? 'Bestes Foto' : `Foto ${index + 1}`) + (zeitText ? ` · ${zeitText}` : '')));
         taste.addEventListener('click', () => {
           bild.src = aufnahme.url;
           bild.alt = `${name}, ${index === 0 ? 'bestes Foto' : `Foto ${index + 1}`}`;
