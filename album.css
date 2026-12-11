@@ -517,6 +517,10 @@ dialog::backdrop { background: #17231ccc; backdrop-filter: blur(3px); }
 .detail-umschalter { display: flex; justify-content: center; gap: 6px; margin-top: 9px; }
 .detail-umschalter button { min-height: 44px; min-width: 116px; border-radius: 999px; }
 .detail-umschalter button.aktiv { background: var(--wald); color: white; }
+.detail-fotogalerie { display: flex; gap: 8px; overflow-x: auto; overscroll-behavior-inline: contain; padding: 3px 1px 8px; scrollbar-width: thin; }
+.detail-fotoauswahl { display: grid; flex: 0 0 76px; gap: 4px; min-height: 72px; padding: 4px; border: 1px solid #dfe4da; border-radius: 10px; background: #fffefa; color: var(--dezent); font-size: 10px; }
+.detail-fotoauswahl img { width: 100%; height: 45px; object-fit: cover; border-radius: 6px; }
+.detail-fotoauswahl.aktiv { border-color: var(--wald); color: var(--wald); box-shadow: inset 0 0 0 1px var(--wald); }
 #kartendialog { width: min(560px, calc(100% - 24px)); max-height: min(90dvh, 820px); overflow-y: auto; overscroll-behavior: contain; }
 .detailbild { min-height: 210px; }
 .detail-umschalter { position: sticky; bottom: 0; padding: 8px; border: 1px solid #e5e8df; border-radius: 999px; background: #fffefaed; backdrop-filter: blur(10px); }
