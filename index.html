@@ -186,6 +186,10 @@ Mehrere Futterstellen in verschiedener Höhe, Wasser und Sträucher als Deckung 
       <div class="profilbereich-kopf"><div><p class="rubrik">Kleine Meilensteine</p><h2 id="abzeichenTitel">Deine Abzeichen</h2></div><button id="profilAbzeichenTaste" type="button" aria-label="Alle Abzeichen ansehen">Alle ansehen <svg class="icon"><use href="#i-rechts"/></svg></button></div>
       <div class="abzeichen-vorschau" id="abzeichenVorschau"></div>
     </section>
+    <section class="profilbereich fehlende-arten-bereich" aria-labelledby="fehlendeArtenTitel">
+      <div class="profilbereich-kopf"><div><p class="rubrik">Deine nächsten Entdeckungen</p><h2 id="fehlendeArtenTitel">Diese Vögel fehlen noch</h2><p>Mit passenden Pflanzen, Wasser und Futter werden mehr Arten auf deinen Garten aufmerksam.</p></div></div>
+      <div class="fehlende-arten-tipps" id="fehlendeArtenTipps"></div>
+    </section>
     <section class="profilbereich" aria-labelledby="fundortTitel">
       <div class="profilbereich-kopf"><div><p class="rubrik">Draußen unterwegs</p><h2 id="fundortTitel">Deine Fundorte</h2></div><span class="lokalhinweis">Nur auf diesem Gerät</span></div>
       <div class="ortkarte" id="fundortkarte">
@@ -929,7 +933,15 @@ function album(){
   const daten=new Map(gefunden.map(([name])=>{
     const sichtungen=da.filter(([,eintrag])=>eintrag.art===name);
     const aufnahmen=sichtungen.filter(([id])=>fotos.has(+id)).map(([id,eintrag])=>({id:+id,url:fotos.get(+id).url,schaerfe:eintrag.schaerfe||0,p:eintrag.p||0,datum:new Date(+id)})).sort((a,b)=>b.schaerfe-a.schaerfe||b.p-a.p||b.id-a.id);
-    const beobachtungen=sichtungen.map(([id,eintrag])=>({datum:new Date(+id),ort:eintrag.ort||'',foto:fotos.has(+id)})).reverse();
+    const beobachtungsGruppen=new Map();
+    for(const[id,eintrag]of sichtungen){
+      const schluessel=eintrag.besuchId?`besuch-${eintrag.besuchId}`:`einzel-${id}`;
+      if(!beobachtungsGruppen.has(schluessel))beobachtungsGruppen.set(schluessel,{datum:new Date(+(eintrag.besuchId||id)),ort:eintrag.ort||'',foto:false,fotos:0});
+      const fund=beobachtungsGruppen.get(schluessel);
+      if(fotos.has(+id)){fund.foto=true;fund.fotos++}
+      if(eintrag.ort)fund.ort=eintrag.ort;
+    }
+    const beobachtungen=[...beobachtungsGruppen.values()].reverse();
     return [name,{besuche:zahl(name),datum:new Date(+sichtungen[0][0]),foto:aufnahmen[0]?.url||null,fotos:aufnahmen,beobachtungen}];
   }));
   sammelbuch.aktualisiere(daten,besuche.length,ab);
