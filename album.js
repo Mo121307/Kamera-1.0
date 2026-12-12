@@ -788,6 +788,24 @@ const sammelbuch = (() => {
       fotogalerie.hidden = true;
       const fotoinfo = element('p','detail-foto-info');
       const bild = foto.querySelector('img');
+      let aktiveAufnahme = 0;
+      const titelbildTaste = element('button', 'detail-titelbild', 'Dieses Foto als Titelbild wählen');
+      titelbildTaste.type = 'button';
+      const zeigeTitelbildStatus = aufnahme => {
+        const gepinnt = Boolean(aufnahme?.coverPinned);
+        titelbildTaste.textContent = gepinnt ? 'Titelbild ausgewählt · lösen' : 'Dieses Foto als Titelbild wählen';
+        titelbildTaste.setAttribute('aria-pressed', String(gepinnt));
+        titelbildTaste.hidden = !aufnahme?.id || foto.hidden;
+      };
+      titelbildTaste.addEventListener('click', () => {
+        const aufnahme = aufnahmen[aktiveAufnahme];
+        if (!aufnahme?.id) return;
+        const gepinnt = !aufnahme.coverPinned;
+        aufnahmen.forEach(fotoEintrag => { fotoEintrag.coverPinned = false; });
+        aufnahme.coverPinned = gepinnt;
+        window.dispatchEvent(new CustomEvent('vogelbuch:cover-pin', { detail: { id: aufnahme.id, art: name, pinned: gepinnt } }));
+        zeigeTitelbildStatus(aufnahme);
+      });
       const zeigeFotoInfo = aufnahme => {
         const zeit = aufnahme.datum instanceof Date ? aufnahme.datum : new Date(aufnahme.datum || aufnahme.id || Date.now());
         const datum = Number.isFinite(zeit.getTime()) ? new Intl.DateTimeFormat('de-DE',{year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(zeit) : 'Aufnahmezeit unbekannt';
@@ -809,8 +827,10 @@ const sammelbuch = (() => {
         taste.append(mini, element('span', '', (index === 0 ? 'Bestes Foto' : `Foto ${index + 1}`) + (zeitText ? ` · ${zeitText}` : '')));
         taste.addEventListener('click', () => {
           bild.src = aufnahme.url;
+          aktiveAufnahme = index;
           bild.alt = `${name}, ${index === 0 ? 'bestes Foto' : `Foto ${index + 1}`}`;
           zeigeFotoInfo(aufnahme);
+          zeigeTitelbildStatus(aufnahme);
           fotogalerie.querySelectorAll('button').forEach((knopf, nummer) => {
             const aktiv = nummer === index;knopf.classList.toggle('aktiv', aktiv);knopf.setAttribute('aria-pressed', String(aktiv));
           });
@@ -818,14 +838,14 @@ const sammelbuch = (() => {
         fotogalerie.append(taste);
       });
       const vergleichTaste = element('button', '', 'Vergleich');vergleichTaste.type = 'button';
-      vergleichTaste.onclick = () => { bildbereich.dataset.vergleich = 'ja';illustration.hidden = false;foto.hidden = false;fotogalerie.hidden = aufnahmen.length < 2;illTaste.classList.remove('aktiv');fotoTaste.classList.remove('aktiv');vergleichTaste.classList.add('aktiv') };
-      illTaste.onclick = () => { delete bildbereich.dataset.vergleich;vergleichTaste.classList.remove('aktiv'); illustration.hidden = false;foto.hidden = true;fotogalerie.hidden = true;illTaste.classList.add('aktiv');fotoTaste.classList.remove('aktiv');illTaste.setAttribute('aria-pressed','true');fotoTaste.setAttribute('aria-pressed','false') };
-      fotoTaste.onclick = () => { delete bildbereich.dataset.vergleich;vergleichTaste.classList.remove('aktiv'); illustration.hidden = true;foto.hidden = false;fotogalerie.hidden = aufnahmen.length < 2;fotoTaste.classList.add('aktiv');illTaste.classList.remove('aktiv');fotoTaste.setAttribute('aria-pressed','true');illTaste.setAttribute('aria-pressed','false') };
+      vergleichTaste.onclick = () => { bildbereich.dataset.vergleich = 'ja';illustration.hidden = false;foto.hidden = false;fotogalerie.hidden = aufnahmen.length < 2;illTaste.classList.remove('aktiv');fotoTaste.classList.remove('aktiv');vergleichTaste.classList.add('aktiv');zeigeTitelbildStatus(aufnahmen[aktiveAufnahme]) };
+      illTaste.onclick = () => { delete bildbereich.dataset.vergleich;vergleichTaste.classList.remove('aktiv'); illustration.hidden = false;foto.hidden = true;fotogalerie.hidden = true;illTaste.classList.add('aktiv');fotoTaste.classList.remove('aktiv');illTaste.setAttribute('aria-pressed','true');fotoTaste.setAttribute('aria-pressed','false');zeigeTitelbildStatus(aufnahmen[aktiveAufnahme]) };
+      fotoTaste.onclick = () => { delete bildbereich.dataset.vergleich;vergleichTaste.classList.remove('aktiv'); illustration.hidden = true;foto.hidden = false;fotogalerie.hidden = aufnahmen.length < 2;fotoTaste.classList.add('aktiv');illTaste.classList.remove('aktiv');fotoTaste.setAttribute('aria-pressed','true');illTaste.setAttribute('aria-pressed','false');zeigeTitelbildStatus(aufnahmen[aktiveAufnahme]) };
       umschalter.append(illTaste, fotoTaste, vergleichTaste);
       fotoTaste.onclick(); // zuerst das eigene Foto zeigen
       bildbereich.append(umschalter);
       if (aufnahmen.length > 1) bildbereich.append(fotogalerie);
-      bildbereich.append(fotoinfo);
+      bildbereich.append(titelbildTaste, fotoinfo);
     }
     inhalt.append(bildbereich);
     const kennzeichen=element('p','wissenschaftlich',wissenschaftlich);
