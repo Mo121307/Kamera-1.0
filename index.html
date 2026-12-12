@@ -322,7 +322,7 @@ let stand={};try{stand=JSON.parse(localStorage.getItem('vk'))||{}}catch(e){}
 if(stand.stromsparmodus)$('#stromsparmodus').checked=true;
 if(stand.empf)$('#empf').value=stand.empf;$('#serienfotos').checked=false;if(typeof stand.serienfotos==='boolean')$('#serienfotos').checked=stand.serienfotos;if(stand.fotoAnzahl)$('#fotoAnzahl').value=stand.fotoAnzahl;if(stand.sonnenmodus&&stand.sonnenOrt)$('#sonnenmodus').checked=true;if([3,5,8,12].includes(+stand.fotoAbstand))$('#fotoAbstand').value=stand.fotoAbstand;
 if([5,10,15,30].includes(+stand.pause))$('#pause').value=stand.pause;
-const merken=()=>{try{localStorage.setItem('vk',JSON.stringify({empf:$('#empf').value,serienfotos:$('#serienfotos').checked,stromsparmodus:$('#stromsparmodus').checked,fotoAnzahl:$('#fotoAnzahl').value,fotoAbstand:$('#fotoAbstand').value,pause:$('#pause').value,zoom:stand.zoom,belichtung:$('#belichtung').value,sonnenmodus:$('#sonnenmodus').checked,sonnenOrt:stand.sonnenOrt||null,futterBereich:stand.futterBereich||null,futterReferenz:stand.futterReferenz||null}))}catch(e){}};
+const merken=()=>{try{localStorage.setItem('vk',JSON.stringify({empf:$('#empf').value,serienfotos:$('#serienfotos').checked,stromsparmodus:$('#stromsparmodus').checked,fotoAnzahl:$('#fotoAnzahl').value,fotoAbstand:$('#fotoAbstand').value,pause:$('#pause').value,zoom:stand.zoom,belichtung:$('#belichtung').value,sonnenmodus:$('#sonnenmodus').checked,sonnenOrt:stand.sonnenOrt||null,futterBereich:stand.futterBereich||null,futterReferenz:stand.futterReferenz||null,futterWarnung:!!stand.futterWarnung}))}catch(e){}};
 addEventListener('change',merken);
 
 let laedt=false;
