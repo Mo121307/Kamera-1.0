@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./album.css?v=20">
-<link rel="stylesheet" href="./familie.css?v=3">
+<link rel="stylesheet" href="./familie.css?v=4">
 </head>
 <body>
 <svg class="symbole" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
@@ -266,7 +266,7 @@ Mehrere Futterstellen in verschiedener Höhe, Wasser und Sträucher als Deckung 
   <p class="rubrik"><span></span> Meilensteine</p><h2 id="abzeichentitel">Deine Abzeichen</h2>
   <ul id="abzeichen"></ul>
 </dialog>
-<script src="./album.js?v=31"></script>
+<script src="./album.js?v=32"></script>
 <script src="./vogeldetektor.js?v=2"></script>
 <script>
 const $=s=>document.querySelector(s);
@@ -1270,7 +1270,7 @@ function album(){
   melden(gefunden.map(a=>a[0]));
   const daten=new Map(gefunden.map(([name])=>{
     const sichtungen=da.filter(([,eintrag])=>eintrag.art===name);
-    const aufnahmen=sichtungen.filter(([id])=>fotos.has(+id)).map(([id,eintrag])=>({id:+id,url:fotos.get(+id).url,schaerfe:eintrag.schaerfe||0,p:eintrag.p||0,datum:new Date(+id)})).sort((a,b)=>b.schaerfe-a.schaerfe||b.p-a.p||b.id-a.id);
+    const aufnahmen=sichtungen.filter(([id])=>fotos.has(+id)).map(([id,eintrag])=>({id:+id,url:fotos.get(+id).url,schaerfe:eintrag.schaerfe||0,p:eintrag.p||0,datum:new Date(+id),coverPinned:eintrag.coverPinned===true})).sort((a,b)=>(b.coverPinned-a.coverPinned)||b.schaerfe-a.schaerfe||b.p-a.p||b.id-a.id);
     const beobachtungsGruppen=new Map();
     for(const[id,eintrag]of sichtungen){
       const schluessel=eintrag.besuchId?`besuch-${eintrag.besuchId}`:`einzel-${id}`;
@@ -1372,6 +1372,15 @@ $('#ortAutomatisch').addEventListener('click',()=>{
   const output=$('#ortstatus');if(!navigator.geolocation){output.textContent='Standort ist in diesem Browser nicht verfügbar.';return}
   output.textContent='Ungefährer Standort wird ermittelt …';
   navigator.geolocation.getCurrentPosition(position=>{const lat=Math.round(position.coords.latitude*100)/100,lon=Math.round(position.coords.longitude*100)/100;$('#sichtungsLat').value=lat;$('#sichtungsLon').value=lon;if(!$('#sichtungsort').value.trim())$('#sichtungsort').value=`Standort (${lat.toFixed(2)}, ${lon.toFixed(2)})`;output.textContent='Ungefährer Standort ergänzt und nur lokal gespeichert.'},()=>{output.textContent='Standort nicht verfügbar. Du kannst den Ort einfach eintippen.'},{enableHighAccuracy:false,timeout:10000,maximumAge:300000});
+});
+window.addEventListener('vogelbuch:cover-pin', event => {
+  const {id, art, pinned} = event.detail || {};
+  const eintrag = meta[id];
+  if (!eintrag || eintrag.art !== art) return;
+  for (const anderer of Object.values(meta)) if (anderer.art === art) anderer.coverPinned = false;
+  eintrag.coverPinned = Boolean(pinned);
+  speichern();
+  album();
 });
 window.addEventListener('vogelbuch:foto-feldnotiz',async event=>{
   const {id,datei}=event.detail||{};if(!datei)return;
