@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./album.css?v=20">
-<link rel="stylesheet" href="./familie.css?v=1">
+<link rel="stylesheet" href="./familie.css?v=2">
 </head>
 <body>
 <svg class="symbole" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
@@ -43,39 +43,30 @@
 <a class="sprunglink" href="#sammelalbum">Zum Sammelalbum</a>
 <header class="kopf">
   <div class="rahmen kopfzeile">
-    <a class="marke" href="#start"><img src="./img/feder.svg" alt="" width="38" height="38"><span>Vogelbuch<small>Das digitale Sammelalbum</small></span></a>
-    <button id="teilen" type="button"><svg class="icon" aria-hidden="true"><use href="#i-teilen"/></svg><span>App teilen</span></button>
+    <a class="marke" href="#start"><img src="./img/feder.svg" alt="" width="38" height="38"><span>Vogelbuch</span></a>
+    <button id="teilen" type="button" aria-label="App teilen"><svg class="icon" aria-hidden="true"><use href="#i-teilen"/></svg><span>App teilen</span></button>
   </div>
   <p class="rahmen teilmeldung" id="teilmeldung" role="status" aria-live="polite"></p>
 </header>
 <main class="rahmen" id="start">
   <section class="app-screen" id="screen-album" aria-label="Sammelalbum">
-  <section class="titelbild" aria-labelledby="seitentitel">
-    <picture class="titelillustration" aria-hidden="true">
-      
-      <img src="./img/waldvogel.webp" alt="" fetchpriority="high">
-    </picture>
-    <div class="titelinhalt">
-      <p class="rubrik titelrubrik">Dein Garten, deine Beobachtungen</p>
-      <h1 id="seitentitel">Vögel entdecken<br><em>und festhalten.</em></h1>
-      <p>Beobachtungen sammeln, Arten wiedererkennen und dein eigenes Vogelbuch füllen.</p>
-      <button class="taste gold" type="button" data-sichtung><svg class="icon"><use href="#i-plus"/></svg>Sichtung eintragen</button>
-    </div>
-  </section>
+  <h1 class="nur-lesegeraet">Vogelbuch</h1>
 
   <div class="fortschritt" aria-label="Sammelfortschritt">
     <div class="fortschritt-arten">
       <span class="plakette"><svg class="icon"><use href="#i-buch"/></svg></span>
-      <div class="messwert"><strong id="artenstand">–</strong><span>Arten entdeckt</span></div>
+      <div class="messwert"><strong id="artenstand">–</strong><span>Arten</span></div>
       <div class="balkenfeld"><span id="prozent" aria-hidden="true"></span><progress id="sammelfortschritt" value="0" max="1" aria-label="Entdeckte Arten"></progress></div>
     </div>
     <div><span class="plakette"><svg class="icon"><use href="#i-sichtung"/></svg></span><div class="messwert"><strong id="besuchstand">0</strong><span>Besuche</span></div></div>
     <button class="fortschritt-abzeichen" type="button" id="abzeichentaste"><span class="plakette"><svg class="icon"><use href="#i-abzeichen"/></svg></span><span class="messwert"><strong id="abzeichenstand">0</strong><span>Abzeichen</span></span><svg class="icon fortschritt-pfeil"><use href="#i-rechts"/></svg></button>
+    <p class="monatszeile">Diesen Monat · <b id="monatsstand">0</b></p>
   </div>
 
   <section class="sammlung" id="sammelalbum" aria-labelledby="albumtitel">
     <div class="abschnittskopf">
-    <div><p class="rubrik">Dein Feldführer</p><h2 id="albumtitel">Dein Sammelalbum</h2><p>Jede Begegnung wird Teil deiner Sammlung.</p></div>
+    <div><h2 id="albumtitel">Sammelalbum</h2></div>
+      <button class="taste" type="button" data-sichtung><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Sichtung eintragen</button>
       <div class="ansichten" role="group" aria-label="Albumansicht">
         <button type="button" id="listenansicht" aria-controls="album" aria-pressed="true">Karten</button>
         <button type="button" id="buchansicht" aria-controls="sammelbuch" aria-pressed="false"><svg class="icon"><use href="#i-buch"/></svg>Buch</button>
@@ -86,8 +77,9 @@
       <div class="filterleiste" role="group" aria-label="Sammlung filtern">
         <button class="filter-pill aktiv" type="button" data-album-filter="alle" aria-pressed="true">Alle</button>
         <button class="filter-pill" type="button" data-album-filter="entdeckt" aria-pressed="false">Entdeckt</button>
-        <button class="filter-pill" type="button" data-album-filter="Wald" aria-pressed="false">Wald</button>
+        <button class="filter-pill" type="button" data-album-filter="futterhaus" aria-pressed="false">Futterhaus</button>
         <button class="filter-pill" type="button" data-album-filter="Garten" aria-pressed="false">Garten</button>
+        <button class="filter-pill" type="button" data-album-filter="Wald" aria-pressed="false">Wald</button>
       </div>
     </div>
     <p id="neu" class="meldung" role="status"></p>
@@ -160,7 +152,6 @@ Mehrere Futterstellen in verschiedener Höhe, Wasser und Sträucher als Deckung 
 
   <section class="app-screen" id="screen-profil" aria-label="Profil" hidden>
     <header class="profilkopf">
-      <img src="./img/waldvogel.webp" alt="" class="profilbild">
       <div><p class="rubrik">Dein Gartenabenteuer</p><h1>Dein Vogelbuch</h1><p id="profilSpruch">Jede Beobachtung zählt. Schau, wer als Nächstes vorbeikommt.</p></div>
     </header>
     <section class="profilreise" aria-labelledby="profilReiseTitel">
@@ -229,6 +220,9 @@ Mehrere Futterstellen in verschiedener Höhe, Wasser und Sträucher als Deckung 
   <button class="tabbar-eintrag" type="button" data-app-tab="profil"><svg class="icon"><use href="#i-abzeichen"/></svg><span>Profil</span></button>
 </nav>
 <button id="dunkel" type="button" style="display:none">Läuft weiter. Tippen zum Aufwecken.</button>
+<dialog id="bestaetigung" class="sheet" aria-labelledby="bestaetigungText">
+  <form method="dialog"><p id="bestaetigungText"></p><div class="sheet-tasten"><button value="nein">Abbrechen</button><button value="ja" class="haupt">Löschen</button></div></form>
+</dialog>
 <dialog id="gross" aria-label="Aufnahme ansehen">
   <div id="inhalt"></div>
   <div id="artwahl" class="erkennungsfeld" hidden>
@@ -272,7 +266,7 @@ Mehrere Futterstellen in verschiedener Höhe, Wasser und Sträucher als Deckung 
   <p class="rubrik"><span></span> Meilensteine</p><h2 id="abzeichentitel">Deine Abzeichen</h2>
   <ul id="abzeichen"></ul>
 </dialog>
-<script src="./album.js?v=29"></script>
+<script src="./album.js?v=31"></script>
 <script src="./vogeldetektor.js?v=2"></script>
 <script>
 const $=s=>document.querySelector(s);
@@ -995,6 +989,9 @@ $('#gross').addEventListener('close',()=>{offen=undefined;$('#inhalt').replaceCh
 $('#zu').onclick=zu;
 $('#eins').onclick=()=>sichern([offen]);
 $('#sichern').onclick=()=>sichern([...fotos.keys()]);
+function bestaetige(text,label='Löschen'){
+  return new Promise(ok=>{const d=$('#bestaetigung');$('#bestaetigungText').textContent=text;d.querySelector('[value=ja]').textContent=label;d.returnValue='';d.addEventListener('close',()=>ok(d.returnValue==='ja'),{once:true});d.showModal()});
+}
 function entferne(id){
   const a=fotos.get(id);if(!a)return;
   a.img.remove();URL.revokeObjectURL(a.url);fotos.delete(id);delete meta[id];speichern();db?.transaction('f','readwrite').objectStore('f').delete(id);album();
@@ -1006,14 +1003,14 @@ function entferne(id){
   $('#sichern').after(w,d);
   window.aktualisiereAuswahl=()=>{const n=document.querySelectorAll('#galerie .gewaehlt').length;d.hidden=!auswahlModus;d.textContent='Ausgewählte löschen ('+n+')';d.disabled=!n;w.textContent=auswahlModus?'Fertig':'Auswählen'};
   w.onclick=()=>{auswahlModus=!auswahlModus;if(!auswahlModus)document.querySelectorAll('#galerie .gewaehlt').forEach(k=>k.classList.remove('gewaehlt'));aktualisiereAuswahl()};
-  d.onclick=()=>{
+  d.onclick=async()=>{
     const ids=[...fotos].filter(([,f])=>f.img.classList.contains('gewaehlt')).map(([id])=>id);
-    if(!ids.length||!confirm(ids.length+' Aufnahmen löschen?'))return;
+    if(!ids.length||!(await bestaetige(ids.length+' Aufnahmen löschen?')))return;
     ids.forEach(entferne);auswahlModus=false;aktualisiereAuswahl();aktualisiereArchiv();
   };
 }
-$('#weg').onclick=()=>{
-  if(!confirm('Diese Aufnahme löschen?'))return;
+$('#weg').onclick=async()=>{
+  if(!(await bestaetige('Diese Aufnahme löschen?')))return;
   const aufnahme=fotos.get(offen);
   aufnahme.img.remove();URL.revokeObjectURL(aufnahme.url);fotos.delete(offen);delete meta[offen];speichern();album();db?.transaction('f','readwrite').objectStore('f').delete(offen);
   aktualisiereArchiv();zu();
@@ -1285,6 +1282,7 @@ function album(){
     const beobachtungen=[...beobachtungsGruppen.values()].reverse();
     return [name,{besuche:zahl(name),datum:new Date(+sichtungen[0][0]),foto:aufnahmen[0]?.url||null,fotos:aufnahmen,beobachtungen}];
   }));
+  {const jetzt=new Date();$('#monatsstand').textContent=besuche.filter(b=>{const t=new Date(b[0]);return t.getMonth()===jetzt.getMonth()&&t.getFullYear()===jetzt.getFullYear()}).length}
   sammelbuch.aktualisiere(daten,besuche.length,ab);
   const vorschau=$('#abzeichenVorschau');
   vorschau.replaceChildren(...ab.filter(([,verdient])=>verdient).slice(0,5).map(([name])=>{const badge=document.createElement('div');badge.className='abzeichen-chip';const rund=document.createElement('span');rund.className='abzeichen-rund';rund.setAttribute('aria-hidden','true');rund.textContent='✦';const label=document.createElement('span');label.textContent=name;badge.append(rund,label);return badge}));
@@ -1330,12 +1328,13 @@ function album(){
   const saison=new Date().getMonth();const tipp=saison<2||saison===11?'Im Winter helfen energiereiche Sonnenblumenkerne, geeignetes Fettfutter und täglich frisches, eisfreies Wasser.':saison<5?'Im Frühling sind heimische Blüten und ungestörte Hecken wertvoll. Bitte Nistplätze während der Brutzeit in Ruhe lassen.':saison<8?'Im Sommer hilft eine flache Wasserschale. Reinige sie täglich und stelle sie so auf, dass Katzen nicht unbemerkt herankommen.':'Im Herbst bieten stehen gelassene Samenstände und Laubhaufen Nahrung und Schutz.';const haeufig=[...gefunden].sort((a,b)=>zahl(b[0])-zahl(a[0]))[0];const fehlt=naechsteArt;$('#fuerdich').textContent=tipp+(haeufig?` Dein häufigster Gast bisher: ${haeufig[0]}. ${haeufig[7]}`:'')+(fehlt?` Wenn du magst, achte einmal auf ${fehlt[0]}: ${fehlt[4]}.`:'');
 }
 
+const FUTTERHAUS=new Set(['Kohlmeise','Blaumeise','Tannenmeise','Haubenmeise','Sumpfmeise','Weidenmeise','Buchfink','Grünfink','Stieglitz','Haussperling','Feldsperling','Kleiber','Buntspecht','Gimpel','Rotkehlchen','Amsel','Erlenzeisig','Bergfink','Kernbeißer','Heckenbraunelle','Eichelhäher','Girlitz','Bluthänfling'].map(n=>n.toLocaleLowerCase('de')));
 let albumFilter='alle';
 function filterAlbum(){
   const query=($('#albumSuche')?.value||'').trim().toLocaleLowerCase('de');let sichtbar=0;
   document.querySelectorAll('#album .sammelkarte').forEach(card=>{
     const habitat=card.dataset.lebensraum||'',discovered=card.dataset.entdeckt==='true';
-    const okFilter=albumFilter==='alle'||(albumFilter==='entdeckt'?discovered:habitat.includes(albumFilter.toLocaleLowerCase('de')));
+    const okFilter=albumFilter==='alle'||(albumFilter==='entdeckt'?discovered:albumFilter==='futterhaus'?FUTTERHAUS.has(card.dataset.vogelname):habitat.includes(albumFilter.toLocaleLowerCase('de')));
     card.hidden=!(okFilter&&(!query||card.dataset.vogelname.includes(query)||habitat.includes(query)));if(!card.hidden)sichtbar++;
   });
   document.querySelectorAll('#album .listengruppe').forEach(group=>group.hidden=!group.querySelector('.sammelkarte:not([hidden])'));
