@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./album.css?v=20">
-<link rel="stylesheet" href="./familie.css?v=4">
+<link rel="stylesheet" href="./familie.css?v=5">
 </head>
 <body>
 <svg class="symbole" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
@@ -55,11 +55,11 @@
   <div class="fortschritt" aria-label="Sammelfortschritt">
     <div class="fortschritt-arten">
       <span class="plakette"><svg class="icon"><use href="#i-buch"/></svg></span>
-      <div class="messwert"><strong id="artenstand">–</strong><span>Arten</span></div>
+      <div class="messwert"><strong id="artenstand">0 / 104</strong><span>Arten</span></div>
       <div class="balkenfeld"><span id="prozent" aria-hidden="true"></span><progress id="sammelfortschritt" value="0" max="1" aria-label="Entdeckte Arten"></progress></div>
     </div>
     <div><span class="plakette"><svg class="icon"><use href="#i-sichtung"/></svg></span><div class="messwert"><strong id="besuchstand">0</strong><span>Besuche</span></div></div>
-    <button class="fortschritt-abzeichen" type="button" id="abzeichentaste"><span class="plakette"><svg class="icon"><use href="#i-abzeichen"/></svg></span><span class="messwert"><strong id="abzeichenstand">0</strong><span>Abzeichen</span></span><svg class="icon fortschritt-pfeil"><use href="#i-rechts"/></svg></button>
+    <button class="fortschritt-abzeichen" type="button" id="abzeichentaste" aria-label="Abzeichen ansehen"><span class="plakette"><svg class="icon"><use href="#i-abzeichen"/></svg></span><span class="messwert"><span>Abzeichen</span></span><svg class="icon fortschritt-pfeil"><use href="#i-rechts"/></svg></button>
     <p class="monatszeile">Diesen Monat · <b id="monatsstand">0</b></p>
   </div>
 
@@ -110,6 +110,10 @@
         <div class="besuchfortschritt" id="besuchFortschritt" hidden aria-live="polite"><div><span id="besuchFortschrittText">Dieser Besuch</span><strong id="besuchFortschrittZahl">0 / 8 Fotos</strong></div><progress id="besuchBalken" value="0" max="8" aria-label="Aufnahmen dieses Vogelbesuchs"></progress></div>
         <div class="reihe"><button class="haupt" id="kamera">Kamera einschalten</button><button id="los" disabled>Überwachung starten</button><button id="foto" disabled><svg class="icon" aria-hidden="true"><use href="#i-kamera"/></svg>Foto aufnehmen</button></div>
         <p id="aufnahmeInfo" class="kameratipp">Automatisch ausgelöst wird nur bei wiederholt erkanntem Vogel. Die Kamera verwirft unscharfe Bilder und wählt aus kurzen Bildserien das beste aus.</p>
+        <label class="kamera-fokuswahl" for="fokusmodus">Fokus
+          <select id="fokusmodus"><option value="vogel">Automatisch am Vogel</option><option value="tippen">Fokuspunkt durch Tippen setzen</option></select>
+        </label>
+        <p id="fokushinweis" class="kameratipp" role="status">Tippe auf das Livebild, um den Fokuspunkt zu setzen. Die automatische Vogelerkennung bleibt aktiv.</p>
         <p class="kameraqualitaet">Für klare Bilder: Linse sauber halten, Kamera fest montieren und den Futterplatz gut beleuchten. Vermeide digitales Zoomen, wenn dein Gerät kein optisches Zoom anbietet.</p>
         <div class="reihe" id="zoomfeld" hidden></div>
         <p><label><input type="checkbox" id="sonnenmodus"> Bei Sonnenaufgang automatisch starten, bei Sonnenuntergang stoppen</label></p>
@@ -133,14 +137,6 @@
         </div>
       </div>
     </div>
-    <div class="tipps">
-      <details><summary>Futtertipps: mehr Arten anlocken</summary><p>Sonnenblumenkerne: Meisen, Finken, Kleiber, Sperlinge.
-Fettfutter und ungesalzene, gehackte Nüsse: Meisen, Spechte, Kleiber.
-Haferflocken, Rosinen, Äpfel bodennah: Amsel, Drosseln, Rotkehlchen, Heckenbraunelle.
-Feine Sämereien und Distelsamen: Stieglitz, Zeisig.
-Mehrere Futterstellen in verschiedener Höhe, Wasser und Sträucher als Deckung helfen.</p></details>
-      <details><summary>Vögeln helfen</summary><p>Futterstelle regelmäßig reinigen, kein Brot und nichts Gesalzenes füttern, Wasser täglich wechseln, Futterplatz für Katzen unzugänglich aufstellen, heimische Sträucher pflanzen.</p></details>
-    </div>
   </section>
 
   <section class="werkstatt" id="aufnahmen" aria-labelledby="aufnahmentitel">
@@ -151,36 +147,9 @@ Mehrere Futterstellen in verschiedener Höhe, Wasser und Sträucher als Deckung 
   </section>
 
   <section class="app-screen" id="screen-profil" aria-label="Profil" hidden>
-    <header class="profilkopf">
-      <div><p class="rubrik">Dein Gartenabenteuer</p><h1>Dein Vogelbuch</h1><p id="profilSpruch">Jede Beobachtung zählt. Schau, wer als Nächstes vorbeikommt.</p></div>
-    </header>
-    <section class="profilreise" aria-labelledby="profilReiseTitel">
-      <div class="profilbereich-kopf"><div><p class="rubrik">Deine Sammelreise</p><h2 id="profilReiseTitel">Schon <span id="profilArtenKurz">0</span> von 104 Arten entdeckt</h2></div><span class="reisezeichen" aria-hidden="true">✦</span></div>
-      <progress id="profilFortschritt" value="0" max="104" aria-label="Sammelfortschritt"></progress>
-      <p id="profilNaechsterSchritt">Deine erste Entdeckung wartet gleich ums Haus.</p>
-      <button class="profil-aktion" type="button" data-go-tab="album"><svg class="icon"><use href="#i-buch"/></svg>Im Album stöbern</button>
-    </section>
-    <div class="profilzahlen">
-      <article><span class="profilzahl-icon" aria-hidden="true">🐦</span><strong id="profilArten">0</strong><span>Arten entdeckt</span></article>
-      <article><span class="profilzahl-icon" aria-hidden="true">📷</span><strong id="profilFotos">0</strong><span>Aufnahmen</span></article>
-      <article><span class="profilzahl-icon" aria-hidden="true">🌿</span><strong id="profilBesuche">0</strong><span>Beobachtungen</span></article>
-      <article><span class="profilzahl-icon" aria-hidden="true">📍</span><strong id="profilOrte">0</strong><span>Fundorte</span></article>
-    </div>
     <section class="profilbereich" aria-labelledby="profilLetzteTitel">
       <div class="profilbereich-kopf"><div><p class="rubrik">Deine Feldnotizen</p><h2 id="profilLetzteTitel">Zuletzt gesehen</h2></div><button type="button" data-go-tab="entdecken">Neue Beobachtung <svg class="icon"><use href="#i-rechts"/></svg></button></div>
       <ul class="profil-letzte" id="profilLetzte"><li class="profil-leer">Deine ersten Beobachtungen erscheinen hier.</li></ul>
-    </section>
-    <section class="profilbereich profil-tageskarte" aria-labelledby="profilTippTitel">
-      <div class="profilbereich-kopf"><div><p class="rubrik">Eine kleine Idee für heute</p><h2 id="profilTippTitel">So wird dein Garten vogelfreundlich</h2></div><span class="tippzeichen" aria-hidden="true">🌱</span></div>
-      <p id="fuerdich">Lass heimische Sträucher und Samenstände stehen. Sie bieten Nahrung und Schutz.</p>
-    </section>
-    <section class="vogelschutz" aria-labelledby="vogelschutzTitel">
-      <div><p class="rubrik">Gemeinsam etwas bewirken</p><h2 id="vogelschutzTitel">Vogelschutz unterstützen</h2><p>Wenn du möchtest, kannst du den Vogelschutz beim NABU direkt unterstützen. Das Vogelbuch erhält keine Spende.</p></div>
-      <a class="taste" href="https://www.nabu.de/spenden-und-mitglied-werden/spenden/spendenprojekte/spendenprojekt-vogelschutz" target="_blank" rel="noopener noreferrer">Zum NABU-Vogelschutz <svg class="icon" aria-hidden="true"><use href="#i-rechts"/></svg></a>
-    </section>
-    <section class="profilbereich" aria-labelledby="abzeichenTitel">
-      <div class="profilbereich-kopf"><div><p class="rubrik">Kleine Meilensteine</p><h2 id="abzeichenTitel">Deine Abzeichen</h2></div><button id="profilAbzeichenTaste" type="button" aria-label="Alle Abzeichen ansehen">Alle ansehen <svg class="icon"><use href="#i-rechts"/></svg></button></div>
-      <div class="abzeichen-vorschau" id="abzeichenVorschau"></div>
     </section>
     <section class="profilbereich fehlende-arten-bereich" aria-labelledby="fehlendeArtenTitel">
       <div class="profilbereich-kopf"><div><p class="rubrik">Deine nächsten Entdeckungen</p><h2 id="fehlendeArtenTitel">Diese Vögel fehlen noch</h2><p>Mit passenden Pflanzen, Wasser und Futter werden mehr Arten auf deinen Garten aufmerksam.</p></div></div>
@@ -209,6 +178,7 @@ Mehrere Futterstellen in verschiedener Höhe, Wasser und Sträucher als Deckung 
         <details class="hilfeeintrag"><summary><span aria-hidden="true">🪶</span><span><strong>Was füttere ich am besten?</strong><small>Gut für Vögel und den Garten</small></span></summary><p>Passendes Körner- und Fettfutter, frisches Wasser und heimische Sträucher helfen vielen Gartenvögeln. Bitte kein Brot und keine gesalzenen Speisen anbieten. Reinige Futterstelle und Wasserschale regelmäßig.</p></details>
       </div>
       <p class="datenschutz-hinweis">Deine Fotos, Notizen und Beobachtungen bleiben in diesem Browser. Für ein anderes Gerät brauchst du eine Sicherung.</p>
+      <p class="nabu-zeile"><a href="https://www.nabu.de/spenden-und-mitglied-werden/spenden/spendenprojekte/spendenprojekt-vogelschutz" target="_blank" rel="noopener noreferrer">Direkt beim NABU unterstützen</a> · Das Vogelbuch erhält nichts</p>
     </section>
   </section>
 </main>
@@ -266,7 +236,7 @@ Mehrere Futterstellen in verschiedener Höhe, Wasser und Sträucher als Deckung 
   <p class="rubrik"><span></span> Meilensteine</p><h2 id="abzeichentitel">Deine Abzeichen</h2>
   <ul id="abzeichen"></ul>
 </dialog>
-<script src="./album.js?v=32"></script>
+<script src="./album.js?v=33"></script>
 <script src="./vogeldetektor.js?v=2"></script>
 <script>
 const $=s=>document.querySelector(s);
@@ -548,6 +518,7 @@ $('#foto').onclick=()=>knipsen(false);
 
 async function wachhalten(){try{if('wakeLock'in navigator)sperre=await navigator.wakeLock.request('screen')}catch(e){}}
 async function fokussiereVogel(feld){
+  if($("#fokusmodus")?.value==="tippen")return;
   const spur=video.srcObject?.getVideoTracks?.()[0],jetzt=Date.now();if(!spur||jetzt-letzteFokussierung<900)return;letzteFokussierung=jetzt;
   const faehigkeiten=spur.getCapabilities?.()||{},advanced=[];
   if(faehigkeiten.pointsOfInterest){
@@ -558,6 +529,33 @@ async function fokussiereVogel(feld){
   if(faehigkeiten.exposureMode?.includes('continuous'))advanced.push({exposureMode:'continuous'});
   if(advanced.length)try{await spur.applyConstraints({advanced})}catch{}
 }
+
+async function setzeFokuspunkt(x,y){
+  const spur=video.srcObject?.getVideoTracks?.()[0],faehigkeiten=spur?.getCapabilities?.()||{};
+  if(!spur||!faehigkeiten.pointsOfInterest){
+    $('#fokushinweis').textContent='Manuelles Tippen zum Fokussieren wird von dieser Kamera nicht unterstützt.';
+    return;
+  }
+  const ziel={x:Math.max(0,Math.min(1,z.x+x*z.w)),y:Math.max(0,Math.min(1,z.y+y*z.h))};
+  const fokus=faehigkeiten.focusMode?.includes('single-shot')?{focusMode:'single-shot'}:faehigkeiten.focusMode?.includes('continuous')?{focusMode:'continuous'}:null;
+  try{
+    await spur.applyConstraints({advanced:[{pointsOfInterest:[ziel],...(fokus||{})}]});
+    $('#fokushinweis').textContent='Fokuspunkt gesetzt. Die Vogelerkennung bleibt eingeschaltet.';
+  }catch{
+    $('#fokushinweis').textContent='Die Kamera konnte den Fokuspunkt nicht übernehmen. Automatischer Fokus bleibt aktiv.';
+  }
+}
+$('#sucher').addEventListener('click',event=>{
+  if($('#fokusmodus')?.value!=='tippen'||!kameraErwuenscht)return;
+  const rect=video.getBoundingClientRect(),ratio=video.videoWidth/video.videoHeight,boxRatio=rect.width/rect.height;
+  const px=event.clientX-rect.left,py=event.clientY-rect.top;let x,y;
+  if(ratio>boxRatio){const breite=rect.height*ratio,rand=(breite-rect.width)/2;x=(px+rand)/breite;y=py/rect.height}
+  else{const hoehe=rect.width/ratio,rand=(hoehe-rect.height)/2;x=px/rect.width;y=(py+rand)/hoehe}
+  void setzeFokuspunkt(x,y);
+});
+$('#fokusmodus').addEventListener('change',()=>{
+  $('#fokushinweis').textContent=$('#fokusmodus').value==='tippen'?'Tippe auf das Livebild, um den Fokuspunkt zu setzen.':'Der Fokus folgt automatisch dem erkannten Vogel.';
+});
 async function optimiereZoom(feld){
   const spur=video.srcObject?.getVideoTracks?.()[0],jetzt=Date.now();if(!spur||jetzt-letzteZoomAnpassung<1500)return;
   const k=spur.getCapabilities?.().zoom;if(!k||!Number.isFinite(k.max)||k.max<=k.min)return;
@@ -675,10 +673,9 @@ async function pruefeLiveVogel(){
         if(!groesseGut){vogelTreffer=0;rahmen.hidden=true;anzeige.hidden=true;}
         else{
           rahmen.hidden=false;anzeige.hidden=false;
-          if(Date.now()>=kameraWackeltBis){
-            fokussiereVogel(box);if(!vogel.artenFallback)optimiereZoom(box);optimiereBelichtung(box);
-            if(!besuch)starteBesuch();
-          }
+          // Bewegung wird gemeldet; scharfe Bildqualität entscheidet weiterhin über das Speichern.
+          fokussiereVogel(box);if(!vogel.artenFallback)optimiereZoom(box);optimiereBelichtung(box);
+          if(!besuch)starteBesuch();
         }
       }else{vogelTreffer=0;rahmen.hidden=true;anzeige.hidden=true;}
       aktualisiereFotoTaste();
@@ -928,18 +925,7 @@ async function sichern(ids){
     toast('Danke fürs Teilen! '+(n>=5?'Du hast '+n+' Fotos geteilt – danke, Foto-Botschafter ⭐':'Das war dein '+n+'. geteiltes Foto.'));
   }
 }
-// Export für Vogelzählungen (CSV und JSON), dazu Besucher wie das Eichhörnchen
-let besucher=[];try{besucher=JSON.parse(localStorage.getItem('vogelbuch-besucher'))||[]}catch(e){}
-try{const alt=JSON.parse(localStorage.getItem('vogelbuch-eichhoernchen'))||[];if(alt.length){besucher.push(...alt.map(z=>({art:'Eichhörnchen',zeit:z})));localStorage.setItem('vogelbuch-besucher',JSON.stringify(besucher));localStorage.removeItem('vogelbuch-eichhoernchen')}}catch(e){}
-const BESUCHER={'Eichhörnchen':'Sciurus vulgaris','Maus':'Muridae','Katze':'Felis catus'};
-function beobachtungen(){
-  const zeilen=Object.entries(meta).filter(([id,m])=>m.art&&fotos.has(+id)).map(([id,m])=>{
-    const a=ARTEN.find(x=>x[0]===m.art),t=new Date(+id);
-    return {zeit:t.toISOString(),art:m.art,wissenschaftlich:a?a[1]:'',anzahl:1,bestimmung:m.hand?'von Hand':(m.p?'KI':''),sicherheit_prozent:m.hand?'':(m.p??''),kategorie:'Vogel'};
-  });
-  for(const b of besucher)zeilen.push({zeit:b.zeit,art:b.art,wissenschaftlich:BESUCHER[b.art]||'',anzahl:1,bestimmung:'von Hand',sicherheit_prozent:'',kategorie:'Säugetier'});
-  return zeilen.sort((a,b)=>a.zeit<b.zeit?-1:1);
-}
+// Artenhilfe und Missionen für seltene Gartenvögel.
 const MISSIONEN=[
   [1,'Wasserstelle','Stelle eine flache, saubere Wasserschale auf und wechsle das Wasser täglich.'],
   [1,'Wildes Eck','Lass in einer Gartenecke Laub, Reisig und Wildkräuter liegen. Das ist Futter und Versteck.'],
@@ -965,24 +951,6 @@ function artenhilfe(gefunden,stufe){
     li.append(cb,t);liste.append(li);
   }
   box.replaceChildren(kopf,text,liste);
-}
-function exportiere(format){
-  const z=beobachtungen();if(!z.length)return toast('Noch keine Beobachtungen zum Exportieren.');
-  let inhalt,typ,name;
-  if(format==='json'){inhalt=JSON.stringify({quelle:'Vogelbuch',erstellt:new Date().toISOString(),beobachtungen:z},null,1);typ='application/json';name='vogelbuch-beobachtungen.json'}
-  else{const k=Object.keys(z[0]);inhalt='\ufeff'+[k.join(';'),...z.map(r=>k.map(c=>'"'+String(r[c]).replace(/"/g,'""')+'"').join(';'))].join('\n');typ='text/csv';name='vogelbuch-beobachtungen.csv'}
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([inhalt],{type:typ+';charset=utf-8'}));a.download=name;a.click();
-}
-{
-  const sd=[...document.querySelectorAll('details.hilfeeintrag')].find(d=>d.textContent.includes('Sicherung & Gerätewechsel'));
-  const neu=(titel,html)=>{const d=document.createElement('details');d.className='hilfeeintrag';d.innerHTML='<summary><span aria-hidden="true">'+titel[0]+'</span><span><strong>'+titel[1]+'</strong><small>'+titel[2]+'</small></span></summary><div class="hilfetext">'+html+'</div>';return d};
-  const zaehl=neu(['📊','Zählung & Export','Beobachtungen für Vogelzählungen'],'<p>Exportiert Art, Zeit, Anzahl und Sicherheit deiner Beobachtungen, zum Beispiel für Zählaktionen oder eigene Auswertungen.</p><p><button type="button" id="expCsv">Als CSV speichern</button> <button type="button" id="expJson">Als JSON speichern</button></p>');
-  const eich=neu(['🐿️','Besucher notieren','Eichhörnchen, Maus und Katze'],'<p>Diese Besucher erkennt die App nicht von selbst. Notiere sie hier mit einem Tipp, getrennt von deinen Vogelzahlen.</p><p class="besucher-tasten"><button type="button" data-besucher="Eichhörnchen">Eichhörnchen +1</button> <button type="button" data-besucher="Maus">Maus +1</button> <button type="button" data-besucher="Katze">Katze +1</button></p><p id="eichAnzahl"></p>');
-  const recht=neu(['🔒','Datenschutz & Rechtliches','Kurz und verständlich'],'<p>Fotos, Notizen und Beobachtungen bleiben in diesem Browser auf deinem Gerät. Es gibt kein Konto, keine Werbung und kein Tracking.</p><p>Beim ersten Laden der Erkennung werden Programmteile (jsDelivr) und das Modell (Hugging Face) heruntergeladen. Dabei sieht der jeweilige Anbieter deine IP-Adresse. Die Seite selbst liegt bei GitHub Pages. Aktivierst du ntfy, wird der Artname über ntfy.sh gesendet. Ein Standort wird nur auf Wunsch, grob gerundet und nicht an einen Kartendienst gespeichert.</p><p>Bitte richte die Kamera nur auf dein eigenes Grundstück, nicht auf Nachbarn, Wege oder Personen. Fotos mit Menschen teilst du nicht ohne deren Einverständnis. Fundorte seltener Arten bitte nicht öffentlich posten.</p><p>Dies ist eine allgemeine Information und keine Rechtsberatung.</p>');
-  (sd||document.querySelector('.hilfeeintrag:last-of-type')).after(zaehl,eich,recht);
-  const zeigeE=()=>{const e=document.getElementById('eichAnzahl');if(e)e.textContent=Object.keys(BESUCHER).map(n=>n+': '+besucher.filter(b=>b.art===n).length+'×').join(' · ')};zeigeE();
-  document.getElementById('expCsv').onclick=()=>exportiere('csv');document.getElementById('expJson').onclick=()=>exportiere('json');
-  document.querySelectorAll('[data-besucher]').forEach(b=>b.onclick=()=>{besucher.push({art:b.dataset.besucher,zeit:new Date().toISOString()});try{localStorage.setItem('vogelbuch-besucher',JSON.stringify(besucher))}catch(e){}zeigeE();toast(b.dataset.besucher+' notiert.')});
 }
 const zu=()=>$('#gross').close();
 $('#gross').addEventListener('close',()=>{offen=undefined;$('#inhalt').replaceChildren()});
@@ -1284,23 +1252,10 @@ function album(){
   }));
   {const jetzt=new Date();$('#monatsstand').textContent=besuche.filter(b=>{const t=new Date(b[0]);return t.getMonth()===jetzt.getMonth()&&t.getFullYear()===jetzt.getFullYear()}).length}
   sammelbuch.aktualisiere(daten,besuche.length,ab);
-  const vorschau=$('#abzeichenVorschau');
-  vorschau.replaceChildren(...ab.filter(([,verdient])=>verdient).slice(0,5).map(([name])=>{const badge=document.createElement('div');badge.className='abzeichen-chip';const rund=document.createElement('span');rund.className='abzeichen-rund';rund.setAttribute('aria-hidden','true');rund.textContent='✦';const label=document.createElement('span');label.textContent=name;badge.append(rund,label);return badge}));
-  if(!vorschau.childElementCount){const leer=document.createElement('p');leer.className='badge-leer';leer.textContent='Dein erstes Abzeichen wartet auf deine erste Entdeckung.';vorschau.append(leer)}
-  $('#profilArten').textContent=gefunden.length;
-  $('#profilArtenKurz').textContent=gefunden.length;
-  $('#profilFortschritt').max=ARTEN.length;
-  $('#profilFortschritt').value=gefunden.length;
-  $('#profilFortschritt').setAttribute('aria-valuetext',`${gefunden.length} von ${ARTEN.length} Arten entdeckt`);
-  $('#profilBesuche').textContent=besuche.length;
-  $('#profilFotos').textContent=fotos.size;
   const fundorte=da.map(([id,m])=>({id,ort:(m.ort||'').trim(),lat:Number(m.lat),lon:Number(m.lon)})).filter(p=>p.ort||Number.isFinite(p.lat)&&Number.isFinite(p.lon));
   const gruppiert=new Map();
   fundorte.forEach(p=>{const key=p.ort||`${p.lat.toFixed(2)}, ${p.lon.toFixed(2)}`;const g=gruppiert.get(key)||{name:key,count:0,lat:p.lat,lon:p.lon};g.count++;gruppiert.set(key,g)});
-  const orter=[...gruppiert.values()];$('#profilOrte').textContent=orter.length;
-  const naechsteArt=ARTEN.find(a=>!zahl(a[0]));
-  $('#profilSpruch').textContent=gefunden.length===0?'Jede Beobachtung zählt. Schau, wer als Nächstes vorbeikommt.':gefunden.length===ARTEN.length?'Du hast alle Arten gesammelt – was für eine tolle Entdeckungsreise!':`${gefunden.length} Arten sind schon Teil deiner Sammlung. Wer schaut heute noch vorbei?`;
-  $('#profilNaechsterSchritt').textContent=naechsteArt?`Dein nächster möglicher Neuzugang: ${naechsteArt[0]}. ${naechsteArt[7]}`:'Du hast alle Arten entdeckt. Halte weitere besondere Momente fest!';
+  const orter=[...gruppiert.values()];
   const letzteListe=$('#profilLetzte');
   const letzteBeobachtungen=[...besuche].reverse().slice(0,4);
   if(letzteBeobachtungen.length){
@@ -1325,7 +1280,6 @@ function album(){
   $('#fundortpunkte').replaceChildren(...orter.map((ort,index)=>{const kreis=document.createElementNS('http://www.w3.org/2000/svg','circle');kreis.setAttribute('class','kartenpunkt');kreis.setAttribute('r','9');const point=Number.isFinite(ort.lat)&&Number.isFinite(ort.lon)&&koordinaten.length>1?{x:36+(ort.lon-minLon)/(maxLon-minLon||1)*568,y:26+(maxLat-ort.lat)/(maxLat-minLat||1)*198}:{x:90+(index*83)%460,y:52+(index*59)%150};kreis.setAttribute('cx',String(point.x));kreis.setAttribute('cy',String(point.y));kreis.setAttribute('aria-label',`${ort.name}: ${ort.count} Funde`);return kreis}));
   $('#fundortliste').replaceChildren(...orter.slice(0,8).map(ort=>{const li=document.createElement('li');li.append(document.createElement('span'));li.lastChild.textContent=ort.name;const zahl=document.createElement('small');zahl.textContent=`${ort.count} ${ort.count===1?'Fund':'Funde'}`;li.append(zahl);return li}));
   filterAlbum();
-  const saison=new Date().getMonth();const tipp=saison<2||saison===11?'Im Winter helfen energiereiche Sonnenblumenkerne, geeignetes Fettfutter und täglich frisches, eisfreies Wasser.':saison<5?'Im Frühling sind heimische Blüten und ungestörte Hecken wertvoll. Bitte Nistplätze während der Brutzeit in Ruhe lassen.':saison<8?'Im Sommer hilft eine flache Wasserschale. Reinige sie täglich und stelle sie so auf, dass Katzen nicht unbemerkt herankommen.':'Im Herbst bieten stehen gelassene Samenstände und Laubhaufen Nahrung und Schutz.';const haeufig=[...gefunden].sort((a,b)=>zahl(b[0])-zahl(a[0]))[0];const fehlt=naechsteArt;$('#fuerdich').textContent=tipp+(haeufig?` Dein häufigster Gast bisher: ${haeufig[0]}. ${haeufig[7]}`:'')+(fehlt?` Wenn du magst, achte einmal auf ${fehlt[0]}: ${fehlt[4]}.`:'');
 }
 
 const FUTTERHAUS=new Set(['Kohlmeise','Blaumeise','Tannenmeise','Haubenmeise','Sumpfmeise','Weidenmeise','Buchfink','Grünfink','Stieglitz','Haussperling','Feldsperling','Kleiber','Buntspecht','Gimpel','Rotkehlchen','Amsel','Erlenzeisig','Bergfink','Kernbeißer','Heckenbraunelle','Eichelhäher','Girlitz','Bluthänfling'].map(n=>n.toLocaleLowerCase('de')));
