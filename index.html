@@ -18,6 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./album.css?v=20">
+<link rel="stylesheet" href="./familie.css?v=1">
 </head>
 <body>
 <svg class="symbole" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
@@ -271,7 +272,7 @@ Mehrere Futterstellen in verschiedener Höhe, Wasser und Sträucher als Deckung 
   <p class="rubrik"><span></span> Meilensteine</p><h2 id="abzeichentitel">Deine Abzeichen</h2>
   <ul id="abzeichen"></ul>
 </dialog>
-<script src="./album.js?v=28"></script>
+<script src="./album.js?v=29"></script>
 <script src="./vogeldetektor.js?v=2"></script>
 <script>
 const $=s=>document.querySelector(s);
@@ -912,8 +913,12 @@ async function mitWasserzeichen(blob){
   try{
     const bm=await createImageBitmap(blob),c=document.createElement('canvas');c.width=bm.width;c.height=bm.height;
     const x=c.getContext('2d');x.drawImage(bm,0,0);bm.close();
-    const g=Math.max(14,Math.round(c.width*0.018));x.font='600 '+g+'px system-ui,sans-serif';x.textAlign='right';x.textBaseline='bottom';
-    x.globalAlpha=.4;x.fillStyle='#000';x.fillText('Vogelbuch',c.width-g+1,c.height-g*.6+1);x.fillStyle='#fff';x.fillText('Vogelbuch',c.width-g,c.height-g*.6);
+    // kleines Vogel-Symbol unten rechts, dezent und doch schön
+    const g=Math.max(26,Math.round(Math.min(c.width,c.height)*0.05)),px=c.width-g*1.5,py=c.height-g*1.35,k=g/40;
+    x.save();x.translate(px,py);x.scale(k,k);x.globalAlpha=.5;x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=3*k;x.fillStyle='#fff';
+    x.fill(new Path2D('M2 25 L10 19 C8 11 14 5 22 6 C25 2 32 3 33 9 L40 10.5 L33 13 C33 22 25 29 15 28 C11 28 7 27 5 25 Z'));
+    x.shadowColor='transparent';x.globalAlpha=.55;x.strokeStyle='#5f7f68';x.lineWidth=1.6;x.beginPath();x.moveTo(13,19);x.quadraticCurveTo(20,25,28,19);x.stroke();
+    x.globalAlpha=.7;x.fillStyle='#4b3b2c';x.beginPath();x.arc(29.5,8.5,1.3,0,7);x.fill();x.restore();
     const neu=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));c.width=c.height=0;return neu||blob;
   }catch(e){return blob}
 }
@@ -930,14 +935,42 @@ async function sichern(ids){
   }
 }
 // Export für Vogelzählungen (CSV und JSON), dazu Besucher wie das Eichhörnchen
-let eichhoernchen=[];try{eichhoernchen=JSON.parse(localStorage.getItem('vogelbuch-eichhoernchen'))||[]}catch(e){}
+let besucher=[];try{besucher=JSON.parse(localStorage.getItem('vogelbuch-besucher'))||[]}catch(e){}
+try{const alt=JSON.parse(localStorage.getItem('vogelbuch-eichhoernchen'))||[];if(alt.length){besucher.push(...alt.map(z=>({art:'Eichhörnchen',zeit:z})));localStorage.setItem('vogelbuch-besucher',JSON.stringify(besucher));localStorage.removeItem('vogelbuch-eichhoernchen')}}catch(e){}
+const BESUCHER={'Eichhörnchen':'Sciurus vulgaris','Maus':'Muridae','Katze':'Felis catus'};
 function beobachtungen(){
   const zeilen=Object.entries(meta).filter(([id,m])=>m.art&&fotos.has(+id)).map(([id,m])=>{
     const a=ARTEN.find(x=>x[0]===m.art),t=new Date(+id);
     return {zeit:t.toISOString(),art:m.art,wissenschaftlich:a?a[1]:'',anzahl:1,bestimmung:m.hand?'von Hand':(m.p?'KI':''),sicherheit_prozent:m.hand?'':(m.p??''),kategorie:'Vogel'};
   });
-  for(const z of eichhoernchen)zeilen.push({zeit:z,art:'Eichhörnchen',wissenschaftlich:'Sciurus vulgaris',anzahl:1,bestimmung:'von Hand',sicherheit_prozent:'',kategorie:'Säugetier'});
+  for(const b of besucher)zeilen.push({zeit:b.zeit,art:b.art,wissenschaftlich:BESUCHER[b.art]||'',anzahl:1,bestimmung:'von Hand',sicherheit_prozent:'',kategorie:'Säugetier'});
   return zeilen.sort((a,b)=>a.zeit<b.zeit?-1:1);
+}
+const MISSIONEN=[
+  [1,'Wasserstelle','Stelle eine flache, saubere Wasserschale auf und wechsle das Wasser täglich.'],
+  [1,'Wildes Eck','Lass in einer Gartenecke Laub, Reisig und Wildkräuter liegen. Das ist Futter und Versteck.'],
+  [3,'Nisthilfe','Hänge einen passenden Nistkasten auf oder schaffe Brutplätze für Schwalben und Mauersegler.'],
+  [3,'Heimische Sträucher','Pflanze Holunder, Schlehe oder Weißdorn. Sie tragen Beeren und beherbergen viele Insekten.'],
+  [6,'Insektenfreundlich','Verzichte auf Gift im Garten. Insekten sind die wichtigste Nahrung für Jungvögel.'],
+  [6,'Mitzählen','Exportiere deine Beobachtungen und melde sie bei einer Zählaktion, zum Beispiel der Stunde der Gartenvögel.']];
+let erledigt={};try{erledigt=JSON.parse(localStorage.getItem('vogelbuch-missionen'))||{}}catch(e){}
+function artenhilfe(gefunden,stufe){
+  let box=document.getElementById('artenhilfe');
+  if(!box){const ziel=document.querySelector('.profilbereich');if(!ziel)return;box=document.createElement('section');box.id='artenhilfe';box.className='profilbereich artenhilfe';ziel.after(box)}
+  const rote=gefunden.filter(a=>ROTE_NRW[a[0]]&&ROTE_NRW[a[0]]!=='Vorwarnliste');
+  const kopf=document.createElement('div');kopf.className='profilbereich-kopf';
+  kopf.innerHTML='<div><p class="rubrik">Artenhilfe</p><h2>Gemeinsam für seltene Vögel</h2></div>';
+  const text=document.createElement('p');
+  text.textContent=rote.length?'Du hast '+rote.length+' Art'+(rote.length>1?'en':'')+' der Roten Liste NRW entdeckt: '+rote.map(a=>a[0]).join(', ')+'. Je mehr du sammelst, desto mehr Missionen schalten sich frei.':'Sobald du eine Art der Roten Liste NRW entdeckst, schalten sich hier Missionen frei, mit denen du konkret helfen kannst.';
+  const liste=document.createElement('ul');liste.className='missionen';
+  for(const[ab,titel,beschr]of MISSIONEN){
+    const li=document.createElement('li'),frei=stufe>=ab;li.className=frei?'frei':'gesperrt';
+    const cb=document.createElement('input');cb.type='checkbox';cb.disabled=!frei;cb.checked=!!erledigt[titel];cb.setAttribute('aria-label',titel);
+    cb.onchange=()=>{erledigt[titel]=cb.checked;try{localStorage.setItem('vogelbuch-missionen',JSON.stringify(erledigt))}catch(e){}if(cb.checked)toast('Danke! Das hilft den Vögeln wirklich.')};
+    const t=document.createElement('span');t.innerHTML='<strong></strong><small></small>';t.firstChild.textContent=titel;t.lastChild.textContent=frei?beschr:'Frei ab '+ab+' Rote-Liste-Art'+(ab>1?'en':'');
+    li.append(cb,t);liste.append(li);
+  }
+  box.replaceChildren(kopf,text,liste);
 }
 function exportiere(format){
   const z=beobachtungen();if(!z.length)return toast('Noch keine Beobachtungen zum Exportieren.');
@@ -950,12 +983,12 @@ function exportiere(format){
   const sd=[...document.querySelectorAll('details.hilfeeintrag')].find(d=>d.textContent.includes('Sicherung & Gerätewechsel'));
   const neu=(titel,html)=>{const d=document.createElement('details');d.className='hilfeeintrag';d.innerHTML='<summary><span aria-hidden="true">'+titel[0]+'</span><span><strong>'+titel[1]+'</strong><small>'+titel[2]+'</small></span></summary><div class="hilfetext">'+html+'</div>';return d};
   const zaehl=neu(['📊','Zählung & Export','Beobachtungen für Vogelzählungen'],'<p>Exportiert Art, Zeit, Anzahl und Sicherheit deiner Beobachtungen, zum Beispiel für Zählaktionen oder eigene Auswertungen.</p><p><button type="button" id="expCsv">Als CSV speichern</button> <button type="button" id="expJson">Als JSON speichern</button></p>');
-  const eich=neu(['🐿️','Eichhörnchen','Besucher von Hand notieren'],'<p>Eichhörnchen erkennt die App nicht von selbst. Notiere sie hier, getrennt von deinen Vogelzahlen.</p><p><button type="button" id="eichPlus">Eichhörnchen gesehen (+1)</button> <strong id="eichAnzahl"></strong></p>');
+  const eich=neu(['🐿️','Besucher notieren','Eichhörnchen, Maus und Katze'],'<p>Diese Besucher erkennt die App nicht von selbst. Notiere sie hier mit einem Tipp, getrennt von deinen Vogelzahlen.</p><p class="besucher-tasten"><button type="button" data-besucher="Eichhörnchen">Eichhörnchen +1</button> <button type="button" data-besucher="Maus">Maus +1</button> <button type="button" data-besucher="Katze">Katze +1</button></p><p id="eichAnzahl"></p>');
   const recht=neu(['🔒','Datenschutz & Rechtliches','Kurz und verständlich'],'<p>Fotos, Notizen und Beobachtungen bleiben in diesem Browser auf deinem Gerät. Es gibt kein Konto, keine Werbung und kein Tracking.</p><p>Beim ersten Laden der Erkennung werden Programmteile (jsDelivr) und das Modell (Hugging Face) heruntergeladen. Dabei sieht der jeweilige Anbieter deine IP-Adresse. Die Seite selbst liegt bei GitHub Pages. Aktivierst du ntfy, wird der Artname über ntfy.sh gesendet. Ein Standort wird nur auf Wunsch, grob gerundet und nicht an einen Kartendienst gespeichert.</p><p>Bitte richte die Kamera nur auf dein eigenes Grundstück, nicht auf Nachbarn, Wege oder Personen. Fotos mit Menschen teilst du nicht ohne deren Einverständnis. Fundorte seltener Arten bitte nicht öffentlich posten.</p><p>Dies ist eine allgemeine Information und keine Rechtsberatung.</p>');
   (sd||document.querySelector('.hilfeeintrag:last-of-type')).after(zaehl,eich,recht);
-  const zeigeE=()=>{const e=document.getElementById('eichAnzahl');if(e)e.textContent=eichhoernchen.length?eichhoernchen.length+'× notiert':''};zeigeE();
+  const zeigeE=()=>{const e=document.getElementById('eichAnzahl');if(e)e.textContent=Object.keys(BESUCHER).map(n=>n+': '+besucher.filter(b=>b.art===n).length+'×').join(' · ')};zeigeE();
   document.getElementById('expCsv').onclick=()=>exportiere('csv');document.getElementById('expJson').onclick=()=>exportiere('json');
-  document.getElementById('eichPlus').onclick=()=>{eichhoernchen.push(new Date().toISOString());try{localStorage.setItem('vogelbuch-eichhoernchen',JSON.stringify(eichhoernchen))}catch(e){}zeigeE();toast('Eichhörnchen notiert.')};
+  document.querySelectorAll('[data-besucher]').forEach(b=>b.onclick=()=>{besucher.push({art:b.dataset.besucher,zeit:new Date().toISOString()});try{localStorage.setItem('vogelbuch-besucher',JSON.stringify(besucher))}catch(e){}zeigeE();toast(b.dataset.besucher+' notiert.')});
 }
 const zu=()=>$('#gross').close();
 $('#gross').addEventListener('close',()=>{offen=undefined;$('#inhalt').replaceChildren()});
@@ -1234,7 +1267,9 @@ function album(){
   const heute=new Set(besuche.filter(b=>new Date(b[0]).toDateString()===new Date().toDateString()).map(b=>b[1])).size;
   $('#statistik').textContent=`${gefunden.length} von ${ARTEN.length} Arten · ${besuche.length} Besuche, ${woche} in 7 Tagen`+(top?` · aktivste Zeit ${top[0]} Uhr`:'');
   const monate=besuche.map(b=>new Date(b[0]).getMonth());
-  const ab=[['Erster Vogel',gefunden.length>=1],['10 Arten',gefunden.length>=10],['20 Arten',gefunden.length>=20],['5 Arten an einem Tag',heute>=5],['50 Besuche',besuche.length>=50],['Wintergast',monate.some(m=>m<2||m===11)],['Frühaufsteher (vor 8 Uhr)',besuche.some(b=>new Date(b[0]).getHours()<8)],...Object.keys(GRUPPEN).slice(0,-1).map(g=>[g+' komplett',ARTEN.filter(a=>gruppe(a[0])===g).every(a=>zahl(a[0]))])];
+  const roteAnzahl=gefunden.filter(a=>ROTE_NRW[a[0]]&&ROTE_NRW[a[0]]!=='Vorwarnliste').length;
+  artenhilfe(gefunden,roteAnzahl);
+  const ab=[['Erster Vogel',gefunden.length>=1],['10 Arten',gefunden.length>=10],['20 Arten',gefunden.length>=20],['5 Arten an einem Tag',heute>=5],['50 Besuche',besuche.length>=50],['Wintergast',monate.some(m=>m<2||m===11)],['Frühaufsteher (vor 8 Uhr)',besuche.some(b=>new Date(b[0]).getHours()<8)],['Rote-Liste-Entdecker (1 Art)',roteAnzahl>=1],['Artenhelfer (3 Rote-Liste-Arten)',roteAnzahl>=3],['Rote-Liste-Meister (6 Rote-Liste-Arten)',roteAnzahl>=6],['Seltener Gast (vom Aussterben bedroht)',gefunden.some(a=>ROTE_NRW[a[0]]==='vom Aussterben bedroht')],...Object.keys(GRUPPEN).slice(0,-1).map(g=>[g+' komplett',ARTEN.filter(a=>gruppe(a[0])===g).every(a=>zahl(a[0]))])];
   melden(gefunden.map(a=>a[0]));
   const daten=new Map(gefunden.map(([name])=>{
     const sichtungen=da.filter(([,eintrag])=>eintrag.art===name);
