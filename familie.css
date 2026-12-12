@@ -1,209 +1,50 @@
-/* Vogelbuch – ruhiges, warmes Design für erwachsene Naturbeobachter (Schritt 1) */
+/* Familienfreundliches Farb- und Formdesign: warm, freundlich, gut tippbar */
 :root {
   color-scheme: light;
-  --grund: #F7F4EC;        /* Papier */
-  --papier: #FFFDF8;       /* Karten */
-  --linie: #E5DFD2;
-  --tinte: #1F2421;
-  --dezent: #5E655E;
-  --wald: #2F5D50;         /* Hauptaktion */
-  --moos: #2F5D50;
-  --gold: #B86B2B;         /* Hinweis */
-  --gold-dunkel: #8D4F1B;
-  --terracotta: #B86B2B;
-  --radius: 16px;
-  --abstand: 12px;
-  --dauer: 200ms;
-  --anzeige: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-  --text: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --grund: #fff6df;
+  --papier: #fffdf6;
+  --tinte: #2f3b2d;
+  --wald: #3f7d4f;
+  --moos: #5a9a64;
+  --dezent: #66715f;
+  --linie: #ecdfbf;
+  --gold: #f2b632;
+  --gold-dunkel: #8a5a00;
+  --terracotta: #e0654f;
+  --anzeige: "Avenir Next Rounded", "SF Pro Rounded", ui-rounded, "Nunito", "Trebuchet MS", system-ui, sans-serif;
+  --text: ui-rounded, "Avenir Next", "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
-body { background: var(--grund); color: var(--tinte); font-family: var(--text); font-size: 16px; line-height: 1.5; }
-h1, h2, h3, .kartenfuss strong, .artenname { font-family: var(--anzeige); font-weight: 600; letter-spacing: 0; }
-.nur-lesegeraet { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-/* Zeiten und Zähler */
-#artenstand, #besuchstand, #monatsstand, #abzeichenstand, #seitenstand, .kartenfuss small, .listenkopf span { font-variant-numeric: tabular-nums; }
-/* Kopfzeile kompakt, ohne Werbetext */
-.kopf { position: sticky; top: 0; z-index: 20; background: var(--grund); border-bottom: 1px solid var(--linie); box-shadow: none; }
-.kopfzeile { min-height: 52px; padding-top: env(safe-area-inset-top, 0); }
-.marke small { display: none; }
-.marke span { font-family: var(--anzeige); font-size: 1.15rem; font-weight: 600; }
-#teilen span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-/* Bedienelemente */
-button, .knopf, .taste, .filter-pill, .tabbar-eintrag { min-height: 48px; border-radius: var(--radius); font-family: var(--text); font-weight: 600; transition: background var(--dauer) ease, border-color var(--dauer) ease, transform var(--dauer) ease; }
-.taste, button.haupt { background: var(--wald); color: #fff; border-color: var(--wald); }
-.taste.gold { background: var(--wald); color: #fff; }
-.filter-pill { background: var(--papier); border: 1px solid var(--linie); color: var(--tinte); }
-.filter-pill.aktiv, .filter-pill[aria-pressed="true"] { background: var(--wald); border-color: var(--wald); color: #fff; }
-.tabbar { background: var(--papier); border-top: 1px solid var(--linie); box-shadow: none; padding-bottom: env(safe-area-inset-bottom, 0); }
-.tabbar-eintrag { background: transparent; color: var(--dezent); }
-.tabbar-eintrag.aktiv, .tabbar-eintrag[aria-current="page"] { color: var(--wald); background: rgba(47, 93, 80, .1); }
-.tabbar-plus { background: var(--wald); color: #fff; border-radius: 50%; box-shadow: none; }
-/* Fortschritt: ruhiger Pokédex-Zähler */
-.fortschritt { background: var(--papier); border: 1px solid var(--linie); border-radius: var(--radius); box-shadow: none; padding: 14px 16px; display: grid; gap: 8px; }
-.fortschritt .plakette { display: none; }
-.fortschritt-arten .messwert strong { font-size: 1.6rem; font-family: var(--anzeige); }
-.monatszeile { margin: 0; color: var(--dezent); }
-.monatszeile b { color: var(--tinte); font-variant-numeric: tabular-nums; }
-progress { accent-color: var(--wald); }
-/* Album: zwei Spalten, 4:5-Bildboxen, kein Text über Fotos */
-.kartenraster { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--abstand); }
-.sammelkarte { display: flex; flex-direction: column; gap: 8px; padding: 8px 8px 12px; text-align: left; background: var(--papier); border: 1px solid var(--linie); border-radius: var(--radius); box-shadow: none; transition: border-color var(--dauer) ease, transform var(--dauer) ease; }
-.sammelkarte:active { transform: scale(.98); }
-.sammelkarte .kartenkopf { display: none; }
-.sammelkarte .kartenbild { display: block; aspect-ratio: 4 / 5; width: 100%; overflow: hidden; border-radius: 12px; background: var(--grund); }
-.sammelkarte .kartenbild img, .sammelkarte .kartenbild svg { width: 100%; height: 100%; object-fit: cover; display: block; }
-.sammelkarte .kartenfuss { display: grid; gap: 2px; padding: 0 4px; }
-.sammelkarte .kartenfuss small { color: var(--dezent); }
-.sammelkarte.verdeckt { background: transparent; border-style: dashed; }
-.sammelkarte.verdeckt .kartenbild { filter: grayscale(1) brightness(.35); opacity: .18; }
-.sammelkarte.verdeckt .kartenfuss strong { color: var(--dezent); }
-.sammelkarte[data-rote="ja"].entdeckt { border-color: var(--gold); }
-/* Bottom-Sheet statt Browser-Dialog */
-dialog.sheet { margin: auto 0 0; width: 100%; max-width: none; border: 0; border-radius: 20px 20px 0 0; padding: 20px 16px calc(20px + env(safe-area-inset-bottom, 0)); background: var(--papier); color: var(--tinte); }
-dialog.sheet::backdrop { background: rgba(31, 36, 33, .4); }
-dialog.sheet[open] { animation: sheet-hoch 220ms ease; }
-@keyframes sheet-hoch { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
-.sheet-tasten { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
-/* Rote Liste dezent */
-.rote-liste { color: var(--gold-dunkel); font-weight: 600; background: none; padding: 0; }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+body { background: var(--grund); color: var(--tinte); font-family: var(--text); font-size: 17px; line-height: 1.5; }
+h1, h2, h3, .rubrik { font-family: var(--anzeige); letter-spacing: 0; }
+button, .knopf, .tabbar-eintrag { min-height: 48px; border-radius: 18px; font-family: var(--text); font-weight: 700; }
+button:active { transform: scale(.97); }
+dialog { border-radius: 26px; }
+.sammelkarte, .profilbereich, .artenwissen-kachel, .hilfeeintrag, details { border-radius: 22px; }
+.sammelkarte.entdeckt { box-shadow: 0 3px 0 var(--linie), 0 8px 18px rgba(80, 60, 20, .12); background: var(--papier); }
+.sammelkarte.verdeckt { border: 2px dashed var(--linie); background: transparent; opacity: .85; }
+.sammelkarte[data-rote="ja"] { box-shadow: 0 0 0 3px var(--gold) inset, 0 8px 18px rgba(242, 182, 50, .28); }
+.rote-liste { display: inline-block; background: #ffe7a8; color: #6b4300; padding: 2px 10px; border-radius: 999px; font-size: .78rem; font-weight: 800; }
+.plakette { border-radius: 50%; box-shadow: 0 3px 0 rgba(0, 0, 0, .12); }
+.tabbar-eintrag { border-radius: 20px; }
+.tabbar-eintrag[aria-selected="true"], .tabbar-eintrag.aktiv { background: var(--wald); color: #fff; }
+.besucher-tasten button, .missionen li { border-radius: 16px; }
+.missionen { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 8px; }
+.missionen li { display: flex; gap: 12px; align-items: flex-start; background: var(--papier); border: 2px solid var(--linie); padding: 12px 14px; }
+.missionen li.frei { border-color: var(--moos); }
+.missionen li.gesperrt { opacity: .55; }
+.missionen input { width: 28px; height: 28px; flex: none; accent-color: var(--wald); }
+.missionen small { display: block; color: var(--dezent); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
-/* Ausgewählte Apple-Design-Prinzipien, angepasst an die vorhandenen Vogelbuch-Komponenten. */
-:root {
-  --rand: 16px;
-  --sektion: 24px;
-  --karte: 12px;
-  --buehne: #F7F4EC;
-  --kapsel: #EFEAE0;
-}
-h1, h2, h3, .kartenfuss strong, .artenname {
-  letter-spacing: -.015em;
-  font-optical-sizing: auto;
-}
-input, select, textarea { font-size: 16px; }
-.rahmen { width: min(560px, calc(100% - 2 * var(--rand))); }
-.app-screen:not([hidden]) {
-  display: grid;
-  align-content: start;
-  gap: var(--sektion);
-}
-.app-screen > * { margin: 0; min-width: 0; }
-.profilbereich {
-  padding: var(--karte);
-  background: var(--papier);
-  border: 1px solid var(--linie);
-  border-radius: var(--radius);
-  box-shadow: none;
-}
-/* Sofortiges, dezentes Feedback bei Berührung */
-button:not(.tabbar-eintrag):not(.tabbar-plus):not(.fotoknopf),
-.taste, .sammelkarte {
-  transition: transform 250ms cubic-bezier(.32, .72, 0, 1),
-    background var(--dauer) ease, border-color var(--dauer) ease, color var(--dauer) ease;
-}
-button:not(.tabbar-eintrag):not(.tabbar-plus):not(:disabled):active,
-.taste:active, .sammelkarte:active {
-  transform: scale(.97);
-  transition-duration: 100ms;
-}
-/* Kopfzeile liegt leicht über dem Inhalt, ohne harte Trennlinie */
-.kopf {
-  background: rgba(247, 244, 236, .82);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  backdrop-filter: blur(20px) saturate(180%);
-  border-bottom: 0;
-}
-.kopf::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 100%;
-  height: 10px;
-  background: linear-gradient(rgba(247, 244, 236, .85), transparent);
-  pointer-events: none;
-}
-@media (prefers-reduced-transparency: reduce) {
-  .kopf { background: var(--grund); -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .kopf::after { display: none; }
-}
-@media (prefers-contrast: more) {
-  .kopf { background: var(--grund); border-bottom: 1px solid var(--tinte); }
-  .detailbild, .faktenkachel, .detail-umschalter { border-color: var(--tinte); }
-}
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation: none !important;
-    transition: opacity 120ms ease, background-color 120ms ease,
-      border-color 120ms ease, color 120ms ease !important;
-  }
-  button:active, .taste:active, .sammelkarte:active { transform: none !important; }
-}
-/* Manuelle Wahl des Titelbilds in der geöffneten Vogelkarte */
+/* Titelbildwahl bleibt nutzbar */
 .detail-titelbild {
-  width: 100%;
-  min-height: 48px;
-  margin-top: var(--karte);
-  border: 1px solid var(--linie);
-  border-radius: var(--radius);
-  background: var(--papier);
-  color: var(--wald);
+  width: 100%; min-height: 48px; margin-top: 12px;
+  border: 1px solid #ecdfbf; border-radius: 18px;
+  background: #fffdf6; color: #3f7d4f;
 }
-.detail-titelbild[aria-pressed="true"] {
-  border-color: var(--wald);
-  background: rgba(47, 93, 80, .1);
-}
+.detail-titelbild[aria-pressed="true"] { border-color: #3f7d4f; background: rgba(63, 125, 79, .1); }
 .detail-titelbild[hidden] { display: none; }
-
-/* Warme Gartenfarben, klare Bedienung und bessere Lesbarkeit auf kleinen Displays */
-:root {
-  --grund: #F3EBDD;
-  --papier: #FFFCF5;
-  --linie: #DED2BE;
-  --tinte: #29352D;
-  --dezent: #59665B;
-  --wald: #355F48;
-  --moos: #55784E;
-  --gold: #B87336;
-  --gold-dunkel: #85501E;
-}
-body { background: linear-gradient(180deg, #F5EDDF 0%, var(--grund) 42rem); }
-.fortschritt {
-  background: linear-gradient(125deg, #FFFCF5, #F5E9D4);
-  border-color: #E1D2B9;
-  box-shadow: 0 8px 26px rgba(83, 67, 43, .08);
-}
-.fortschritt-arten .messwert strong { color: #355F48; }
-.fortschritt-abzeichen { color: #85501E; }
-.fortschritt .plakette { display: grid; color: #B87336; }
-button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible,
-.sammelkarte:focus-visible, .taste:focus-visible {
-  outline: 3px solid #B87336;
-  outline-offset: 3px;
-  box-shadow: 0 0 0 5px rgba(184, 115, 54, .18);
-}
-.kamera-fokuswahl { display: grid; gap: 7px; color: var(--wald); font-weight: 700; }
-.kamera-fokuswahl select {
-  width: 100%; min-height: 48px; padding: 10px 14px;
-  border: 1px solid #CBB99B; border-radius: 14px;
-  background: var(--papier); color: var(--tinte); font: inherit;
-}
-#fokushinweis { border-left: 3px solid var(--gold); padding: 8px 12px; background: #F8EFDF; border-radius: 0 12px 12px 0; }
-#sucher { touch-action: manipulation; cursor: crosshair; }
-.nabu-zeile {
-  margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--linie);
-  color: var(--dezent); font-size: .9rem;
-}
-.nabu-zeile a { color: var(--wald); font-weight: 650; text-underline-offset: 3px; }
-@media (max-width: 560px) {
-  .rahmen { width: min(100% - 24px, 560px); }
-  .app-screen:not([hidden]) { gap: 18px; }
-  .fortschritt { padding: 16px; }
-  .kamerapanel { border-radius: 20px; }
-  .kamerasteuerung { padding: 16px 14px; }
-  .kamerasteuerung .reihe { gap: 10px; }
-  .kamerasteuerung .reihe > button { flex: 1 1 140px; }
-  .kamerasteuerung label, .kamerasteuerung select { max-width: 100%; }
-  .sammlung { padding-inline: 0; }
-  .abschnittskopf { gap: 12px; }
+button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible {
+  outline: 3px solid #B86B2B; outline-offset: 3px;
+  box-shadow: 0 0 0 5px rgba(184, 107, 43, .18);
 }
