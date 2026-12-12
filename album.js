@@ -739,9 +739,10 @@ const sammelbuch = (() => {
     kopf.append(element('span', '', `#${nummer(id)}`), marke);
     const fuss = element('span', 'kartenfuss');
     const fotomenge = eintrag ? (eintrag.fotos?.length || (eintrag.foto ? 1 : 0)) : 0;
-    const fundtext = eintrag ? `${eintrag.besuche} ${eintrag.besuche === 1 ? 'Besuch' : 'Besuche'} · ${fotomenge ? `${fotomenge} ${fotomenge === 1 ? 'Foto' : 'Fotos'}` : 'noch kein Foto'}` : 'Noch zu entdecken';
+    const letzte = eintrag?.beobachtungen?.[0]?.datum || eintrag?.datum;
+    const fundtext = eintrag ? (letzte ? `Zuletzt ${new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'short' }).format(letzte)}` : 'Entdeckt') : 'Noch unentdeckt';
     fuss.append(element('strong', '', art[0]), element('small', '', fundtext));
-    if (ROTE_LISTE[art[0]]) { taste.dataset.rote = 'ja'; fuss.append(element('small', 'rote-liste', `${ROTE_LISTE[art[0]] === 'Vorwarnliste' ? 'Vorwarnliste NRW' : 'Rote Liste NRW · ' + ROTE_LISTE[art[0]]}`)); }
+    if (ROTE_LISTE[art[0]] && ROTE_LISTE[art[0]] !== 'Vorwarnliste') taste.dataset.rote = 'ja';
     taste.append(kopf, artbild(eintrag, art), fuss);
     return taste;
   }
