@@ -356,7 +356,7 @@ function meldeKameraschrage(event){
 }
 function meldeUnruhe(){
   const jetzt=Date.now();kameraWackeltBis=jetzt+1300;
-  if(jetzt-letzteStabilitaetswarnung>2500){letzteStabilitaetswarnung=jetzt;status('Kamera bewegt oder verrutscht – kurz ruhig und gerade ausrichten.');}
+  if(jetzt-letzteStabilitaetswarnung>2500){letzteStabilitaetswarnung=jetzt;status('Kamera bewegt sich – bei Bedarf kurz stabilisieren. Fotografieren geht weiter.');}
   aktualisiereFotoTaste();
 }
 function entferneStabilitaetssensoren(){
@@ -364,7 +364,7 @@ function entferneStabilitaetssensoren(){
   window.removeEventListener('deviceorientation',meldeKameraschrage);
   letzteSensorBewegung=null;orientierungsBasis=null;
 }
-function vogelAufnahmeBereit(){return !!(kameraErwuenscht&&aktiv&&vogelModell&&box&&vogelTreffer>=2&&Date.now()-letzteVogelSichtung<2400&&Date.now()>=kameraWackeltBis)}
+function vogelAufnahmeBereit(){return !!(kameraErwuenscht&&aktiv&&vogelModell&&box&&vogelTreffer>=2&&Date.now()-letzteVogelSichtung<2400)}
 function vogelImZielbereich(feld){
   const r=stand.futterBereich;if(!r)return true;
   const x=Math.max(0,Math.min(feld.x+feld.w,r.x+r.w)-Math.max(feld.x,r.x)),y=Math.max(0,Math.min(feld.y+feld.h,r.y+r.h)-Math.max(feld.y,r.y));
@@ -451,14 +451,14 @@ function aendereSonnenmodus(){
   $('#sonnenstatus').textContent='Bitte erlaube den Standort einmalig. Die gerundeten Koordinaten bleiben auf diesem Gerät.';
   navigator.geolocation.getCurrentPosition(position=>{
     stand.sonnenOrt={lat:Number(position.coords.latitude.toFixed(2)),lon:Number(position.coords.longitude.toFixed(2))};stand.sonnenmodus=true;merken();pruefeSonnenmodus();
-  },()=>{toggle.checked=false;stand.sonnenmodus=false;stand.sonnenOrt=null;merken();$('#sonnenstatus').textContent='Kein Standortzugriff. Sonnenzeitplan ausgeschaltet.';},{enableHighAccuracy:false,maximumAge:86400000,timeout:15000});
+  },()=>{toggle.checked=false;stand.sonnenmodus=false;stand.sonnenOrt=null;merken();$('#sonnenstatus').textContent='Kein Standortzugriff. Erlaube den Standort für diese Seite in den Browser-Einstellungen und aktiviere den Schalter erneut. Sonnenzeitplan ausgeschaltet.';},{enableHighAccuracy:false,maximumAge:86400000,timeout:15000});
 }
 $('#sonnenmodus').addEventListener('change',aendereSonnenmodus);
 if($('#sonnenmodus').checked&&!stand.sonnenOrt){$('#sonnenmodus').checked=false;stand.sonnenmodus=false;}
 setInterval(pruefeSonnenmodus,60000);if($('#sonnenmodus').checked)setTimeout(pruefeSonnenmodus,1200);
 function beobachteAkku(){
   const ausgabe=$('#energieStatus');
-  if(!navigator.getBattery){ausgabe.textContent='Akkustand kann dieser Browser nicht auslesen.';return}
+  if(!navigator.getBattery){ausgabe.textContent='Akkustand kann dieser Browser nicht auslesen. Kamera und Album funktionieren trotzdem.';return}
   navigator.getBattery().then(akku=>{
     const aktualisiere=()=>{
       const prozent=Math.round(akku.level*100);
@@ -467,7 +467,7 @@ function beobachteAkku(){
       if(!akku.charging&&prozent<=10&&kameraErwuenscht){ausgabe.textContent+=' Kamera zum Schutz des Akkus ausgeschaltet.';schalteKameraAus(true)}
     };
     aktualisiere();akku.addEventListener('levelchange',aktualisiere);akku.addEventListener('chargingchange',aktualisiere);
-  }).catch(()=>{ausgabe.textContent='Akkustand kann dieser Browser nicht auslesen.'});
+  }).catch(()=>{ausgabe.textContent='Akkustand kann dieser Browser nicht auslesen. Kamera und Album funktionieren trotzdem.'});
 }
 beobachteAkku();
 function zeigeFutterRahmen(){
@@ -692,7 +692,7 @@ function starteBesuch(){
 async function nehmeBesuchsbild(){
   if(!besuch||besuch.aufnahmeLaeuft||belegt||!video.videoWidth||!aktiv)return;
   const sitzung=besuch;if(sitzung.serie.length>=+$('#fotoAnzahl').value)return;
-  if(!vogelAufnahmeBereit()||Date.now()<kameraWackeltBis){sitzung.letzteAufnahme=Date.now();return}
+  if(!vogelAufnahmeBereit()){sitzung.letzteAufnahme=Date.now();return}
   sitzung.aufnahmeLaeuft=true;let scharfeNeue=0;
   try{
     for(let i=0;i<3&&sitzung.serie.length<+$('#fotoAnzahl').value;i++){
