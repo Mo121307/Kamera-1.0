@@ -491,7 +491,8 @@ const sammelbuch = (() => {
     const linie=(d,stroke='#685c48',width=1.2)=>add('path',{d,fill:'none',stroke,'stroke-width':String(width),'stroke-linecap':'round','stroke-linejoin':'round'});
     const fleck=(d,fill)=>add('path',{d,fill,stroke:'none'});
     const nummer=++illustrationsnummer,defs=document.createElementNS(svgNS,'defs');svg.prepend(defs);
-    const verlauf=(id,oben,mitte,unten)=>{const g=document.createElementNS(svgNS,'linearGradient');g.id=`v${nummer}-${id}`;g.setAttribute('x1','0');g.setAttribute('y1','0');g.setAttribute('x2','.7');g.setAttribute('y2','1');[[0,oben],[.52,mitte],[1,unten]].forEach(([offset,farbe])=>{const s=document.createElementNS(svgNS,'stop');s.setAttribute('offset',String(offset));s.setAttribute('stop-color',farbe);g.append(s)});defs.append(g);return `url(#${g.id})`};
+    const hell=(f,p)=>/^#[0-9a-f]{6}$/i.test(f)?'#'+[1,3,5].map(k=>Math.round(parseInt(f.slice(k,k+2),16)+(255-parseInt(f.slice(k,k+2),16))*p).toString(16).padStart(2,'0')).join(''):f;
+    const verlauf=(id,oben,mitte,unten)=>{const g=document.createElementNS(svgNS,'linearGradient');g.id=`v${nummer}-${id}`;g.setAttribute('x1','0');g.setAttribute('y1','0');g.setAttribute('x2','.7');g.setAttribute('y2','1');[[0,hell(mitte,.3)],[1,mitte]].forEach(([offset,farbe])=>{const s=document.createElementNS(svgNS,'stop');s.setAttribute('offset',String(offset));s.setAttribute('stop-color',farbe);g.append(s)});defs.append(g);return `url(#${g.id})`};
     const koerperton=verlauf('body','#fff8e9',koerper,fluegel),fluegelton=verlauf('wing',kopf,fluegel,koerper),brustton=verlauf('breast','#fffaf0',brust,koerper);
     // A soft wash and small botanical details make each card read like a field guide.
     add('ellipse',{cx:'119',cy:'82',rx:'96',ry:'64',fill:'#d9e3ce',opacity:'.42'});
@@ -510,6 +511,8 @@ const sammelbuch = (() => {
     linie(greif?'M77 99 Q102 74 133 78 M83 105 Q110 84 141 87 M91 110 Q117 94 148 96':'M83 100 Q103 82 126 82 M88 106 Q108 91 133 89 M96 111 Q116 99 139 96','#fff8e9',1.05);
     linie('M81 97 Q94 91 104 90 M87 103 Q99 98 110 97 M95 108 Q106 104 117 103',kopf,.8);
     linie('M70 101 Q56 111 38 122 M78 108 Q59 120 43 128',fluegel,1.05);
+    // Fine warm pencil marks add feather grain without creating a hard outline.
+    for(let i=0;i<8;i++){const x=92+i*5,y=94+(i%3)*3;linie(`M${x} ${y} q 8 -6 16 -7`,i%2?'#e7d8bc':'#7b6952',.55)}
     // Family-specific field marks retain the bird's identity even before it is discovered.
     if(['Haubenmeise','Seidenschwanz','Waldkauz'].includes(name))fleck('M132 54 Q139 34 151 47 L159 51 Q147 48 132 59 Z',akzent);
     if(['Feldlerche','Zaunkönig','Sommergoldhähnchen','Wintergoldhähnchen'].includes(name))fleck('M132 54 Q140 37 149 49 L159 53 Q147 50 132 60 Z',akzent);
@@ -623,7 +626,7 @@ const sammelbuch = (() => {
       fleck('M168 62 Q181 62 188 68 L168 73 Z',schnabel);
     add('circle',{cx:'159',cy:'59',r:'3.2',fill:'#f7f1df',opacity:'.88'});
     add('circle',{cx:'159.3',cy:'59',r:'2',fill:'#292923'});
-    add('circle',{cx:'159.9',cy:'58.35',r:'.65',fill:'#fff'});
+
     // Distinct tail shapes and plumage patterns.
     if(['Schwanzmeise'].includes(name))fleck('M76 103 L5 132 L72 112 Z',fluegel);
     if(name==='Fasan')fleck('M75 103 L9 143 L73 113 L31 154 L84 118 Z',fluegel);
@@ -708,8 +711,14 @@ const sammelbuch = (() => {
     return 'motiv-singvogel';
   }
 
-  // Rote Liste der Brutvögel Deutschlands, 6. Fassung 2020 (Ryslavy et al.); nur sicher belegte Einstufungen
-  const ROTE_LISTE = { 'Turteltaube': 'stark gefährdet', 'Braunkehlchen': 'stark gefährdet', 'Feldlerche': 'gefährdet', 'Mehlschwalbe': 'gefährdet', 'Star': 'gefährdet', 'Trauerschnäpper': 'gefährdet', 'Kleinspecht': 'gefährdet', 'Zaunammer': 'gefährdet', 'Sprosser': 'Vorwarnliste' };
+  // Rote Liste der Brutvogelarten Nordrhein-Westfalens, 7. Fassung (Stand Dezember 2021, Sudmann et al.)
+  const ROTE_LISTE = window.ROTE_NRW = {
+    'Turteltaube': 'vom Aussterben bedroht', 'Wendehals': 'vom Aussterben bedroht', 'Pirol': 'vom Aussterben bedroht', 'Braunkehlchen': 'vom Aussterben bedroht', 'Zaunammer': 'vom Aussterben bedroht', 'Grauammer': 'vom Aussterben bedroht',
+    'Lachmöwe': 'stark gefährdet', 'Tannenhäher': 'stark gefährdet', 'Wiesenpieper': 'stark gefährdet',
+    'Feldlerche': 'gefährdet', 'Teichhuhn': 'gefährdet', 'Rauchschwalbe': 'gefährdet', 'Waldschnepfe': 'gefährdet', 'Mehlschwalbe': 'gefährdet', 'Star': 'gefährdet', 'Habicht': 'gefährdet', 'Nachtigall': 'gefährdet', 'Feldsperling': 'gefährdet', 'Waldohreule': 'gefährdet', 'Baumpieper': 'gefährdet', 'Kleinspecht': 'gefährdet', 'Rohrammer': 'gefährdet',
+    'Zippammer': 'extrem selten',
+    'Türkentaube': 'Vorwarnliste', 'Turmfalke': 'Vorwarnliste', 'Neuntöter': 'Vorwarnliste', 'Wacholderdrossel': 'Vorwarnliste', 'Gartenrotschwanz': 'Vorwarnliste', 'Fitis': 'Vorwarnliste'
+  };
 
   function sammelkarte(karte, abschnitt) {
     const { art, id } = karte;
@@ -732,7 +741,7 @@ const sammelbuch = (() => {
     const fotomenge = eintrag ? (eintrag.fotos?.length || (eintrag.foto ? 1 : 0)) : 0;
     const fundtext = eintrag ? `${eintrag.besuche} ${eintrag.besuche === 1 ? 'Besuch' : 'Besuche'} · ${fotomenge ? `${fotomenge} ${fotomenge === 1 ? 'Foto' : 'Fotos'}` : 'noch kein Foto'}` : 'Noch zu entdecken';
     fuss.append(element('strong', '', art[0]), element('small', '', fundtext));
-    if (ROTE_LISTE[art[0]]) { taste.dataset.rote = 'ja'; fuss.append(element('small', 'rote-liste', `Rote Liste · ${ROTE_LISTE[art[0]]}`)); }
+    if (ROTE_LISTE[art[0]]) { taste.dataset.rote = 'ja'; fuss.append(element('small', 'rote-liste', `${ROTE_LISTE[art[0]] === 'Vorwarnliste' ? 'Vorwarnliste NRW' : 'Rote Liste NRW · ' + ROTE_LISTE[art[0]]}`)); }
     taste.append(kopf, artbild(eintrag, art), fuss);
     return taste;
   }
@@ -831,7 +840,7 @@ const sammelbuch = (() => {
     wissen.append(merkmal,tippKachel);
     if (ROTE_LISTE[name]) {
       const rote = element('article', 'artenwissen-kachel'); rote.append(element('span', 'wissen-zeichen', '🚩'), element('div', '', undefined));
-      rote.lastChild.append(element('strong', '', `Rote Liste: ${ROTE_LISTE[name]}`), element('p', '', 'Einstufung der Brutvögel in Deutschland (2020). Deine Beobachtungen helfen bei Zählungen und Bestandsaufnahmen. Fundorte seltener Arten bitte nicht öffentlich posten.'));
+      rote.lastChild.append(element('strong', '', ROTE_LISTE[name] === 'Vorwarnliste' ? 'Vorwarnliste in NRW' : `Rote Liste NRW: ${ROTE_LISTE[name]}`), element('p', '', 'Einstufung der Brutvögel Nordrhein-Westfalens (Rote Liste 2021). Deine Beobachtungen helfen bei Zählungen. Fundorte seltener Arten bitte nicht öffentlich posten.'));
       wissen.append(rote);
     }
     inhalt.append(kennzeichen,fakten,wissen);
