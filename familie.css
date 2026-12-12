@@ -154,3 +154,56 @@ button:not(.tabbar-eintrag):not(.tabbar-plus):not(:disabled):active,
   background: rgba(47, 93, 80, .1);
 }
 .detail-titelbild[hidden] { display: none; }
+
+/* Warme Gartenfarben, klare Bedienung und bessere Lesbarkeit auf kleinen Displays */
+:root {
+  --grund: #F3EBDD;
+  --papier: #FFFCF5;
+  --linie: #DED2BE;
+  --tinte: #29352D;
+  --dezent: #59665B;
+  --wald: #355F48;
+  --moos: #55784E;
+  --gold: #B87336;
+  --gold-dunkel: #85501E;
+}
+body { background: linear-gradient(180deg, #F5EDDF 0%, var(--grund) 42rem); }
+.fortschritt {
+  background: linear-gradient(125deg, #FFFCF5, #F5E9D4);
+  border-color: #E1D2B9;
+  box-shadow: 0 8px 26px rgba(83, 67, 43, .08);
+}
+.fortschritt-arten .messwert strong { color: #355F48; }
+.fortschritt-abzeichen { color: #85501E; }
+.fortschritt .plakette { display: grid; color: #B87336; }
+button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible,
+.sammelkarte:focus-visible, .taste:focus-visible {
+  outline: 3px solid #B87336;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px rgba(184, 115, 54, .18);
+}
+.kamera-fokuswahl { display: grid; gap: 7px; color: var(--wald); font-weight: 700; }
+.kamera-fokuswahl select {
+  width: 100%; min-height: 48px; padding: 10px 14px;
+  border: 1px solid #CBB99B; border-radius: 14px;
+  background: var(--papier); color: var(--tinte); font: inherit;
+}
+#fokushinweis { border-left: 3px solid var(--gold); padding: 8px 12px; background: #F8EFDF; border-radius: 0 12px 12px 0; }
+#sucher { touch-action: manipulation; cursor: crosshair; }
+.nabu-zeile {
+  margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--linie);
+  color: var(--dezent); font-size: .9rem;
+}
+.nabu-zeile a { color: var(--wald); font-weight: 650; text-underline-offset: 3px; }
+@media (max-width: 560px) {
+  .rahmen { width: min(100% - 24px, 560px); }
+  .app-screen:not([hidden]) { gap: 18px; }
+  .fortschritt { padding: 16px; }
+  .kamerapanel { border-radius: 20px; }
+  .kamerasteuerung { padding: 16px 14px; }
+  .kamerasteuerung .reihe { gap: 10px; }
+  .kamerasteuerung .reihe > button { flex: 1 1 140px; }
+  .kamerasteuerung label, .kamerasteuerung select { max-width: 100%; }
+  .sammlung { padding-inline: 0; }
+  .abschnittskopf { gap: 12px; }
+}
