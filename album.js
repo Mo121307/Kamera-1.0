@@ -708,6 +708,9 @@ const sammelbuch = (() => {
     return 'motiv-singvogel';
   }
 
+  // Rote Liste der Brutvögel Deutschlands, 6. Fassung 2020 (Ryslavy et al.); nur sicher belegte Einstufungen
+  const ROTE_LISTE = { 'Turteltaube': 'stark gefährdet', 'Braunkehlchen': 'stark gefährdet', 'Feldlerche': 'gefährdet', 'Mehlschwalbe': 'gefährdet', 'Star': 'gefährdet', 'Trauerschnäpper': 'gefährdet', 'Kleinspecht': 'gefährdet', 'Zaunammer': 'gefährdet', 'Sprosser': 'Vorwarnliste' };
+
   function sammelkarte(karte, abschnitt) {
     const { art, id } = karte;
     const eintrag = daten.get(art[0]);
@@ -729,6 +732,7 @@ const sammelbuch = (() => {
     const fotomenge = eintrag ? (eintrag.fotos?.length || (eintrag.foto ? 1 : 0)) : 0;
     const fundtext = eintrag ? `${eintrag.besuche} ${eintrag.besuche === 1 ? 'Besuch' : 'Besuche'} · ${fotomenge ? `${fotomenge} ${fotomenge === 1 ? 'Foto' : 'Fotos'}` : 'noch kein Foto'}` : 'Noch zu entdecken';
     fuss.append(element('strong', '', art[0]), element('small', '', fundtext));
+    if (ROTE_LISTE[art[0]]) { taste.dataset.rote = 'ja'; fuss.append(element('small', 'rote-liste', `Rote Liste · ${ROTE_LISTE[art[0]]}`)); }
     taste.append(kopf, artbild(eintrag, art), fuss);
     return taste;
   }
@@ -825,6 +829,11 @@ const sammelbuch = (() => {
     const tippKachel=element('article','artenwissen-kachel');tippKachel.append(element('span','wissen-zeichen','🌱'),element('div','',undefined));
     tippKachel.lastChild.append(element('strong','','So kannst du helfen'),element('p','',tipp));
     wissen.append(merkmal,tippKachel);
+    if (ROTE_LISTE[name]) {
+      const rote = element('article', 'artenwissen-kachel'); rote.append(element('span', 'wissen-zeichen', '🚩'), element('div', '', undefined));
+      rote.lastChild.append(element('strong', '', `Rote Liste: ${ROTE_LISTE[name]}`), element('p', '', 'Einstufung der Brutvögel in Deutschland (2020). Deine Beobachtungen helfen bei Zählungen und Bestandsaufnahmen. Fundorte seltener Arten bitte nicht öffentlich posten.'));
+      wissen.append(rote);
+    }
     inhalt.append(kennzeichen,fakten,wissen);
     if (eintrag) {
       const anzahl=element('p','fundort-detail',`Schon ${eintrag.besuche} ${eintrag.besuche===1?'Mal':'Mal'} in deinem Album`);

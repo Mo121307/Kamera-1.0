@@ -875,3 +875,7 @@ dialog::backdrop { background: #17231ccc; backdrop-filter: blur(3px); }
 .energiehinweis p { margin: 5px 0; }
 .energiehinweis strong { color: var(--tinte); }
 #sonnenstatus, #futterStatus { font-size: 13px; color: var(--dezent); }
+
+.rote-liste { color: #a4442f; font-weight: 700; }
+.sammelkarte[data-rote="ja"] { box-shadow: 0 0 0 2px #d9a441 inset; }
+#toast { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); max-width: 90vw; background: #2f3b2c; color: #fff; padding: 12px 18px; border-radius: 14px; z-index: 50; text-align: center; }

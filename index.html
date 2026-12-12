@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./album.css?v=19">
+<link rel="stylesheet" href="./album.css?v=20">
 </head>
 <body>
 <svg class="symbole" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
@@ -271,7 +271,7 @@ Mehrere Futterstellen in verschiedener Höhe, Wasser und Sträucher als Deckung 
   <p class="rubrik"><span></span> Meilensteine</p><h2 id="abzeichentitel">Deine Abzeichen</h2>
   <ul id="abzeichen"></ul>
 </dialog>
-<script src="./album.js?v=27"></script>
+<script src="./album.js?v=28"></script>
 <script src="./vogeldetektor.js?v=2"></script>
 <script>
 const $=s=>document.querySelector(s);
@@ -902,11 +902,60 @@ function aktualisiereArchiv(){
   $('#aufnahmeleer').hidden=fotos.size>0;
   $('#sichern').disabled=!fotos.size;
 }
+function toast(text){
+  let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');document.body.append(t)}
+  t.textContent=text;t.hidden=false;clearTimeout(t.zeit);t.zeit=setTimeout(()=>t.hidden=true,4500);
+}
+// Dezentes Mini-Wasserzeichen für geteilte und gesicherte Fotos
+async function mitWasserzeichen(blob){
+  if(!blob.type.startsWith('image'))return blob;
+  try{
+    const bm=await createImageBitmap(blob),c=document.createElement('canvas');c.width=bm.width;c.height=bm.height;
+    const x=c.getContext('2d');x.drawImage(bm,0,0);bm.close();
+    const g=Math.max(14,Math.round(c.width*0.018));x.font='600 '+g+'px system-ui,sans-serif';x.textAlign='right';x.textBaseline='bottom';
+    x.globalAlpha=.4;x.fillStyle='#000';x.fillText('Vogelbuch',c.width-g+1,c.height-g*.6+1);x.fillStyle='#fff';x.fillText('Vogelbuch',c.width-g,c.height-g*.6);
+    const neu=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));c.width=c.height=0;return neu||blob;
+  }catch(e){return blob}
+}
 async function sichern(ids){
-  const dateien=ids.map(id=>{const b=fotos.get(id).blob;return new File([b],'vogel-'+id+'.'+endung(b),{type:b.type})});
+  const dateien=[];
+  for(const id of ids){const b=await mitWasserzeichen(fotos.get(id).blob);dateien.push(new File([b],'vogel-'+id+'.'+endung(b),{type:b.type}))}
   if(!dateien.length)return;
-  if(navigator.canShare?.({files:dateien})){try{await navigator.share({files:dateien})}catch(e){}}
-  else for(const d of dateien){const a=document.createElement('a');a.href=URL.createObjectURL(d);a.download=d.name;a.click()}
+  let geteilt=false;
+  if(navigator.canShare?.({files:dateien})){try{await navigator.share({files:dateien});geteilt=true}catch(e){}}
+  else{for(const d of dateien){const a=document.createElement('a');a.href=URL.createObjectURL(d);a.download=d.name;a.click()}geteilt=true}
+  if(geteilt){
+    let n=0;try{n=+localStorage.getItem('vogelbuch-geteilt')||0;n+=dateien.length;localStorage.setItem('vogelbuch-geteilt',n)}catch(e){}
+    toast('Danke fürs Teilen! '+(n>=5?'Du hast '+n+' Fotos geteilt – danke, Foto-Botschafter ⭐':'Das war dein '+n+'. geteiltes Foto.'));
+  }
+}
+// Export für Vogelzählungen (CSV und JSON), dazu Besucher wie das Eichhörnchen
+let eichhoernchen=[];try{eichhoernchen=JSON.parse(localStorage.getItem('vogelbuch-eichhoernchen'))||[]}catch(e){}
+function beobachtungen(){
+  const zeilen=Object.entries(meta).filter(([id,m])=>m.art&&fotos.has(+id)).map(([id,m])=>{
+    const a=ARTEN.find(x=>x[0]===m.art),t=new Date(+id);
+    return {zeit:t.toISOString(),art:m.art,wissenschaftlich:a?a[1]:'',anzahl:1,bestimmung:m.hand?'von Hand':(m.p?'KI':''),sicherheit_prozent:m.hand?'':(m.p??''),kategorie:'Vogel'};
+  });
+  for(const z of eichhoernchen)zeilen.push({zeit:z,art:'Eichhörnchen',wissenschaftlich:'Sciurus vulgaris',anzahl:1,bestimmung:'von Hand',sicherheit_prozent:'',kategorie:'Säugetier'});
+  return zeilen.sort((a,b)=>a.zeit<b.zeit?-1:1);
+}
+function exportiere(format){
+  const z=beobachtungen();if(!z.length)return toast('Noch keine Beobachtungen zum Exportieren.');
+  let inhalt,typ,name;
+  if(format==='json'){inhalt=JSON.stringify({quelle:'Vogelbuch',erstellt:new Date().toISOString(),beobachtungen:z},null,1);typ='application/json';name='vogelbuch-beobachtungen.json'}
+  else{const k=Object.keys(z[0]);inhalt='\ufeff'+[k.join(';'),...z.map(r=>k.map(c=>'"'+String(r[c]).replace(/"/g,'""')+'"').join(';'))].join('\n');typ='text/csv';name='vogelbuch-beobachtungen.csv'}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([inhalt],{type:typ+';charset=utf-8'}));a.download=name;a.click();
+}
+{
+  const sd=[...document.querySelectorAll('details.hilfeeintrag')].find(d=>d.textContent.includes('Sicherung & Gerätewechsel'));
+  const neu=(titel,html)=>{const d=document.createElement('details');d.className='hilfeeintrag';d.innerHTML='<summary><span aria-hidden="true">'+titel[0]+'</span><span><strong>'+titel[1]+'</strong><small>'+titel[2]+'</small></span></summary><div class="hilfetext">'+html+'</div>';return d};
+  const zaehl=neu(['📊','Zählung & Export','Beobachtungen für Vogelzählungen'],'<p>Exportiert Art, Zeit, Anzahl und Sicherheit deiner Beobachtungen, zum Beispiel für Zählaktionen oder eigene Auswertungen.</p><p><button type="button" id="expCsv">Als CSV speichern</button> <button type="button" id="expJson">Als JSON speichern</button></p>');
+  const eich=neu(['🐿️','Eichhörnchen','Besucher von Hand notieren'],'<p>Eichhörnchen erkennt die App nicht von selbst. Notiere sie hier, getrennt von deinen Vogelzahlen.</p><p><button type="button" id="eichPlus">Eichhörnchen gesehen (+1)</button> <strong id="eichAnzahl"></strong></p>');
+  const recht=neu(['🔒','Datenschutz & Rechtliches','Kurz und verständlich'],'<p>Fotos, Notizen und Beobachtungen bleiben in diesem Browser auf deinem Gerät. Es gibt kein Konto, keine Werbung und kein Tracking.</p><p>Beim ersten Laden der Erkennung werden Programmteile (jsDelivr) und das Modell (Hugging Face) heruntergeladen. Dabei sieht der jeweilige Anbieter deine IP-Adresse. Die Seite selbst liegt bei GitHub Pages. Aktivierst du ntfy, wird der Artname über ntfy.sh gesendet. Ein Standort wird nur auf Wunsch, grob gerundet und nicht an einen Kartendienst gespeichert.</p><p>Bitte richte die Kamera nur auf dein eigenes Grundstück, nicht auf Nachbarn, Wege oder Personen. Fotos mit Menschen teilst du nicht ohne deren Einverständnis. Fundorte seltener Arten bitte nicht öffentlich posten.</p><p>Dies ist eine allgemeine Information und keine Rechtsberatung.</p>');
+  (sd||document.querySelector('.hilfeeintrag:last-of-type')).after(zaehl,eich,recht);
+  const zeigeE=()=>{const e=document.getElementById('eichAnzahl');if(e)e.textContent=eichhoernchen.length?eichhoernchen.length+'× notiert':''};zeigeE();
+  document.getElementById('expCsv').onclick=()=>exportiere('csv');document.getElementById('expJson').onclick=()=>exportiere('json');
+  document.getElementById('eichPlus').onclick=()=>{eichhoernchen.push(new Date().toISOString());try{localStorage.setItem('vogelbuch-eichhoernchen',JSON.stringify(eichhoernchen))}catch(e){}zeigeE();toast('Eichhörnchen notiert.')};
 }
 const zu=()=>$('#gross').close();
 $('#gross').addEventListener('close',()=>{offen=undefined;$('#inhalt').replaceChildren()});
