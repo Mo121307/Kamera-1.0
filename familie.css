@@ -67,3 +67,75 @@ dialog.sheet[open] { animation: sheet-hoch 220ms ease; }
 /* Rote Liste dezent */
 .rote-liste { color: var(--gold-dunkel); font-weight: 600; background: none; padding: 0; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+
+/* Ausgewählte Apple-Design-Prinzipien, angepasst an die vorhandenen Vogelbuch-Komponenten. */
+:root {
+  --rand: 16px;
+  --sektion: 24px;
+  --karte: 12px;
+  --buehne: #F7F4EC;
+  --kapsel: #EFEAE0;
+}
+h1, h2, h3, .kartenfuss strong, .artenname {
+  letter-spacing: -.015em;
+  font-optical-sizing: auto;
+}
+input, select, textarea { font-size: 16px; }
+.rahmen { width: min(560px, calc(100% - 2 * var(--rand))); }
+.app-screen:not([hidden]) {
+  display: grid;
+  align-content: start;
+  gap: var(--sektion);
+}
+.app-screen > * { margin: 0; min-width: 0; }
+.profilbereich {
+  padding: var(--karte);
+  background: var(--papier);
+  border: 1px solid var(--linie);
+  border-radius: var(--radius);
+  box-shadow: none;
+}
+/* Sofortiges, dezentes Feedback bei Berührung */
+button:not(.tabbar-eintrag):not(.tabbar-plus):not(.fotoknopf),
+.taste, .sammelkarte {
+  transition: transform 250ms cubic-bezier(.32, .72, 0, 1),
+    background var(--dauer) ease, border-color var(--dauer) ease, color var(--dauer) ease;
+}
+button:not(.tabbar-eintrag):not(.tabbar-plus):not(:disabled):active,
+.taste:active, .sammelkarte:active {
+  transform: scale(.97);
+  transition-duration: 100ms;
+}
+/* Kopfzeile liegt leicht über dem Inhalt, ohne harte Trennlinie */
+.kopf {
+  background: rgba(247, 244, 236, .82);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 0;
+}
+.kopf::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 10px;
+  background: linear-gradient(rgba(247, 244, 236, .85), transparent);
+  pointer-events: none;
+}
+@media (prefers-reduced-transparency: reduce) {
+  .kopf { background: var(--grund); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .kopf::after { display: none; }
+}
+@media (prefers-contrast: more) {
+  .kopf { background: var(--grund); border-bottom: 1px solid var(--tinte); }
+  .detailbild, .faktenkachel, .detail-umschalter { border-color: var(--tinte); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: opacity 120ms ease, background-color 120ms ease,
+      border-color 120ms ease, color 120ms ease !important;
+  }
+  button:active, .taste:active, .sammelkarte:active { transform: none !important; }
+}
