@@ -33,7 +33,10 @@ export async function ladeVogelerkennung(arten) {
     katalog.set(taxon, deutsch);
     katalog.set(taxon.split(' ').slice(0, 2).join(' '), deutsch);
   }
-  const zuArt = Array.from(namen, name => { const t = normalisiere(name); return katalog.get(t) || katalog.get(t.split(' ').slice(0, 2).join(' ')) || ''; });
+  // Nordamerikanische Verwandte stehen stellvertretend für europäische Arten, die das Modell nicht kennt (nur als unsicherer Vorschlag)
+  const ersatz = { 'poecile atricapillus': 'Sumpfmeise', 'poecile carolinensis': 'Sumpfmeise', 'baeolophus bicolor': 'Haubenmeise', 'certhia americana': 'Gartenbaumläufer', 'dryocopus pileatus': 'Schwarzspecht', 'picoides pubescens': 'Kleinspecht', 'nucifraga columbiana': 'Tannenhäher', 'scolopax minor': 'Waldschnepfe', 'icterus galbula': 'Pirol', 'anthus rubescens': 'Wiesenpieper', 'strix varia': 'Waldkauz' };
+  const katalogNamen = new Set(katalog.values());
+  const zuArt = Array.from(namen, name => { const t = normalisiere(name); if (ersatz[t] && katalogNamen.has(ersatz[t])) return ersatz[t]; return katalog.get(t) || katalog.get(t.split(' ').slice(0, 2).join(' ')) || ''; });
   if (katalog.has('curruca communis')) katalog.set('sylvia communis', katalog.get('curruca communis'));
   const eingabe = document.createElement('canvas');
   eingabe.width = eingabe.height = groesse;
