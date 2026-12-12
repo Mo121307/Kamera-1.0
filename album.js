@@ -103,6 +103,7 @@ const sammelbuch = (() => {
     for (const taste of document.querySelectorAll('[data-sichtung]')) taste.addEventListener('click', sichtungsdialogOeffnen);
     for (const taste of document.querySelectorAll('[data-schliessen]')) taste.addEventListener('click', () => schliesseDialog(taste.closest('dialog')));
     $('#abzeichentaste').addEventListener('click', () => $('#abzeichendialog').showModal());
+    $('#profilAbzeichenTaste')?.addEventListener('click', () => $('#abzeichendialog').showModal());
     $('#sichtungsformular').addEventListener('submit', event => {
       event.preventDefault();
       const name = $('#gesehen').value;
@@ -158,6 +159,8 @@ const sammelbuch = (() => {
     daten = neueDaten;
     $('#artenstand').textContent = `${daten.size} / ${ARTEN.length}`;
     $('#besuchstand').textContent = besuche;
+    const badgeStand = $('#abzeichenstand');
+    if (badgeStand) badgeStand.textContent = abzeichen.filter(([, verdient]) => verdient).length;
     $('#prozent').textContent = `${Math.round(daten.size / ARTEN.length * 100)} %`;
     const balken = $('#sammelfortschritt');
     balken.max = ARTEN.length;
