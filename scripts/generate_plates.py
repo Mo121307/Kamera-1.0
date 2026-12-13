@@ -61,7 +61,7 @@ def facets(image,mask,base,seed,count):
  ids=rng.choice(len(xs),min(count,len(xs)),replace=False)
  pts=[(0,0),(SIZE[0],0),(SIZE[0],SIZE[1]),(0,SIZE[1])]+[(int(xs[i]),int(ys[i])) for i in ids]
  try: tris=Delaunay(np.asarray(pts)).simplices
- except QhullError: image.paste(base,mask=mask); return
+ except QhullError: image.paste(rgb(base),mask=mask); return
  layer=Image.new("RGB",SIZE); d=ImageDraw.Draw(layer)
  palette=[shade(base,float(x)) for x in rng.uniform(-.17,.18,12)]
  for tri in tris:
