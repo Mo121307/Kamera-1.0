@@ -18,6 +18,10 @@ TEMPLATES={"song":([(105,260),(125,205),(190,178),(260,198),(300,245),(278,315),
 
 def load_species():
  html=(ROOT/"index.html").read_text(encoding="utf-8")
+ js=(ROOT/"album.js").read_text(encoding="utf-8")
+ palette_match=re.search(r"const\\s+federfarben\\s*=\\s*(\\{.*?\\});",js,re.S)
+ if not palette_match: raise ValueError("federfarben in album.js nicht gefunden")
+ species_colors=ast.literal_eval(palette_match.group(1))
  m=re.search(r"const\s+ARTEN\s*=\s*(\[.*?\]);",html,re.S)
  if not m: raise ValueError("ARTEN-Array in index.html nicht gefunden")
  rows=ast.literal_eval(m.group(1))
@@ -25,7 +29,7 @@ def load_species():
  for block in blocks: rows.extend(line.split("|") for line in block.splitlines() if line.strip())
  if len(rows)!=104: raise ValueError(f"Erwartet 104 Arten, gefunden {len(rows)}")
  if any(len(row)!=8 for row in rows): raise ValueError("ARTEN-Datensatz hat nicht 8 Felder")
- return rows
+ return rows, species_colors
 
 def habitat(text):
  s=text.lower()
@@ -115,10 +119,10 @@ def details(im,typ,palette,marks,name):
  else:
   d.line([p(180,320),p(180,360)],fill="#554533",width=5); d.line([p(180,360),p(160,370)],fill="#554533",width=4); d.line([p(180,360),p(198,370)],fill="#554533",width=4)
 
-def render(row):
+def render(row,species_colors):
  name,taxon,_,_,marks,habitat_text,_,_=row
  seed=sum((i+1)*ord(c) for i,c in enumerate(name)); bg=habitat(habitat_text); im=background(bg,seed); typ=kind(name,taxon,marks)
- colors=SPECIES.get(name,(bg[3],bg[4],bg[2],bg[1],bg[0])); masks=bird_masks(typ)
+ existing=species_colors.get(name)\n colors=SPECIES.get(name,((existing[0],existing[1],existing[2],existing[3],existing[5]) if existing else (bg[3],bg[4],bg[2],bg[1],bg[0]))); masks=bird_masks(typ)
  for i,(m,c) in enumerate(zip(masks,colors[:4])): facets(im,m,c,seed+i*37,145 if i==0 else 70)
  details(im,typ,colors,marks,name)
  d=ImageDraw.Draw(im); d.rectangle((12,12,527,662),outline=bg[3],width=5); d.rectangle((23,23,516,651),outline=bg[4],width=2)
@@ -135,7 +139,7 @@ def save(im,path):
 def main():
  ap=argparse.ArgumentParser(description=__doc__); g=ap.add_mutually_exclusive_group(required=True)
  g.add_argument("--preview",action="store_true"); g.add_argument("--all",action="store_true")
- ap.add_argument("--names",nargs="*"); args=ap.parse_args(); rows=load_species(); lookup={r[0]:r for r in rows}
+ ap.add_argument("--names",nargs="*"); args=ap.parse_args(); rows,species_colors=load_species(); lookup={r[0]:r for r in rows}
  names=args.names or PREVIEW
  if args.preview:
   missing=[n for n in names if n not in lookup]
@@ -144,7 +148,7 @@ def main():
  else: selected=rows
  OUT.mkdir(parents=True,exist_ok=True)
  for i,row in enumerate(selected,1):
-  path=OUT/(slug(row[0])+".png"); size=save(render(row),path)
+  path=OUT/(slug(row[0])+".png"); size=save(render(row,species_colors),path)
   print(f"{i:03d}/{len(selected):03d} {row[0]} {size/1024:.1f} KB")
  print(f"Fertig: {len(selected)} Tafeln, 1080 x 1350 px, textfrei.")
 if __name__=="__main__": main()
