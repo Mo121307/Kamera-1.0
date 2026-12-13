@@ -19,7 +19,7 @@ TEMPLATES={"song":([(105,260),(125,205),(190,178),(260,198),(300,245),(278,315),
 def load_species():
  html=(ROOT/"index.html").read_text(encoding="utf-8")
  js=(ROOT/"album.js").read_text(encoding="utf-8")
- palette_match=re.search(r"const\\s+federfarben\\s*=\\s*(\\{.*?\\});",js,re.S)
+ palette_match=re.search(r"const\s+federfarben\s*=\s*(\{.*?\});",js,re.S)
  if not palette_match: raise ValueError("federfarben in album.js nicht gefunden")
  species_colors=ast.literal_eval(palette_match.group(1))
  m=re.search(r"const\s+ARTEN\s*=\s*(\[.*?\]);",html,re.S)
@@ -122,7 +122,8 @@ def details(im,typ,palette,marks,name):
 def render(row,species_colors):
  name,taxon,_,_,marks,habitat_text,_,_=row
  seed=sum((i+1)*ord(c) for i,c in enumerate(name)); bg=habitat(habitat_text); im=background(bg,seed); typ=kind(name,taxon,marks)
- existing=species_colors.get(name)\n colors=SPECIES.get(name,((existing[0],existing[1],existing[2],existing[3],existing[5]) if existing else (bg[3],bg[4],bg[2],bg[1],bg[0]))); masks=bird_masks(typ)
+ existing=species_colors.get(name)
+ colors=SPECIES.get(name,((existing[0],existing[1],existing[2],existing[3],existing[5]) if existing else (bg[3],bg[4],bg[2],bg[1],bg[0]))); masks=bird_masks(typ)
  for i,(m,c) in enumerate(zip(masks,colors[:4])): facets(im,m,c,seed+i*37,145 if i==0 else 70)
  details(im,typ,colors,marks,name)
  d=ImageDraw.Draw(im); d.rectangle((12,12,527,662),outline=bg[3],width=5); d.rectangle((23,23,516,651),outline=bg[4],width=2)
