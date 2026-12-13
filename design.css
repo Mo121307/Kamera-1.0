@@ -236,7 +236,7 @@ progress::-webkit-progress-value, progress::-moz-progress-bar { background: var(
 .rote-liste { color: #854B37; }
 
 /* Lesbare, stabile Zeilen und Bedienelemente auf schmalen Displays. */
-.kopfzeile, .abschnittskopf, .listenknopf, .profilbereich-kopf { min-width: 0; }
+.kopfzeile, .abschnittskopf, .listenzeile, .profilbereich-kopf { min-width: 0; }
 .kopfzeile *, .abschnittskopf *, .kartenfuss *, .profilbereich * {
   overflow-wrap: anywhere;
 }
