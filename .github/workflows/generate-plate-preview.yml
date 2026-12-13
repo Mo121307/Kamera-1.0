@@ -1,0 +1,33 @@
+name: Vogeltafeln – Vorschau erzeugen
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@v4
+
+      - name: Python einrichten
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Bildbibliotheken installieren
+        run: python -m pip install --upgrade pip pillow numpy scipy
+
+      - name: Vier Vorschautafeln erzeugen
+        run: python scripts/generate_plates.py --preview
+
+      - name: Vorschau-Bilder bereitstellen
+        uses: actions/upload-artifact@v4
+        with:
+          name: vogeltafeln-vorschau
+          path: assets/plates/*.png
+          if-no-files-found: error
+          retention-days: 7
