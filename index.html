@@ -19,6 +19,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./album.css?v=20">
 <link rel="stylesheet" href="./familie.css?v=1">
+<link rel="stylesheet" href="./design.css?v=2">
 </head>
 <body>
 <svg class="symbole" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
@@ -189,6 +190,18 @@ Mehrere Futterstellen in verschiedener Höhe, Wasser und Sträucher als Deckung 
       <div class="profilbereich-kopf"><div><p class="rubrik">Eine kleine Idee für heute</p><h2 id="profilTippTitel">So wird dein Garten vogelfreundlich</h2></div><span class="tippzeichen" aria-hidden="true">🌱</span></div>
       <p id="fuerdich">Lass heimische Sträucher und Samenstände stehen. Sie bieten Nahrung und Schutz.</p>
     </section>
+    <section class="profilbereich vogelfreundlich" aria-labelledby="vogelfreundlichTitel">
+      <div class="profilbereich-kopf"><div><p class="rubrik">Gute Bedingungen schaffen</p><h2 id="vogelfreundlichTitel">Vogelfreundliche Taten</h2><p>Selbst eingetragene Maßnahmen zählen als Fortschritt – seltene Vogelbesuche werden nicht belohnt.</p></div></div>
+      <div class="schutzaktionen" id="schutzAktionen">
+        <button class="schutzaktion" type="button" data-vogelschutz="heimische-pflanzen" aria-pressed="false"><span class="schutzsymbol" aria-hidden="true">🌱</span><span><strong>Heimische Pflanzen erhalten</strong><small>Blüten, Beeren und Samenstände bieten Nahrung und Deckung.</small></span><span class="schutzstatus" aria-hidden="true">+</span></button>
+        <button class="schutzaktion" type="button" data-vogelschutz="pestizidfrei" aria-pressed="false"><span class="schutzsymbol" aria-hidden="true">🍃</span><span><strong>Auf Pestizide verzichten</strong><small>So bleiben Insekten als natürliche Nahrung erhalten.</small></span><span class="schutzstatus" aria-hidden="true">+</span></button>
+        <button class="schutzaktion" type="button" data-vogelschutz="wasserstelle" aria-pressed="false"><span class="schutzsymbol" aria-hidden="true">💧</span><span><strong>Wasserstelle sicher pflegen</strong><small>Flach aufstellen und täglich reinigen, damit sich keine Krankheitserreger verbreiten.</small></span><span class="schutzstatus" aria-hidden="true">+</span></button>
+        <button class="schutzaktion" type="button" data-vogelschutz="nistplaetze" aria-pressed="false"><span class="schutzsymbol" aria-hidden="true">🪺</span><span><strong>Nistplätze in Ruhe lassen</strong><small>Hecken und Brutplätze während der Brutzeit nicht stören.</small></span><span class="schutzstatus" aria-hidden="true">+</span></button>
+        <button class="schutzaktion" type="button" data-vogelschutz="fenster" aria-pressed="false"><span class="schutzsymbol" aria-hidden="true">🪟</span><span><strong>Fenster sichtbar machen</strong><small>Außen angebrachte Markierungen helfen, Kollisionen zu vermeiden.</small></span><span class="schutzstatus" aria-hidden="true">+</span></button>
+      </div>
+      <p class="schutzfortschritt" id="schutzFortschritt" role="status">0 von 5 Maßnahmen eingetragen</p>
+      <p class="schutzhinweis">Du verwaltest diese Häkchen selbst; sie bleiben nur in diesem Browser gespeichert.</p>
+    </section>
     <section class="vogelschutz" aria-labelledby="vogelschutzTitel">
       <div><p class="rubrik">Gemeinsam etwas bewirken</p><h2 id="vogelschutzTitel">Vogelschutz unterstützen</h2><p>Wenn du möchtest, kannst du den Vogelschutz beim NABU direkt unterstützen. Das Vogelbuch erhält keine Spende.</p></div>
       <a class="taste" href="https://www.nabu.de/spenden-und-mitglied-werden/spenden/spendenprojekte/spendenprojekt-vogelschutz" target="_blank" rel="noopener noreferrer">Zum NABU-Vogelschutz <svg class="icon" aria-hidden="true"><use href="#i-rechts"/></svg></a>
@@ -288,7 +301,7 @@ const $=s=>document.querySelector(s);
 const video=$('video'),status=t=>$('#status').textContent=t;
 let z={x:0,y:0,w:1,h:1},aktiv=false,belegt=false,vorher=null,treffer=0,db,sperre,box,kameraErwuenscht=false,naechsteArtprobe=0,fotoaufnahme=null,fotoAufloesung=null,letzteFokussierung=0,letzteZoomAnpassung=0,letzteBelichtungsAnpassung=0,kameraWackeltBis=0,letzteStabilitaetswarnung=0,letzteSensorBewegung=null,orientierungsBasis=null,futterMarkieren=false,letzteFutterWarnung=0;
 const MIN_SCHAERFE=18;
-let vogelModell=null,vogelModellLade=null,besuch=null,letzteVogelSichtung=0,vogelTreffer=0,letzteTrefferZeit=0,letzteArtenProbe=0,artenProbeLaeuft=false;
+let vogelModell=null,vogelModellLade=null,besuch=null,letzteVogelSichtung=0,vogelTreffer=0,letzteVogelKonfidenz=0,letzteTrefferZeit=0,letzteArtenProbe=0,artenProbeLaeuft=false;
 let dbBereitAufloesen;const dbBereit=new Promise(resolve=>dbBereitAufloesen=resolve);
 async function speichereFoto(id,blob){await dbBereit;if(!db)throw new Error('Der Fotospeicher ist nicht verfügbar');return new Promise((ok,nein)=>{let tx;try{tx=db.transaction('f','readwrite');tx.objectStore('f').put(blob,id)}catch(e){nein(e);return}tx.oncomplete=()=>ok(true);tx.onerror=tx.onabort=()=>nein(tx.error||new Error('Speichern fehlgeschlagen'))})}
 async function fotoKomprimieren(blob,maxKante=5120,qualität=.95){
@@ -375,7 +388,7 @@ function entferneStabilitaetssensoren(){
   window.removeEventListener('deviceorientation',meldeKameraschrage);
   letzteSensorBewegung=null;orientierungsBasis=null;
 }
-function vogelAufnahmeBereit(){return !!(kameraErwuenscht&&aktiv&&vogelModell&&box&&vogelTreffer>=2&&Date.now()-letzteVogelSichtung<2400)}
+function vogelAufnahmeBereit(){const bestaetigt=letzteVogelKonfidenz>=.68?vogelTreffer>=1:vogelTreffer>=2;return !!(kameraErwuenscht&&aktiv&&vogelModell&&box&&bestaetigt&&Date.now()-letzteVogelSichtung<1800)}
 function vogelImZielbereich(feld){
   const r=stand.futterBereich;if(!r)return true;
   const x=Math.max(0,Math.min(feld.x+feld.w,r.x+r.w)-Math.max(feld.x,r.x)),y=Math.max(0,Math.min(feld.y+feld.h,r.y+r.h)-Math.max(feld.y,r.y));
@@ -691,7 +704,7 @@ async function pruefeLiveVogel(){
   livePruefungLaeuft=true;
   try{
     const funde=await vogelModell.detect(video,8,.20);
-    let vogel=funde.filter(f=>f.class==='bird'&&f.score>=.22).sort((a,b)=>b.score-a.score)[0];
+    let vogel=funde.filter(f=>f.class==='bird'&&f.score>=.20).sort((a,b)=>b.score-a.score)[0];
     const anzeige=$('#vogelLive'),rahmen=$('#vogelRahmen');
     if(!vogel&&ki&&Date.now()-letzteArtenProbe>4500&&!artenProbeLaeuft){
       artenProbeLaeuft=true;letzteArtenProbe=Date.now();
@@ -707,7 +720,7 @@ async function pruefeLiveVogel(){
     if(vogel){
       const [x,y,w,h]=vogel.bbox;
       box={x:x/video.videoWidth,y:y/video.videoHeight,w:w/video.videoWidth,h:h/video.videoHeight};
-      letzteVogelSichtung=Date.now();
+      letzteVogelSichtung=Date.now();letzteVogelKonfidenz=vogel.score||0;
       vogelTreffer=Date.now()-letzteTrefferZeit<5000?Math.min(3,vogelTreffer+1):1;letzteTrefferZeit=Date.now();
       if(vogel.score>=.5||vogelTreffer>=2){
         rahmen.style.left=(video.offsetLeft+box.x*video.clientWidth)+'px';
@@ -715,7 +728,7 @@ async function pruefeLiveVogel(){
         rahmen.style.width=(box.w*video.clientWidth)+'px';
         rahmen.style.height=(box.h*video.clientHeight)+'px';
         const flaeche=box.w*box.h,seiten=box.w/Math.max(box.h,.001),groesseGut=box.w>=.035&&box.h>=.035&&flaeche>=.002&&flaeche<=(vogel.artenFallback?1:.82)&&seiten>=.18&&seiten<=5&&vogelImZielbereich(box);
-        if(!groesseGut){vogelTreffer=0;rahmen.hidden=true;anzeige.hidden=true;}
+        if(!groesseGut){vogelTreffer=0;letzteVogelKonfidenz=0;rahmen.hidden=true;anzeige.hidden=true;}
         else{
           rahmen.hidden=false;anzeige.hidden=false;
           // Bewegung wird gemeldet; scharfe Bildqualität entscheidet weiterhin über das Speichern.
@@ -725,7 +738,7 @@ async function pruefeLiveVogel(){
       }else{vogelTreffer=0;rahmen.hidden=true;anzeige.hidden=true;}
       aktualisiereFotoTaste();
     }else{
-      if(Date.now()-letzteTrefferZeit>5000)vogelTreffer=0;
+      if(Date.now()-letzteTrefferZeit>5000){vogelTreffer=0;letzteVogelKonfidenz=0;}
       if(Date.now()-letzteVogelSichtung>2600)box=null;
       anzeige.hidden=true;rahmen.hidden=true;aktualisiereFotoTaste();
     }
@@ -733,7 +746,7 @@ async function pruefeLiveVogel(){
     vogelModell=null;vogelModellLade=null;
     vogelTreffer=0;box=null;aktualisiereFotoTaste();status('Live-Vogelerkennung ausgefallen. Es werden keine automatischen Fotos ausgelöst.');
   }
-  finally{livePruefungLaeuft=false;if(aktiv&&vogelModell)setTimeout(pruefeLiveVogel,$('#stromsparmodus').checked?3200:1400)}
+  finally{livePruefungLaeuft=false;if(aktiv&&vogelModell)setTimeout(pruefeLiveVogel,$('#stromsparmodus').checked?2400:850)}
 }
 function aktualisiereBesuchFortschritt(){
   const feld=$('#besuchFortschritt');
@@ -832,7 +845,7 @@ async function knipsen(bewegung){
   if(!vogelAufnahmeBereit()||belegt||!video.videoWidth){status('Ich löse nur aus, wenn ein Vogel sicher im Bild erkannt ist.');return}
   belegt=true;aktualisiereFotoTaste();
   try{
-    const original=await kameraFoto(),feld={...box},ausschnitt=await fotoAusschnitt(original,feld).catch(()=>null),quelle=ausschnitt||original,gespeichert=await fotoKomprimieren(quelle);
+    const original=await kameraFoto(),feld={...box},ausschnitt=await fotoAusschnitt(original,feld).catch(()=>null),gespeichert=await fotoKomprimieren(original);
     let id=Date.now();while(meta[id]||fotos.has(id))id++;
     await speichereFoto(id,gespeichert);zeige(id,gespeichert);
     if(ki){const ergebnis=await ki([ausschnitt||original]).catch(()=>null);if(ergebnis)meta[id]=ergebnis}
@@ -854,7 +867,7 @@ async function finalisiereBesuch(){
     if(bereit)ergebnis=await ki(serie.map(e=>e.kiBlob||e.blob));
   }catch(e){}
   const artName=ergebnis?.art&&ARTEN.some(([name])=>name===ergebnis.art)?ergebnis.art:'';
-  const hash=await fotoFingerprint(serie[0].kiBlob||serie[0].blob);
+  const hash=await fotoFingerprint(serie[0].blob);
   if(doppelt(artName,hash)){
     status('Eine nahezu identische Aufnahme dieser Art wurde in der eingestellten Pause bereits gespeichert.');
     return;
@@ -865,8 +878,8 @@ async function finalisiereBesuch(){
       const aufnahme=ausgewaehlt[index];
       let id=startId+index;
       while(meta[id]||fotos.has(id))id++;
-      // Der auf den Vogel zugeschnittene Ausschnitt wird gespeichert; fehlt er, bleibt das Original erhalten.
-      const quelle=aufnahme.kiBlob||aufnahme.blob;
+      // Das Original bleibt vollständig erhalten; nur die Erkennung nutzt den separaten Ausschnitt.
+      const quelle=aufnahme.blob;
       let blob=await fotoKomprimieren(quelle);
       try{await speichereFoto(id,blob)}catch(fehler){
         try{blob=await fotoKomprimieren(quelle,2560,.86);await speichereFoto(id,blob)}
@@ -1308,7 +1321,7 @@ function album(){
   const monate=besuche.map(b=>new Date(b[0]).getMonth());
   const roteAnzahl=gefunden.filter(a=>ROTE_NRW[a[0]]&&ROTE_NRW[a[0]]!=='Vorwarnliste').length;
   artenhilfe(gefunden,roteAnzahl);
-  const ab=[['Erster Vogel',gefunden.length>=1],['10 Arten',gefunden.length>=10],['20 Arten',gefunden.length>=20],['5 Arten an einem Tag',heute>=5],['50 Besuche',besuche.length>=50],['Wintergast',monate.some(m=>m<2||m===11)],['Frühaufsteher (vor 8 Uhr)',besuche.some(b=>new Date(b[0]).getHours()<8)],['Rote-Liste-Entdecker (1 Art)',roteAnzahl>=1],['Artenhelfer (3 Rote-Liste-Arten)',roteAnzahl>=3],['Rote-Liste-Meister (6 Rote-Liste-Arten)',roteAnzahl>=6],['Seltener Gast (vom Aussterben bedroht)',gefunden.some(a=>ROTE_NRW[a[0]]==='vom Aussterben bedroht')],...Object.keys(GRUPPEN).slice(0,-1).map(g=>[g+' komplett',ARTEN.filter(a=>gruppe(a[0])===g).every(a=>zahl(a[0]))])];
+  const schutzFortschritt=schutzAnzahl();const ab=[['Vogelfreundlicher Anfang',schutzFortschritt>=1],['Lebensraum-Hüter',schutzFortschritt>=3],['Garten voller Rückzugsorte',schutzFortschritt>=5],['Erster Vogel',gefunden.length>=1],['10 Arten',gefunden.length>=10],['20 Arten',gefunden.length>=20],['5 Arten an einem Tag',heute>=5],['50 Besuche',besuche.length>=50],['Wintergast',monate.some(m=>m<2||m===11)],['Frühaufsteher (vor 8 Uhr)',besuche.some(b=>new Date(b[0]).getHours()<8)],...Object.keys(GRUPPEN).slice(0,-1).map(g=>[g+' komplett',ARTEN.filter(a=>gruppe(a[0])===g).every(a=>zahl(a[0]))])];
   melden(gefunden.map(a=>a[0]));
   const daten=new Map(gefunden.map(([name])=>{
     const sichtungen=da.filter(([,eintrag])=>eintrag.art===name);
@@ -1426,6 +1439,27 @@ window.addEventListener('vogelbuch:foto-feldnotiz',async event=>{
   catch{if(meta[id])meta[id].ohne=true;speichern();album();$('#status').textContent='Der Fund ist gespeichert, das Foto konnte nicht gespeichert werden. Prüfe den freien Gerätespeicher.'}
 });
 
+const SCHUTZ_KEY='vogelbuch-vogelschutz-aktionen-v1';
+const SCHUTZ_AKTIONEN=['heimische-pflanzen','pestizidfrei','wasserstelle','nistplaetze','fenster'];
+function leseSchutzstand(){try{const wert=JSON.parse(localStorage.getItem(SCHUTZ_KEY));return wert&&typeof wert==='object'?wert:{}}catch{return{}}}
+function schutzAnzahl(stand=leseSchutzstand()){return SCHUTZ_AKTIONEN.filter(id=>stand[id]===true).length}
+function aktualisiereSchutzUi(){
+  const stand=leseSchutzstand(),anzahl=schutzAnzahl(stand);
+  document.querySelectorAll('[data-vogelschutz]').forEach(taste=>{
+    const aktiv=stand[taste.dataset.vogelschutz]===true;
+    taste.setAttribute('aria-pressed',String(aktiv));
+    taste.classList.toggle('aktiv',aktiv);
+    const status=taste.querySelector('.schutzstatus');if(status)status.textContent=aktiv?'✓':'+';
+  });
+  const ausgabe=$('#schutzFortschritt');if(ausgabe)ausgabe.textContent=anzahl+' von '+SCHUTZ_AKTIONEN.length+' Maßnahmen eingetragen';
+}
+document.querySelectorAll('[data-vogelschutz]').forEach(taste=>taste.addEventListener('click',()=>{
+  const stand=leseSchutzstand(),id=taste.dataset.vogelschutz;
+  if(stand[id])delete stand[id];else stand[id]=true;
+  try{localStorage.setItem(SCHUTZ_KEY,JSON.stringify(stand))}catch{}
+  aktualisiereSchutzUi();album();
+}));
+aktualisiereSchutzUi();
 sammelbuch.start();
 $('#listenansicht').click();
 album();
