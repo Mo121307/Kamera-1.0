@@ -19,7 +19,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./album.css?v=20">
 <link rel="stylesheet" href="./familie.css?v=1">
-<link rel="stylesheet" href="./design.css?v=3">
+<link rel="stylesheet" href="./design.css?v=4">
 </head>
 <body>
 <svg class="symbole" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
@@ -189,18 +189,6 @@ Mehrere Futterstellen in verschiedener Höhe, Wasser und Sträucher als Deckung 
     <section class="profilbereich profil-tageskarte" aria-labelledby="profilTippTitel">
       <div class="profilbereich-kopf"><div><p class="rubrik">Eine kleine Idee für heute</p><h2 id="profilTippTitel">So wird dein Garten vogelfreundlich</h2></div><span class="tippzeichen" aria-hidden="true">🌱</span></div>
       <p id="fuerdich">Lass heimische Sträucher und Samenstände stehen. Sie bieten Nahrung und Schutz.</p>
-    </section>
-    <section class="profilbereich vogelfreundlich" aria-labelledby="vogelfreundlichTitel">
-      <div class="profilbereich-kopf"><div><p class="rubrik">Gute Bedingungen schaffen</p><h2 id="vogelfreundlichTitel">Vogelfreundliche Taten</h2><p>Selbst eingetragene Maßnahmen zählen als Fortschritt – seltene Vogelbesuche werden nicht belohnt.</p></div></div>
-      <div class="schutzaktionen" id="schutzAktionen">
-        <button class="schutzaktion" type="button" data-vogelschutz="heimische-pflanzen" aria-pressed="false"><span class="schutzsymbol" aria-hidden="true">🌱</span><span><strong>Heimische Pflanzen erhalten</strong><small>Blüten, Beeren und Samenstände bieten Nahrung und Deckung.</small></span><span class="schutzstatus" aria-hidden="true">+</span></button>
-        <button class="schutzaktion" type="button" data-vogelschutz="pestizidfrei" aria-pressed="false"><span class="schutzsymbol" aria-hidden="true">🍃</span><span><strong>Auf Pestizide verzichten</strong><small>So bleiben Insekten als natürliche Nahrung erhalten.</small></span><span class="schutzstatus" aria-hidden="true">+</span></button>
-        <button class="schutzaktion" type="button" data-vogelschutz="wasserstelle" aria-pressed="false"><span class="schutzsymbol" aria-hidden="true">💧</span><span><strong>Wasserstelle sicher pflegen</strong><small>Flach aufstellen und täglich reinigen, damit sich keine Krankheitserreger verbreiten.</small></span><span class="schutzstatus" aria-hidden="true">+</span></button>
-        <button class="schutzaktion" type="button" data-vogelschutz="nistplaetze" aria-pressed="false"><span class="schutzsymbol" aria-hidden="true">🪺</span><span><strong>Nistplätze in Ruhe lassen</strong><small>Hecken und Brutplätze während der Brutzeit nicht stören.</small></span><span class="schutzstatus" aria-hidden="true">+</span></button>
-        <button class="schutzaktion" type="button" data-vogelschutz="fenster" aria-pressed="false"><span class="schutzsymbol" aria-hidden="true">🪟</span><span><strong>Fenster sichtbar machen</strong><small>Außen angebrachte Markierungen helfen, Kollisionen zu vermeiden.</small></span><span class="schutzstatus" aria-hidden="true">+</span></button>
-      </div>
-      <p class="schutzfortschritt" id="schutzFortschritt" role="status">0 von 5 Maßnahmen eingetragen</p>
-      <p class="schutzhinweis">Du verwaltest diese Häkchen selbst; sie bleiben nur in diesem Browser gespeichert.</p>
     </section>
     <section class="vogelschutz" aria-labelledby="vogelschutzTitel">
       <div><p class="rubrik">Gemeinsam etwas bewirken</p><h2 id="vogelschutzTitel">Vogelschutz unterstützen</h2><p>Wenn du möchtest, kannst du den Vogelschutz beim NABU direkt unterstützen. Das Vogelbuch erhält keine Spende.</p></div>
@@ -996,30 +984,31 @@ function beobachtungen(){
   return zeilen.sort((a,b)=>a.zeit<b.zeit?-1:1);
 }
 const MISSIONEN=[
-  [1,'Wasserstelle','Stelle eine flache, saubere Wasserschale auf und wechsle das Wasser täglich.'],
-  [1,'Wildes Eck','Lass in einer Gartenecke Laub, Reisig und Wildkräuter liegen. Das ist Futter und Versteck.'],
-  [3,'Nisthilfe','Hänge einen passenden Nistkasten auf oder schaffe Brutplätze für Schwalben und Mauersegler.'],
-  [3,'Heimische Sträucher','Pflanze Holunder, Schlehe oder Weißdorn. Sie tragen Beeren und beherbergen viele Insekten.'],
-  [6,'Insektenfreundlich','Verzichte auf Gift im Garten. Insekten sind die wichtigste Nahrung für Jungvögel.'],
-  [6,'Mitzählen','Exportiere deine Beobachtungen und melde sie bei einer Zählaktion, zum Beispiel der Stunde der Gartenvögel.']];
+  ['Wasserstelle','Stelle eine flache, saubere Wasserschale auf und wechsle das Wasser täglich.'],
+  ['Wildes Eck','Lass in einer Gartenecke Laub, Reisig und Wildkräuter liegen. Das ist Futter und Versteck.'],
+  ['Nisthilfe','Hänge einen passenden Nistkasten auf oder schaffe Brutplätze für Schwalben und Mauersegler.'],
+  ['Heimische Sträucher','Pflanze Holunder, Schlehe oder Weißdorn. Sie tragen Beeren und beherbergen viele Insekten.'],
+  ['Insektenfreundlich','Verzichte auf Gift im Garten. Insekten sind die wichtigste Nahrung für Jungvögel.'],
+  ['Mitzählen','Exportiere deine Beobachtungen und melde sie bei einer Zählaktion, zum Beispiel der Stunde der Gartenvögel.']];
 let erledigt={};try{erledigt=JSON.parse(localStorage.getItem('vogelbuch-missionen'))||{}}catch(e){}
-function artenhilfe(gefunden,stufe){
+function schutzAnzahl(){return MISSIONEN.filter(([titel])=>erledigt[titel]===true).length}
+function artenhilfe(){
   let box=document.getElementById('artenhilfe');
   if(!box){const ziel=document.querySelector('.profilbereich');if(!ziel)return;box=document.createElement('section');box.id='artenhilfe';box.className='profilbereich artenhilfe';ziel.after(box)}
-  const rote=gefunden.filter(a=>ROTE_NRW[a[0]]&&ROTE_NRW[a[0]]!=='Vorwarnliste');
   const kopf=document.createElement('div');kopf.className='profilbereich-kopf';
-  kopf.innerHTML='<div><p class="rubrik">Artenhilfe</p><h2>Gemeinsam für seltene Vögel</h2></div>';
+  kopf.innerHTML='<div><p class="rubrik">Vogelschutz im Alltag</p><h2>Vogelfreundliche Maßnahmen</h2></div>';
   const text=document.createElement('p');
-  text.textContent=rote.length?'Du hast '+rote.length+' Art'+(rote.length>1?'en':'')+' der Roten Liste NRW entdeckt: '+rote.map(a=>a[0]).join(', ')+'. Je mehr du sammelst, desto mehr Missionen schalten sich frei.':'Sobald du eine Art der Roten Liste NRW entdeckst, schalten sich hier Missionen frei, mit denen du konkret helfen kannst.';
+  text.textContent='Du musst keine seltenen Vögel aufsuchen oder stören. Diese konkreten Maßnahmen stehen allen offen; hake nur an, was du wirklich umgesetzt hast.';
+  const fortschritt=document.createElement('p');fortschritt.id='missionFortschritt';fortschritt.setAttribute('role','status');fortschritt.textContent=schutzAnzahl()+' von '+MISSIONEN.length+' Maßnahmen umgesetzt.';
   const liste=document.createElement('ul');liste.className='missionen';
-  for(const[ab,titel,beschr]of MISSIONEN){
-    const li=document.createElement('li'),frei=stufe>=ab;li.className=frei?'frei':'gesperrt';
-    const cb=document.createElement('input');cb.type='checkbox';cb.disabled=!frei;cb.checked=!!erledigt[titel];cb.setAttribute('aria-label',titel);
-    cb.onchange=()=>{erledigt[titel]=cb.checked;try{localStorage.setItem('vogelbuch-missionen',JSON.stringify(erledigt))}catch(e){}if(cb.checked)toast('Danke! Das hilft den Vögeln wirklich.')};
-    const t=document.createElement('span');t.innerHTML='<strong></strong><small></small>';t.firstChild.textContent=titel;t.lastChild.textContent=frei?beschr:'Frei ab '+ab+' Rote-Liste-Art'+(ab>1?'en':'');
+  for(const[titel,beschr]of MISSIONEN){
+    const li=document.createElement('li');li.className=erledigt[titel]?'fertig':'frei';
+    const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!erledigt[titel];cb.setAttribute('aria-label',titel);
+    cb.onchange=()=>{erledigt[titel]=cb.checked;try{localStorage.setItem('vogelbuch-missionen',JSON.stringify(erledigt))}catch(e){}if(cb.checked)toast('Danke – das schafft bessere Bedingungen für Vögel.');album()};
+    const t=document.createElement('span');t.innerHTML='<strong></strong><small></small>';t.firstChild.textContent=titel;t.lastChild.textContent=beschr;
     li.append(cb,t);liste.append(li);
   }
-  box.replaceChildren(kopf,text,liste);
+  box.replaceChildren(kopf,text,fortschritt,liste);
 }
 function exportiere(format){
   const z=beobachtungen();if(!z.length)return toast('Noch keine Beobachtungen zum Exportieren.');
@@ -1320,7 +1309,7 @@ function album(){
   $('#statistik').textContent=`${gefunden.length} von ${ARTEN.length} Arten · ${besuche.length} Besuche, ${woche} in 7 Tagen`+(top?` · aktivste Zeit ${top[0]} Uhr`:'');
   const monate=besuche.map(b=>new Date(b[0]).getMonth());
   const roteAnzahl=gefunden.filter(a=>ROTE_NRW[a[0]]&&ROTE_NRW[a[0]]!=='Vorwarnliste').length;
-  artenhilfe(gefunden,roteAnzahl);
+  artenhilfe();
   const schutzFortschritt=schutzAnzahl();const ab=[['Vogelfreundlicher Anfang',schutzFortschritt>=1],['Lebensraum-Hüter',schutzFortschritt>=3],['Garten voller Rückzugsorte',schutzFortschritt>=5],['Erster Vogel',gefunden.length>=1],['10 Arten',gefunden.length>=10],['20 Arten',gefunden.length>=20],['5 Arten an einem Tag',heute>=5],['50 Besuche',besuche.length>=50],['Wintergast',monate.some(m=>m<2||m===11)],['Frühaufsteher (vor 8 Uhr)',besuche.some(b=>new Date(b[0]).getHours()<8)],...Object.keys(GRUPPEN).slice(0,-1).map(g=>[g+' komplett',ARTEN.filter(a=>gruppe(a[0])===g).every(a=>zahl(a[0]))])];
   melden(gefunden.map(a=>a[0]));
   const daten=new Map(gefunden.map(([name])=>{
@@ -1439,25 +1428,7 @@ window.addEventListener('vogelbuch:foto-feldnotiz',async event=>{
   catch{if(meta[id])meta[id].ohne=true;speichern();album();$('#status').textContent='Der Fund ist gespeichert, das Foto konnte nicht gespeichert werden. Prüfe den freien Gerätespeicher.'}
 });
 
-const SCHUTZ_KEY='vogelbuch-vogelschutz-aktionen-v1';
-const SCHUTZ_AKTIONEN=['heimische-pflanzen','pestizidfrei','wasserstelle','nistplaetze','fenster'];
-function leseSchutzstand(){try{const wert=JSON.parse(localStorage.getItem(SCHUTZ_KEY));return wert&&typeof wert==='object'?wert:{}}catch{return{}}}
-function schutzAnzahl(stand=leseSchutzstand()){return SCHUTZ_AKTIONEN.filter(id=>stand[id]===true).length}
-function aktualisiereSchutzUi(){
-  const stand=leseSchutzstand(),anzahl=schutzAnzahl(stand);
-  document.querySelectorAll('[data-vogelschutz]').forEach(taste=>{
-    const aktiv=stand[taste.dataset.vogelschutz]===true;
-    taste.setAttribute('aria-pressed',String(aktiv));
-    taste.classList.toggle('aktiv',aktiv);
-    const status=taste.querySelector('.schutzstatus');if(status)status.textContent=aktiv?'✓':'+';
-  });
-  const ausgabe=$('#schutzFortschritt');if(ausgabe)ausgabe.textContent=anzahl+' von '+SCHUTZ_AKTIONEN.length+' Maßnahmen eingetragen';
-}
-document.querySelectorAll('[data-vogelschutz]').forEach(taste=>taste.addEventListener('click',()=>{
-  const stand=leseSchutzstand(),id=taste.dataset.vogelschutz;
-  if(stand[id])delete stand[id];else stand[id]=true;
-  try{localStorage.setItem(SCHUTZ_KEY,JSON.stringify(stand))}catch{}
-  aktualisiereSchutzUi();album();
+album();
 }));
 aktualisiereSchutzUi();
 sammelbuch.start();
