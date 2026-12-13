@@ -18,10 +18,7 @@ TEMPLATES={"song":([(105,260),(125,205),(190,178),(260,198),(300,245),(278,315),
 
 def load_species():
  html=(ROOT/"index.html").read_text(encoding="utf-8")
- js=(ROOT/"album.js").read_text(encoding="utf-8")
- palette_match=re.search(r"const\s+federfarben\s*=\s*(\{.*?\});",js,re.S)
- if not palette_match: raise ValueError("federfarben in album.js nicht gefunden")
- species_colors=ast.literal_eval(palette_match.group(1))
+ species_colors={}
  m=re.search(r"const\s+ARTEN\s*=\s*(\[.*?\]);",html,re.S)
  if not m: raise ValueError("ARTEN-Array in index.html nicht gefunden")
  rows=ast.literal_eval(m.group(1))
