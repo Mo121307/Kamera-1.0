@@ -1,0 +1,27 @@
+name: Vogelbuch – Qualitätscheck
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: App und Katalog prüfen
+        run: node scripts/check_app.mjs
+      - name: JavaScript prüfen
+        run: |
+          node --check album.js
+          node --check vogeldetektor.js
+          node --check sw.js
+          node --input-type=module --check < vogelerkennung.js
