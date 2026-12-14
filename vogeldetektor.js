@@ -3,11 +3,22 @@
 (() => {
   let promise;
   const script = src => new Promise((resolve, reject) => {
+    const bereit = src.includes('tf.min.js') ? () => Boolean(window.tf) : () => Boolean(window.cocoSsd);
     const found = [...document.scripts].find(s => s.src === src);
-    if (found) { if (window.tf && window.cocoSsd) resolve(); else { found.addEventListener('load', resolve, {once:true}); found.addEventListener('error', reject, {once:true}); } return; }
+    if (found) {
+      if (bereit()) return resolve();
+      if (found.dataset.loaded === 'true' || found.dataset.failed === 'true') {
+        found.remove();
+        return reject(new Error('KI-Bibliothek wurde nicht korrekt geladen'));
+      }
+      found.addEventListener('load', () => bereit() ? resolve() : reject(new Error('KI-Bibliothek ist unvollständig')), {once:true});
+      found.addEventListener('error', () => { found.remove(); reject(new Error('KI-Bibliothek konnte nicht geladen werden')); }, {once:true});
+      return;
+    }
     const tag = document.createElement('script');
     tag.src = src; tag.async = true;
-    tag.onload = resolve; tag.onerror = () => reject(new Error('KI-Bibliothek konnte nicht geladen werden'));
+    tag.onload = () => { tag.dataset.loaded = 'true'; bereit() ? resolve() : reject(new Error('KI-Bibliothek ist unvollständig')); };
+    tag.onerror = () => { tag.dataset.failed = 'true'; tag.remove(); reject(new Error('KI-Bibliothek konnte nicht geladen werden')); };
     document.head.append(tag);
   });
   window.ladeVogeldetektor = () => {
