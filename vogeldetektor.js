@@ -18,7 +18,7 @@
       await window.tf.ready();
       try { await window.tf.setBackend('webgl'); } catch (e) {}
       return window.cocoSsd.load({base:'mobilenet_v2'});
-    })();
+    })().catch(fehler => { promise = null; throw fehler; });
     return promise;
   };
 })();
