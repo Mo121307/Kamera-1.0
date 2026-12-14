@@ -969,11 +969,20 @@ const sammelbuch = (() => {
     const marke = element('div', 'postkarten-miniatur');
     const miniBild = element('img');
     miniBild.alt = '';
-    miniBild.src = `./assets/${artSlug(name)}.png`;
+    miniBild.loading = 'lazy';
+    miniBild.decoding = 'async';
+    const miniBasis = `./assets/${artSlug(name)}`;
+    miniBild.dataset.fallback = 'png';
+    miniBild.src = miniBasis + '.webp';
     miniBild.addEventListener('error', () => {
+      if (miniBild.dataset.fallback === 'png') {
+        miniBild.dataset.fallback = 'illustration';
+        miniBild.src = miniBasis + '.png';
+        return;
+      }
       miniBild.remove();
       marke.append(vogelillustration(art));
-    }, { once: true });
+    });
     marke.append(miniBild);
     const tagesstempel = element('span', 'postkarten-tagesstempel', `${rueckDatum} · ${rueckOrt}`);
     rueckRechts.append(marke, tagesstempel);
