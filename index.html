@@ -19,7 +19,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./album.css?v=28">
 <link rel="stylesheet" href="./familie.css?v=5">
-<link rel="stylesheet" href="./design.css?v=9">
+<link rel="stylesheet" href="./design.css?v=10">
 </head>
 <body>
 <svg class="symbole" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
@@ -67,11 +67,11 @@
   <div class="fortschritt" aria-label="Sammelfortschritt">
     <div class="fortschritt-arten">
       <span class="plakette"><svg class="icon"><use href="#i-buch"/></svg></span>
-      <div class="messwert"><strong id="artenstand">–</strong><span>Arten entdeckt</span></div>
+      <div class="messwert"><strong id="artenstand">0 / 104 Arten</strong><span>Arten entdeckt</span></div>
       <div class="balkenfeld"><span id="prozent" aria-hidden="true"></span><progress id="sammelfortschritt" value="0" max="1" aria-label="Entdeckte Arten"></progress></div>
     </div>
     <div><span class="plakette"><svg class="icon"><use href="#i-sichtung"/></svg></span><div class="messwert"><strong id="besuchstand">0</strong><span>Besuche</span></div></div>
-    <button class="fortschritt-abzeichen" type="button" id="abzeichentaste"><span class="plakette"><svg class="icon"><use href="#i-abzeichen"/></svg></span><span class="messwert"><strong id="abzeichenstand">0</strong><span>Abzeichen</span></span><svg class="icon fortschritt-pfeil"><use href="#i-rechts"/></svg></button>
+    
   </div>
 
   <section class="sammlung" id="sammelalbum" aria-labelledby="albumtitel">
@@ -215,46 +215,16 @@
       <p id="aufnahmeleer" class="leeres-archiv"><span class="archiv-leerzeichen" aria-hidden="true"><svg class="icon"><use href="#i-bilder"/></svg></span><strong>Noch keine Aufnahmen</strong><span>Sobald deine Vogelkamera ein Foto macht, erscheint es hier.</span></p>
       <div id="galerie"></div>
     </div>
-    <div class="tipps">
-      <details><summary>Futtertipps: mehr Arten anlocken</summary><p>Sonnenblumenkerne: Meisen, Finken, Kleiber, Sperlinge.
-Fettfutter und ungesalzene, gehackte Nüsse: Meisen, Spechte, Kleiber.
-Haferflocken, Rosinen, Äpfel bodennah: Amsel, Drosseln, Rotkehlchen, Heckenbraunelle.
-Feine Sämereien und Distelsamen: Stieglitz, Zeisig.
-Mehrere Futterstellen in verschiedener Höhe, Wasser und Sträucher als Deckung helfen.</p></details>
-      <details><summary>Vögeln helfen</summary><p>Futterstelle regelmäßig reinigen, kein Brot und nichts Gesalzenes füttern, Wasser täglich wechseln, Futterplatz für Katzen unzugänglich aufstellen, heimische Sträucher pflanzen.</p></details>
-    </div>
-  </section>
+      </section>
 </section>
 
-<section class="app-screen" id="screen-profil" aria-label="Profil" hidden>
-    <header class="profilkopf">
-      <img src="./img/waldvogel.webp" alt="" class="profilbild">
-      <div><p class="rubrik">Dein Gartenabenteuer</p><h1>Dein Vogelbuch</h1><p id="profilSpruch">Jede Beobachtung zählt. Schau, wer als Nächstes vorbeikommt.</p></div>
-    </header>
-    <section class="profilreise" aria-labelledby="profilReiseTitel">
-      <div class="profilbereich-kopf"><div><p class="rubrik">Deine Sammelreise</p><h2 id="profilReiseTitel">Schon <span id="profilArtenKurz">0</span> von 104 Arten entdeckt</h2></div><span class="reisezeichen" aria-hidden="true">✦</span></div>
-      <progress id="profilFortschritt" value="0" max="104" aria-label="Sammelfortschritt"></progress>
-      <p id="profilNaechsterSchritt">Deine erste Entdeckung wartet gleich ums Haus.</p>
-      <button class="profil-aktion" type="button" data-go-tab="album"><svg class="icon"><use href="#i-buch"/></svg>Im Album stöbern</button>
-    </section>
-    <div class="profilzahlen">
-      <article><span class="profilzahl-icon" aria-hidden="true">🐦</span><strong id="profilArten">0</strong><span>Arten entdeckt</span></article>
-      <article><span class="profilzahl-icon" aria-hidden="true">📷</span><strong id="profilFotos">0</strong><span>Aufnahmen</span></article>
-      <article><span class="profilzahl-icon" aria-hidden="true">🌿</span><strong id="profilBesuche">0</strong><span>Beobachtungen</span></article>
-      <article><span class="profilzahl-icon" aria-hidden="true">📍</span><strong id="profilOrte">0</strong><span>Fundorte</span></article>
-    </div>
+<section class="app-screen" id="screen-profil" aria-label="Deine Beobachtungen" hidden>
     <section class="profilbereich" aria-labelledby="profilLetzteTitel">
       <div class="profilbereich-kopf"><div><p class="rubrik">Deine Feldnotizen</p><h2 id="profilLetzteTitel">Zuletzt gesehen</h2></div><button type="button" data-go-tab="entdecken">Neue Beobachtung <svg class="icon"><use href="#i-rechts"/></svg></button></div>
       <ul class="profil-letzte" id="profilLetzte"><li class="profil-leer">Deine ersten Beobachtungen erscheinen hier.</li></ul>
     </section>
-    <section class="profilbereich profil-tageskarte" aria-labelledby="profilTippTitel">
-      <div class="profilbereich-kopf"><div><p class="rubrik">Eine kleine Idee für heute</p><h2 id="profilTippTitel">So wird dein Garten vogelfreundlich</h2></div><span class="tippzeichen" aria-hidden="true">🌱</span></div>
-      <p id="fuerdich">Lass heimische Sträucher und Samenstände stehen. Sie bieten Nahrung und Schutz.</p>
-    </section>
-    <section class="vogelschutz" aria-labelledby="vogelschutzTitel">
-      <div><p class="rubrik">Gemeinsam etwas bewirken</p><h2 id="vogelschutzTitel">Vogelschutz unterstützen</h2><p>Wenn du möchtest, kannst du den Vogelschutz beim NABU direkt unterstützen. Das Vogelbuch erhält keine Spende.</p></div>
-      <a class="taste" href="https://www.nabu.de/spenden-und-mitglied-werden/spenden/spendenprojekte/spendenprojekt-vogelschutz" target="_blank" rel="noopener noreferrer">Zum NABU-Vogelschutz <svg class="icon" aria-hidden="true"><use href="#i-rechts"/></svg></a>
-    </section>
+    
+    
     <section class="profilbereich" aria-labelledby="abzeichenTitel">
       <div class="profilbereich-kopf"><div><p class="rubrik">Kleine Meilensteine</p><h2 id="abzeichenTitel">Deine Abzeichen</h2></div><button id="profilAbzeichenTaste" type="button" aria-label="Alle Abzeichen ansehen">Alle ansehen <svg class="icon"><use href="#i-rechts"/></svg></button></div>
       <div class="abzeichen-vorschau" id="abzeichenVorschau"></div>
@@ -343,7 +313,7 @@ Mehrere Futterstellen in verschiedener Höhe, Wasser und Sträucher als Deckung 
   <p class="rubrik"><span></span> Meilensteine</p><h2 id="abzeichentitel">Deine Abzeichen</h2>
   <ul id="abzeichen"></ul>
 </dialog>
-<script src="./album.js?v=38"></script>
+<script src="./album.js?v=39"></script>
 <script src="./vogeldetektor.js?v=2"></script>
 <script>
 const $=s=>document.querySelector(s);
@@ -1123,20 +1093,20 @@ $('#weg').onclick=async()=>{
 
 // Arten: Name, wissenschaftlich, Englisch (für die KI), Größe, Merkmale, Lebensraum, Nahrung, Tipp
 const ARTEN=[
-['Kohlmeise','Parus major','great tit','14 cm','schwarzer Kopf, weiße Wangen, gelber Bauch,\'Wald, Garten\',\'Insekten, Samen\'','Nistkasten mit 32-mm-Loch.'],
-['Blaumeise','Cyanistes caeruleus','eurasian blue tit','11–12 cm','blaue Kappe, gelber Bauch, weiße Wangen mit dunklem Augenstreif,\'Wald, Garten\',\'Insekten, Samen\'','Nistkasten mit 26–28-mm-Loch.'],
-['Amsel','Turdus merula','common blackbird','24–27 cm','Männchen schwarz mit gelbem Schnabel, Weibchen braun, gelber Augenring beim Männchen,\'Garten, Wald\',\'Würmer, Beeren, Obst\'','Beerensträucher pflanzen, Äpfel bodennah anbieten.'],
-['Rotkehlchen','Erithacus rubecula','european robin','13–14 cm','orangerote Brust, graubrauner Rücken, große dunkle Augen,\'Hecken, Garten\',\'Insekten, Beeren\'','Laub unter Hecken liegen lassen.'],
-['Haussperling','Passer domesticus','house sparrow','14–16 cm','Männchen mit grauem Scheitel und schwarzem Latz, braun gestreifter Rücken, kräftiger kurzer Schnabel,\'Siedlungen\',\'Samen, Insekten\'','Dichte Hecken und eine Sandbadestelle.'],
-['Feldsperling','Passer montanus','eurasian tree sparrow','13–14 cm','braune Kappe, schwarzer Wangenfleck, weißer Halskragen,\'Dorfrand, Felder\',\'Samen, Insekten\'','Wildkräuter samen lassen.'],
-['Buchfink','Fringilla coelebs','common chaffinch','14–16 cm','weiße Flügelbinden, Männchen rötliche Brust, graublauer Scheitel beim Männchen,\'Wald, Parks\',\'Samen, Insekten\'','Futter auch bodennah anbieten.'],
-['Grünfink','Chloris chloris','european greenfinch','14–16 cm','olivgrün, gelbe Flügelkante, kräftiger heller Schnabel,\'Gärten, Gehölze\',\'Samen, Knospen\'','Futterplatz besonders sauber halten (Krankheitsgefahr).'],
-['Stieglitz','Carduelis carduelis','european goldfinch','12–13 cm','rotes Gesicht, gelbe Flügelbinde, weiße Wangen,\'Brachen, Gärten\',\'Distel- und Staudensamen\'','Samenstände im Winter stehen lassen.'],
-['Kleiber','Sitta europaea','eurasian nuthatch','12–15 cm','blaugrauer Rücken, läuft kopfüber, schwarzer Augenstrich,\'alte Bäume\',\'Insekten, Nüsse\'','Alte Bäume erhalten.'],
-['Buntspecht','Dendrocopos major','great spotted woodpecker','23–26 cm','schwarz-weiß mit Rot, weiße Schulterflecken, roter Unterschwanz,\'Wald, Parks\',\'Insekten, Nüsse\'','Totholz stehen lassen.'],
-['Elster','Pica pica','eurasian magpie','44–46 cm','schwarz-weiß, langer Schwanz, grünlich schillernde Flügel,\'offene Landschaft, Siedlungen\',\'Allesfresser\'','Keine Essensreste anbieten.'],
-['Eichelhäher','Garrulus glandarius','eurasian jay','32–35 cm','blau gebänderte Flügelfedern, rosabrauner Körper, weißer Bürzel,\'Wald, Parks\',\'Eicheln, Insekten\'','Heimische Eichen und Haseln fördern.'],
-['Ringeltaube','Columba palumbus','common wood pigeon','38–43 cm','weißer Halsfleck, weiße Flügelbinde, großer grauer Körper,\'Wald, Parks\',\'Samen, Blätter\'','Eine saubere Wasserschale hilft.']];
+['Kohlmeise','Parus major','great tit','14 cm','schwarzer Kopf, weiße Wangen, gelber Bauch','Wald, Garten','Insekten, Samen','Nistkasten mit 32-mm-Loch.'],
+['Blaumeise','Cyanistes caeruleus','eurasian blue tit','11–12 cm','blaue Kappe, gelber Bauch, weiße Wangen mit dunklem Augenstreif','Wald, Garten','Insekten, Samen','Nistkasten mit 26–28-mm-Loch.'],
+['Amsel','Turdus merula','common blackbird','24–27 cm','Männchen schwarz mit gelbem Schnabel, Weibchen braun, gelber Augenring beim Männchen','Garten, Wald','Würmer, Beeren, Obst','Beerensträucher pflanzen, Äpfel bodennah anbieten.'],
+['Rotkehlchen','Erithacus rubecula','european robin','13–14 cm','orangerote Brust, graubrauner Rücken, große dunkle Augen','Hecken, Garten','Insekten, Beeren','Laub unter Hecken liegen lassen.'],
+['Haussperling','Passer domesticus','house sparrow','14–16 cm','Männchen mit grauem Scheitel und schwarzem Latz, braun gestreifter Rücken, kräftiger kurzer Schnabel','Siedlungen','Samen, Insekten','Dichte Hecken und eine Sandbadestelle.'],
+['Feldsperling','Passer montanus','eurasian tree sparrow','13–14 cm','braune Kappe, schwarzer Wangenfleck, weißer Halskragen','Dorfrand, Felder','Samen, Insekten','Wildkräuter samen lassen.'],
+['Buchfink','Fringilla coelebs','common chaffinch','14–16 cm','weiße Flügelbinden, Männchen rötliche Brust, graublauer Scheitel beim Männchen','Wald, Parks','Samen, Insekten','Futter auch bodennah anbieten.'],
+['Grünfink','Chloris chloris','european greenfinch','14–16 cm','olivgrün, gelbe Flügelkante, kräftiger heller Schnabel','Gärten, Gehölze','Samen, Knospen','Futterplatz besonders sauber halten (Krankheitsgefahr).'],
+['Stieglitz','Carduelis carduelis','european goldfinch','12–13 cm','rotes Gesicht, gelbe Flügelbinde, weiße Wangen','Brachen, Gärten','Distel- und Staudensamen','Samenstände im Winter stehen lassen.'],
+['Kleiber','Sitta europaea','eurasian nuthatch','12–15 cm','blaugrauer Rücken, läuft kopfüber, schwarzer Augenstrich','alte Bäume','Insekten, Nüsse','Alte Bäume erhalten.'],
+['Buntspecht','Dendrocopos major','great spotted woodpecker','23–26 cm','schwarz-weiß mit Rot, weiße Schulterflecken, roter Unterschwanz','Wald, Parks','Insekten, Nüsse','Totholz stehen lassen.'],
+['Elster','Pica pica','eurasian magpie','44–46 cm','schwarz-weiß, langer Schwanz, grünlich schillernde Flügel','offene Landschaft, Siedlungen','Allesfresser','Keine Essensreste anbieten.'],
+['Eichelhäher','Garrulus glandarius','eurasian jay','32–35 cm','blau gebänderte Flügelfedern, rosabrauner Körper, weißer Bürzel','Wald, Parks','Eicheln, Insekten','Heimische Eichen und Haseln fördern.'],
+['Ringeltaube','Columba palumbus','common wood pigeon','38–43 cm','weißer Halsfleck, weiße Flügelbinde, großer grauer Körper','Wald, Parks','Samen, Blätter','Eine saubere Wasserschale hilft.']];
 ARTEN.push(...`Tannenmeise|Periparus ater|coal tit|10–11 cm|weißer Nackenfleck, schwarze Kappe, zwei weiße Flügelbinden|Nadelbäume|Insekten, Samen|Nadelbäume erhalten.
 Haubenmeise|Lophophanes cristatus|crested tit|11 cm|spitze Federhaube, schwarz-weiß gezeichnetes Gesicht, braungrauer Rücken|Nadelwald|Insekten, Samen|Kiefern und Totholz erhalten.
 Sumpfmeise|Poecile palustris|marsh tit|11–12 cm|schwarze Kappe, bräunlich, kleiner schwarzer Kinnfleck|Laubwald, Gärten|Samen, Insekten|Alte Bäume mit Höhlen erhalten.
@@ -1359,19 +1329,19 @@ $('#fotopruefung').onclick=async()=>{
   if(bereit&&pruefbar(id))erkennen(id,[fotos.get(id).blob]);
   else if(offen===id)aktualisiereArtwahl(id,bereit?'':'Vogelerkennung konnte nicht geladen werden. Prüfe die Internetverbindung.');
 };
+const BESUCHS_LUECKE_MS=5*60*1000;
 function album(){
   const da=Object.entries(meta).filter(([id,m])=>m.art&&(m.ohne||fotos.has(+id))).sort((a,b)=>a[0]-b[0]);
-  const letzte={},besuche=[],erkannteBesuche=new Set();
+  const visitClusterById=new Map(),clusterMeta=new Map(),letzterCluster=new Map();
   for(const[id,m]of da){
-    if(m.besuchId){
-      const schluessel=m.art+':'+m.besuchId;
-      if(!erkannteBesuche.has(schluessel)){besuche.push([Number(m.besuchId),m.art]);erkannteBesuche.add(schluessel)}
-    }else{
-      if(!letzte[m.art]||Number(id)-letzte[m.art]>300000)besuche.push([+id,m.art]);
-      letzte[m.art]=+id;
-    }
+    const zeit=Number(id),vorher=letzterCluster.get(m.art);
+    const clusterId=String(m.visitClusterId||m.besuchId||(vorher&&zeit-vorher.zeit<=BESUCHS_LUECKE_MS?vorher.id:zeit));
+    const schluessel=m.art+':'+clusterId;
+    visitClusterById.set(String(id),clusterId);
+    if(!clusterMeta.has(schluessel))clusterMeta.set(schluessel,{zeit:Number(m.besuchId)||Number(m.visitClusterId)||zeit,art:m.art});
+    letzterCluster.set(m.art,{id:clusterId,zeit});
   }
-  besuche.sort((a,b)=>a[0]-b[0]);
+  const besuche=[...clusterMeta.values()].map(({zeit,art})=>[zeit,art]).sort((a,b)=>a[0]-b[0]);
   const zahl=n=>besuche.filter(b=>b[1]===n).length;
   const gefunden=ARTEN.filter(a=>zahl(a[0]));
   const stunden={};besuche.forEach(([id])=>{const h=new Date(id).getHours();stunden[h]=(stunden[h]||0)+1});
@@ -1389,10 +1359,12 @@ function album(){
     const aufnahmen=sichtungen.filter(([id])=>fotos.has(+id)).map(([id,eintrag])=>({id:+id,url:fotos.get(+id).url,schaerfe:eintrag.schaerfe||0,p:eintrag.p||0,datum:new Date(+id),coverPinned:eintrag.coverPinned===true})).sort((a,b)=>(b.coverPinned-a.coverPinned)||b.schaerfe-a.schaerfe||b.p-a.p||b.id-a.id);
     const beobachtungsGruppen=new Map();
     for(const[id,eintrag]of sichtungen){
-      const schluessel=eintrag.besuchId?`besuch-${eintrag.besuchId}`:`einzel-${id}`;
-      if(!beobachtungsGruppen.has(schluessel))beobachtungsGruppen.set(schluessel,{datum:new Date(+(eintrag.besuchId||id)),ort:eintrag.ort||'',foto:false,fotos:0});
+      const visitClusterId=visitClusterById.get(String(id))||String(id);
+      const schluessel=visitClusterId;
+      const cluster=clusterMeta.get(`${name}:${visitClusterId}`);
+      if(!beobachtungsGruppen.has(schluessel))beobachtungsGruppen.set(schluessel,{visitClusterId,datum:new Date(cluster?.zeit||Number(id)),ort:eintrag.ort||'',fotos:0,vorschau:null});
       const fund=beobachtungsGruppen.get(schluessel);
-      if(fotos.has(+id)){fund.foto=true;fund.fotos++}
+      if(fotos.has(+id)){fund.fotos++;fund.vorschau ||= fotos.get(+id).url;}
       if(eintrag.ort)fund.ort=eintrag.ort;
     }
     const beobachtungen=[...beobachtungsGruppen.values()].reverse();
@@ -1402,17 +1374,10 @@ function album(){
   const vorschau=$('#abzeichenVorschau');
   vorschau.replaceChildren(...ab.filter(([,verdient])=>verdient).slice(0,5).map(([name])=>{const badge=document.createElement('div');badge.className='abzeichen-chip';const rund=document.createElement('span');rund.className='abzeichen-rund';rund.setAttribute('aria-hidden','true');rund.textContent='✦';const label=document.createElement('span');label.textContent=name;badge.append(rund,label);return badge}));
   if(!vorschau.childElementCount){const leer=document.createElement('p');leer.className='badge-leer';leer.textContent='Dein erstes Abzeichen wartet auf deine erste Entdeckung.';vorschau.append(leer)}
-  $('#profilArten').textContent=gefunden.length;
-  $('#profilArtenKurz').textContent=gefunden.length;
-  $('#profilFortschritt').max=ARTEN.length;
-  $('#profilFortschritt').value=gefunden.length;
-  $('#profilFortschritt').setAttribute('aria-valuetext',`${gefunden.length} von ${ARTEN.length} Arten entdeckt`);
-  $('#profilBesuche').textContent=besuche.length;
-  $('#profilFotos').textContent=fotos.size;
   const fundorte=da.map(([id,m])=>({id,ort:(m.ort||'').trim(),lat:Number(m.lat),lon:Number(m.lon)})).filter(p=>p.ort||Number.isFinite(p.lat)&&Number.isFinite(p.lon));
   const gruppiert=new Map();
   fundorte.forEach(p=>{const key=p.ort||`${p.lat.toFixed(2)}, ${p.lon.toFixed(2)}`;const g=gruppiert.get(key)||{name:key,count:0,lat:p.lat,lon:p.lon};g.count++;gruppiert.set(key,g)});
-  const orter=[...gruppiert.values()];$('#profilOrte').textContent=orter.length;
+  const orter=[...gruppiert.values()];
   const letzteListe=$('#profilLetzte');
   const letzteBeobachtungen=[...besuche].reverse().slice(0,4);
   if(letzteBeobachtungen.length){
@@ -1437,7 +1402,6 @@ function album(){
   $('#fundortpunkte').replaceChildren(...orter.map((ort,index)=>{const kreis=document.createElementNS('http://www.w3.org/2000/svg','circle');kreis.setAttribute('class','kartenpunkt');kreis.setAttribute('r','9');const point=Number.isFinite(ort.lat)&&Number.isFinite(ort.lon)&&koordinaten.length>1?{x:36+(ort.lon-minLon)/(maxLon-minLon||1)*568,y:26+(maxLat-ort.lat)/(maxLat-minLat||1)*198}:{x:90+(index*83)%460,y:52+(index*59)%150};kreis.setAttribute('cx',String(point.x));kreis.setAttribute('cy',String(point.y));kreis.setAttribute('aria-label',`${ort.name}: ${ort.count} Funde`);return kreis}));
   $('#fundortliste').replaceChildren(...orter.slice(0,8).map(ort=>{const li=document.createElement('li');li.append(document.createElement('span'));li.lastChild.textContent=ort.name;const zahl=document.createElement('small');zahl.textContent=`${ort.count} ${ort.count===1?'Fund':'Funde'}`;li.append(zahl);return li}));
   filterAlbum();
-  const saison=new Date().getMonth();const tipp=saison<2||saison===11?'Im Winter helfen energiereiche Sonnenblumenkerne, geeignetes Fettfutter und täglich frisches, eisfreies Wasser.':saison<5?'Im Frühling sind heimische Blüten und ungestörte Hecken wertvoll. Bitte Nistplätze während der Brutzeit in Ruhe lassen.':saison<8?'Im Sommer hilft eine flache Wasserschale. Reinige sie täglich und stelle sie so auf, dass Katzen nicht unbemerkt herankommen.':'Im Herbst bieten stehen gelassene Samenstände und Laubhaufen Nahrung und Schutz.';const haeufig=[...gefunden].sort((a,b)=>zahl(b[0])-zahl(a[0]))[0];$('#fuerdich').textContent=tipp+(haeufig?` Dein häufigster Gast bisher: ${haeufig[0]}. ${haeufig[7]}`:'');
 }
 
 const FUTTERHAUS=new Set(['Kohlmeise','Blaumeise','Tannenmeise','Haubenmeise','Sumpfmeise','Weidenmeise','Buchfink','Grünfink','Stieglitz','Haussperling','Feldsperling','Kleiber','Buntspecht','Gimpel','Rotkehlchen','Amsel','Erlenzeisig','Bergfink','Kernbeißer','Heckenbraunelle','Eichelhäher','Girlitz','Bluthänfling'].map(n=>n.toLocaleLowerCase('de')));
