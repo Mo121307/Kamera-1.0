@@ -113,7 +113,6 @@ const sammelbuch = (() => {
 
     for (const taste of document.querySelectorAll('[data-sichtung]')) taste.addEventListener('click', sichtungsdialogOeffnen);
     for (const taste of document.querySelectorAll('[data-schliessen]')) taste.addEventListener('click', () => schliesseDialog(taste.closest('dialog')));
-    $('#abzeichentaste').addEventListener('click', () => $('#abzeichendialog').showModal());
     $('#profilAbzeichenTaste')?.addEventListener('click', () => $('#abzeichendialog').showModal());
     $('#sichtungsformular').addEventListener('submit', event => {
       event.preventDefault();
@@ -168,7 +167,7 @@ const sammelbuch = (() => {
 
   function aktualisiere(neueDaten, besuche, abzeichen) {
     daten = neueDaten;
-    $('#artenstand').textContent = `${daten.size} / ${ARTEN.length}`;
+    $('#artenstand').textContent = `${daten.size} / ${ARTEN.length} Arten`;
     $('#besuchstand').textContent = besuche;
     const badgeStand = $('#abzeichenstand');
     if (badgeStand) badgeStand.textContent = abzeichen.filter(([, verdient]) => verdient).length;
@@ -212,44 +211,70 @@ const sammelbuch = (() => {
     if (fokus) $(`${ansicht === 'buch' ? '#sammelbuch' : '#album'} [data-kartennummer="${fokus}"]`)?.focus({ preventScroll: true });
   }
 
-  let buchFlip = null, buchAnimation = null;
+  let buchFlip = null, buchAnimation = null, buchFlipStart = null, buchFlipObserver = null, buchFlipResize = null;
+  function bereinigeFlipKlon(kopie) {
+    kopie.removeAttribute('id');
+    kopie.removeAttribute('data-kartennummer');
+    kopie.querySelectorAll('[id], [data-kartennummer]').forEach(knoten => {
+      knoten.removeAttribute('id');
+      knoten.removeAttribute('data-kartennummer');
+    });
+    kopie.setAttribute('aria-hidden', 'true');
+    kopie.inert = true;
+    return kopie;
+  }
+  function entferneBuchFlip() {
+    if (buchAnimation) { buchAnimation.onfinish = null; buchAnimation.cancel(); }
+    buchFlipObserver?.disconnect();
+    if (buchFlipResize) window.removeEventListener('resize', buchFlipResize);
+    buchFlip?.remove();
+    buchFlip = null; buchAnimation = null; buchFlipStart = null; buchFlipObserver = null; buchFlipResize = null;
+  }
   function blaettere(neu) {
     if (neu === seite || neu < 0 || neu >= boegen.length) return;
-    const fokus = document.activeElement, spread = $('#doppelseite');
-    const vorher = seite;
-    let startTransform = 'rotateY(0deg)';
+    const fokus = document.activeElement;
     if (buchFlip) {
-      startTransform = getComputedStyle(buchFlip).transform;
-      if (buchAnimation) { buchAnimation.commitStyles?.(); buchAnimation.cancel(); }
-      buchAnimation = null;
-    } else {
-      buchFlip = element('div', 'buch-flipblatt');
-      const vorderseite = element('div', 'buch-flipseite buch-flip-vorn');
-      const rueckseite = element('div', 'buch-flipseite buch-flip-hinten');
-      const kopie = spread.cloneNode(true);
-      kopie.removeAttribute('id'); kopie.setAttribute('aria-hidden', 'true'); kopie.inert = true;
-      vorderseite.append(kopie);
-      buchFlip.append(vorderseite, rueckseite);
-      $('#sammelbuch').append(buchFlip);
+      const start = buchFlipStart;
+      entferneBuchFlip();
+      if (neu === start) { seite = neu; rendereBuch(); return; }
+      rendereBuch();
     }
+    const vorher = seite;
+    const parent = $('#sammelbuch');
+    const spread = $('#doppelseite');
+    buchFlipStart = vorher;
+    buchFlip = element('div', 'buch-flipblatt');
+    const vorderseite = element('div', 'buch-flipseite buch-flip-vorn');
+    const rueckseite = element('div', 'buch-flipseite buch-flip-hinten');
+    vorderseite.append(bereinigeFlipKlon(spread.cloneNode(true)));
+    buchFlip.append(vorderseite, rueckseite);
+    parent.append(buchFlip);
+    const messen = () => {
+      const ziel = $('#doppelseite');
+      if (!ziel || !buchFlip) return;
+      const r = ziel.getBoundingClientRect(), p = parent.getBoundingClientRect();
+      Object.assign(buchFlip.style, { left: (r.left-p.left-parent.clientLeft+parent.scrollLeft)+'px', top: (r.top-p.top-parent.clientTop+parent.scrollTop)+'px', width: r.width+'px', height: r.height+'px' });
+    };
+    messen();
+    if (typeof ResizeObserver === 'function') { buchFlipObserver = new ResizeObserver(messen); buchFlipObserver.observe(parent); }
+    buchFlipResize = messen;
+    window.addEventListener('resize', buchFlipResize, { passive: true });
     seite = neu;
     rendereBuch();
-    const rueckseite = buchFlip.querySelector('.buch-flip-hinten');
-    rueckseite.replaceChildren(spread.cloneNode(true));
-    const rueckkopie = rueckseite.firstElementChild;
-    rueckkopie.removeAttribute('id'); rueckkopie.setAttribute('aria-hidden', 'true'); rueckkopie.inert = true;
-    buchFlip.style.transform = startTransform === 'none' ? 'rotateY(0deg)' : startTransform;
+    rueckseite.replaceChildren(bereinigeFlipKlon($('#doppelseite').cloneNode(true)));
+    requestAnimationFrame(messen);
     const reduziert = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const dreid = CSS.supports('transform-style', 'preserve-3d');
-    const ziel = neu > vorher ? -180 : 180;
-    buchAnimation = buchFlip.animate(
+    const animation = buchFlip.animate(
       reduziert || !dreid
         ? [{ opacity: .45 }, { opacity: 1 }]
-        : [{ transform: buchFlip.style.transform, opacity: 1 }, { transform: `rotateY(${ziel}deg)`, opacity: 1 }],
+        : [{ transform: 'rotateY(0deg)', opacity: 1 }, { transform: `rotateY(${neu > vorher ? -180 : 180}deg)`, opacity: 1 }],
       { duration: reduziert || !dreid ? 120 : 620, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'forwards' }
     );
-    buchAnimation.onfinish = () => {
-      buchFlip?.remove(); buchFlip = null; buchAnimation = null;
+    buchAnimation = animation;
+    animation.onfinish = () => {
+      if (buchAnimation !== animation) return;
+      entferneBuchFlip();
       if (fokus === $('#weiter') && $('#weiter').disabled) $('#zurueck').focus();
       if (fokus === $('#zurueck') && $('#zurueck').disabled) $('#weiter').focus();
     };
@@ -780,7 +805,7 @@ const sammelbuch = (() => {
     const titelFoto = eintrag?.foto || eintrag?.fotos?.[0]?.url;
     const bild = artbild(titelFoto ? { foto: titelFoto } : null, art);
     const jahr = typeof ERSTBESCHREIBUNG !== 'undefined' ? ERSTBESCHREIBUNG.get(art[0]) : null;
-    const wissenschaft = element('span', 'marken-wissenschaft', `${(art[1] || '').toLocaleLowerCase('de')}${jahr ? `, ${jahr}` : ''}`);
+    const wissenschaft = element('span', 'marken-wissenschaft', (art[1] || '').toLocaleLowerCase('de'));
     bild.append(wissenschaft);
     if (titelFoto) bild.append(element('span', 'marken-fotolabel', `N° ${nummer(id)} · FOTO`));
     bild.append(element('span', 'marken-katalog', `N° ${nummer(id)}`));
@@ -906,11 +931,17 @@ const sammelbuch = (() => {
     inhalt.append(bildbereich);
     const postkarte = element('section', 'postkarte');
     postkarte.setAttribute('aria-label', `Feldpostkarte ${name}`);
+    const postkarteDrehung = element('div', 'postkarte-drehung');
     const postkarteVorn = element('div', 'postkarte-seite postkarte-vorn');
     const postkarteHinten = element('div', 'postkarte-seite postkarte-hinten');
+    postkarteVorn.setAttribute('aria-hidden', 'false');
+    postkarteHinten.setAttribute('aria-hidden', 'true');
+    postkarteHinten.inert = true;
     const stempel = element('span', 'postkartenstempel', `#${nummer(id)}`);
     const erstjahr = typeof ERSTBESCHREIBUNG !== 'undefined' ? ERSTBESCHREIBUNG.get(name) : null;
-    postkarteVorn.append(element('span', 'postkartenrubrik', 'Feldpostkarte · Vogelbuch'), element('strong', 'postkartentitel', name), element('span', 'postkartenjahr', erstjahr ? `Erstbeschreibung ${erstjahr}` : 'Erstbeschreibung nicht hinterlegt'), stempel);
+    postkarteVorn.append(element('span', 'postkartenrubrik', 'Feldpostkarte · Vogelbuch'), element('strong', 'postkartentitel', name));
+    if (erstjahr) postkarteVorn.append(element('span', 'postkartenjahr', `Erstbeschreibung ${erstjahr}`));
+    postkarteVorn.append(stempel);
     const beobachtungen = eintrag?.beobachtungen || [];
     const ersterFund = beobachtungen[beobachtungen.length - 1];
     const fundDatum = ersterFund?.datum || eintrag?.datum;
@@ -933,22 +964,25 @@ const sammelbuch = (() => {
     marke.append(miniBild);
     const tagesstempel = element('span', 'postkarten-tagesstempel', `${rueckDatum} · ${rueckOrt}`);
     rueckRechts.append(marke, tagesstempel);
-    for (const [label, wert] of [['Erkennungsmerkmal 1', groesse], ['Erkennungsmerkmal 2', lebensraum], ['Erkennungsmerkmal 3', merkmale]]) {
-      const zeile = element('p', 'postkarten-merkmalzeile');
-      zeile.append(element('b', '', label), document.createTextNode(wert));
-      rueckRechts.append(zeile);
-    }
-    rueckRechts.append(element('p', 'postkarten-erstjahr', erstjahr ? `Erstbeschreibung · ${erstjahr}` : 'Erstbeschreibungsjahr nicht hinterlegt'));
+    const merkmalListe = element('ul', 'postkarten-merkmale');
+    for (const merkmal of merkmale.split(/,\s*/).map(wert => wert.trim()).filter(Boolean).slice(0, 3)) merkmalListe.append(element('li', '', merkmal));
+    rueckRechts.append(merkmalListe);
     postkarteHinten.replaceChildren(rueckLinks, trennlinie, rueckRechts);
     const umdrehen = element('button', 'postkarte-umdrehen', 'Karte umdrehen');
     umdrehen.type = 'button';
     umdrehen.setAttribute('aria-pressed', 'false');
     umdrehen.addEventListener('click', () => {
-      const gedreht = postkarte.classList.toggle('gedreht');
+      const gedreht = !postkarteDrehung.classList.contains('gedreht');
+      postkarteDrehung.classList.toggle('gedreht', gedreht);
+      postkarteVorn.inert = gedreht;
+      postkarteVorn.setAttribute('aria-hidden', String(gedreht));
+      postkarteHinten.inert = !gedreht;
+      postkarteHinten.setAttribute('aria-hidden', String(!gedreht));
       umdrehen.setAttribute('aria-pressed', String(gedreht));
       umdrehen.textContent = gedreht ? 'Vorderseite zeigen' : 'Karte umdrehen';
     });
-    postkarte.append(postkarteVorn, postkarteHinten);
+    postkarteDrehung.append(postkarteVorn, postkarteHinten);
+    postkarte.append(postkarteDrehung);
     inhalt.append(postkarte, umdrehen);
     const kennzeichen=element('p','wissenschaftlich',wissenschaftlich);
     const fakten=element('div','detail-fakten');
@@ -967,19 +1001,28 @@ const sammelbuch = (() => {
       wissen.append(rote);
     }
     inhalt.append(kennzeichen,fakten,wissen);
+    const aktionen = element('div', 'detail-aktionen');
+    const fundTaste = element('button', 'haupt', eintrag ? 'Weiteren Fund eintragen' : 'Fund eintragen');
+    fundTaste.type = 'button';
+    fundTaste.prepend(icon('plus'));
+    fundTaste.addEventListener('click', () => { schliesseDialog($('#kartendialog')); sichtungsdialogOeffnen(); $('#gesehen').value = name; });
+    aktionen.append(fundTaste);
+    inhalt.append(aktionen);
     if (eintrag) {
-      const anzahl=element('p','fundort-detail',`Schon ${eintrag.besuche} ${eintrag.besuche===1?'Mal':'Mal'} in deinem Album`);
+      const anzahl=element('p','fundort-detail',`Schon ${eintrag.besuche}× in deinem Album`);
       const verlauf=element('section','detail-verlauf');
       verlauf.append(element('h3','','Deine Beobachtungen'));
       const fundliste=element('ol','fundliste');
       const beobachtungen=Array.isArray(eintrag.beobachtungen)?eintrag.beobachtungen:[];
       for(const fund of beobachtungen.slice(0,8)){
-        const zeile=element('li','');
+        const zeile=element('li','besuch');
+        const vorschau=element('span','besuch-vorschau');
+        if(fund.vorschau){const bild=element('img');bild.src=fund.vorschau;bild.alt='';vorschau.append(bild)}
+        const text=element('span','besuch-text');
         const zeit=fund.datum instanceof Date?fund.datum:new Date(fund.datum);
         const lesbar=Number.isFinite(zeit.getTime())?new Intl.DateTimeFormat('de-DE',{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(zeit):'Datum unbekannt';
-        zeile.append(element('strong','',lesbar));
-        if(fund.ort)zeile.append(element('span','',' · '+fund.ort));
-        zeile.append(element('small','',fund.fotos?`${fund.fotos} ${fund.fotos===1?'Foto':'Fotos'} aus diesem Besuch`:'Beobachtung ohne Foto'));
+        text.append(element('strong','',lesbar),element('span','',fund.ort||'Ort nicht angegeben'),element('small','',fund.fotos?`${fund.fotos} ${fund.fotos===1?'Foto':'Fotos'}`:'Ohne Foto'));
+        zeile.append(vorschau,text);
         fundliste.append(zeile);
       }
       if(fundliste.childElementCount)verlauf.append(fundliste);
@@ -997,11 +1040,7 @@ const sammelbuch = (() => {
       inhalt.append(anzahl,notizen);
       if (eintrag.ort) inhalt.append(element('p', 'fundort-detail', `Zuletzt gesehen: ${eintrag.ort}`));
     } else {
-      const taste = element('button', 'haupt', 'Fund eintragen');
-      taste.type = 'button';
-      taste.prepend(icon('plus'));
-      taste.addEventListener('click', () => { schliesseDialog($('#kartendialog')); sichtungsdialogOeffnen(); });
-      inhalt.append(element('p', 'detail-hinweis', `Vielleicht entdeckst du ihn bald bei dir. Halte die Augen offen und ergänze deinen Fund, wenn du ihn siehst.`), taste);
+      inhalt.append(element('p', 'detail-hinweis', `Vielleicht entdeckst du ihn bald bei dir. Halte die Augen offen und ergänze deinen Fund, wenn du ihn siehst.`));
     }
     const gesang=element('div','gesangspieler');
     const abspielen=element('button','gesang-link');abspielen.type='button';abspielen.setAttribute('aria-label',`Gesang von ${name} abspielen`);
