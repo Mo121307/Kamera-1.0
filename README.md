@@ -51,3 +51,11 @@ Alle 104 Vogelbilder liegen jetzt zusätzlich als WebP vor: Die Bilddaten sinken
 - Neue Arten außerhalb des Startkatalogs werden ab 38 % Modellkonfidenz und mindestens 8 Prozentpunkten Abstand zum Zweitvorschlag über die iNaturalist-Taxonomie aufgelöst, lokal gespeichert und direkt in Album, Sammelbuch und Artenauswahl ergänzt. Unsichere Treffer bleiben Vorschläge. Eine unbekannte Art wird nicht mehr durch eine nur ähnliche Albumart ersetzt.
 - Auf kleinen Displays sind Sucher, Kameraaktionen und Einstellungen für einhändige Bedienung optimiert.
 - iOS Safari gibt Web-Apps nicht die native 48-MP-Fotokamera des iPhone 17 frei; die App nutzt dort den vom Browser bereitgestellten Kamerastream.
+
+
+### Betriebsarten für unterwegs und Vogelhaus
+- **Unterwegs:** Einzelaufnahme, Fotoerkennung und lokale Sammlung – ohne dauerhafte Überwachung.
+- **Vogelhaus:** stellt automatische Erkennung, bis zu acht Aufnahmen pro Besuch, kurze Serienabstände und das Behalten scharfer Serienbilder ein. Kontinuierliche Kamera-Autobelichtung wird nicht zusätzlich durch eine konkurrierende manuelle Belichtungskorrektur gestört.
+- Korrigierst du eine falsche Artzuordnung im Fotoarchiv, wird das bestätigte Beispiel lokal als Lernbeispiel gespeichert und bei späteren Erkennungen berücksichtigt.
+- **Wichtige Betriebsgrenze:** Eine Browser-Web-App kann auf iPhone/iPad oder Android nicht zuverlässig im Hintergrund dauerhaft Kamera und KI ausführen. Für einen Vogelhaus-Dauerbetrieb muss die Seite sichtbar geöffnet bleiben; Bildschirm-Wachhalten wird, sofern der Browser es erlaubt, angefordert. Für echten unbeaufsichtigten 24/7-Betrieb ist eine dauerhaft versorgte Kamera mit lokalem Rechner bzw. nativer Kamera-Software die zuverlässigere Architektur. Ein Browsermodus allein kann das Betriebssystem nicht am Pausieren oder Beenden hindern.
+- Wetter- und Lichtwechsel werden zunächst über den kontinuierlichen Autofokus sowie die automatische Belichtung der Kamera abgefangen. Die App bewertet zusätzlich Schärfe und speichert unsichere Artbestimmungen nicht ungeprüft als sichere Treffer.
