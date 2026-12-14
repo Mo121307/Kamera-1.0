@@ -934,7 +934,7 @@ async function finalisiereBesuch(){
   }catch(e){}
   if(ergebnis?.ausserhalb&&ergebnis?.vorschlag){
     const wissenschaftlich=ergebnis.vorschlag;
-    const reiseArt=await ergaenzeReiseArt(wissenschaftlich,ergebnis.p);
+    const reiseArt=await ergaenzeReiseArt(wissenschaftlich,ergebnis.p,ergebnis.abstand);
     if(reiseArt){ergebnis.wissenschaftlich=wissenschaftlich;ergebnis.vorschlag=reiseArt;ergebnis.art=reiseArt;ergebnis.ausserhalb=false;ergebnis.neu=true}
   }
   const artName=ergebnis?.art&&ARTEN.some(([name])=>name===ergebnis.art)?ergebnis.art:'';
@@ -1287,9 +1287,9 @@ function aktualisiereArtenAuswahl(){
   const vorhanden=new Set([...auswahl.options].map(option=>option.value));
   for(const [name] of ARTEN)if(!vorhanden.has(name))auswahl.add(new Option(name,name));
 }
-async function ergaenzeReiseArt(wissenschaftlich,sicherheit=0){
+async function ergaenzeReiseArt(wissenschaftlich,sicherheit=0,abstand=0){
   const wissenschaft=String(wissenschaftlich||'').trim();
-  if(!wissenschaft||wissenschaft.length>120||!Number.isFinite(sicherheit)||sicherheit<38)return null;
+  if(!wissenschaft||wissenschaft.length>120||!Number.isFinite(sicherheit)||sicherheit<38||!Number.isFinite(abstand)||abstand<8)return null;
   const bekannt=ARTEN.find(art=>normalisiereTaxon(art[1])===normalisiereTaxon(wissenschaft));
   if(bekannt)return bekannt[0];
   let taxon=null;
