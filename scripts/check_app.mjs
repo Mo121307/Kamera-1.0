@@ -47,6 +47,8 @@ assert.match(html, /erkennen\(id,\[blob\]\)/, 'Importierte Fotos müssen automat
 assert.match(html, /EIGENE_ARTEN_KEY/, 'Reisearten müssen lokal gespeichert werden');
 assert.match(html, /ergaenzeReiseArt/, 'Unbekannte Arten müssen auflösbar sein');
 assert.ok(recognition.includes('const crops = []'), 'Mehrere Bildausschnitte müssen geprüft werden');
+assert.match(album, /if \(katalogGroesse !== ARTEN\.length\) baueKatalog\(\)/, 'Reisearten müssen im Sammelbuch erscheinen');
+assert.match(html, /schaerfeFoto\(original,manuell\?null:feld\)/, 'Manuelle Fotos müssen auf Schärfe geprüft werden');
 assert.equal(manifest.display, 'standalone');
 assert.ok(manifest.icons.some(icon => icon.sizes === '192x192'));
 assert.ok(manifest.icons.some(icon => icon.sizes === '512x512'));
