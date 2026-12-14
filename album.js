@@ -830,7 +830,7 @@ const sammelbuch = (() => {
       foto.hidden = true;
       bildbereich.append(foto);
       const umschalter = element('div', 'detail-umschalter');
-      const illTaste = element('button', 'aktiv', 'Zeichnung');
+      const illTaste = element('button', 'aktiv', 'Tafel');
       const fotoTaste = element('button', '', aufnahmen.length > 1 ? `Fotos (${aufnahmen.length})` : 'Mein Foto');
       illTaste.type = fotoTaste.type = 'button';
       illTaste.setAttribute('aria-pressed', 'true');fotoTaste.setAttribute('aria-pressed', 'false');
@@ -920,7 +920,10 @@ const sammelbuch = (() => {
     const miniBild = element('img');
     miniBild.alt = '';
     miniBild.src = `./assets/${artSlug(name)}.png`;
-    miniBild.addEventListener('error', () => miniBild.remove(), { once: true });
+    miniBild.addEventListener('error', () => {
+      miniBild.remove();
+      marke.append(vogelillustration(art));
+    }, { once: true });
     marke.append(miniBild);
     const tagesstempel = element('span', 'postkarten-tagesstempel', `${rueckDatum} · ${rueckOrt}`);
     rueckRechts.append(marke, tagesstempel);
