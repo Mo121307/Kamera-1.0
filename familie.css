@@ -1,20 +1,20 @@
-/* Familienfreundliches Farb- und Formdesign: warm, freundlich, gut tippbar */
+/* Familienfreundliche Grundgestaltung – an Fraunces/Inter und das Papier-Farbsystem angepasst. */
 :root {
   color-scheme: light;
-  --grund: #fff6df;
-  --papier: #fffdf6;
-  --tinte: #2f3b2d;
-  --wald: #3f7d4f;
-  --moos: #5a9a64;
-  --dezent: #66715f;
-  --linie: #ecdfbf;
-  --gold: #f2b632;
-  --gold-dunkel: #8a5a00;
-  --terracotta: #e0654f;
-  --anzeige: "Avenir Next Rounded", "SF Pro Rounded", ui-rounded, "Nunito", "Trebuchet MS", system-ui, sans-serif;
-  --text: ui-rounded, "Avenir Next", "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --grund: #F7F4EC;
+  --papier: #FFFDF8;
+  --tinte: #1F3A2E;
+  --wald: #2F5D50;
+  --moos: #2F5D50;
+  --dezent: #5E655E;
+  --linie: #E5DFD2;
+  --gold: #EFEAE0;
+  --gold-dunkel: #1F3A2E;
+  --terracotta: #C96E3B;
+  --anzeige: "Fraunces", Georgia, serif;
+  --text: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
-body { background: var(--grund); color: var(--tinte); font-family: var(--text); font-size: 17px; line-height: 1.5; }
+body { background: var(--grund); color: var(--tinte); font-family: var(--text); font-size: 15px; line-height: 1.5; }
 h1, h2, h3, .rubrik { font-family: var(--anzeige); letter-spacing: 0; }
 button, .knopf, .tabbar-eintrag { min-height: 48px; border-radius: 18px; font-family: var(--text); font-weight: 700; }
 button:active { transform: scale(.97); }
@@ -22,8 +22,8 @@ dialog { border-radius: 26px; }
 .sammelkarte, .profilbereich, .artenwissen-kachel, .hilfeeintrag, details { border-radius: 22px; }
 .sammelkarte.entdeckt { box-shadow: 0 3px 0 var(--linie), 0 8px 18px rgba(80, 60, 20, .12); background: var(--papier); }
 .sammelkarte.verdeckt { border: 2px dashed var(--linie); background: transparent; opacity: .85; }
-.sammelkarte[data-rote="ja"] { box-shadow: 0 0 0 3px var(--gold) inset, 0 8px 18px rgba(242, 182, 50, .28); }
-.rote-liste { display: inline-block; background: #ffe7a8; color: #6b4300; padding: 2px 10px; border-radius: 999px; font-size: .78rem; font-weight: 800; }
+.sammelkarte[data-rote="ja"] { box-shadow: 0 0 0 3px var(--terracotta) inset, 0 8px 18px rgba(201, 110, 59, .18); }
+.rote-liste { display: inline-block; background: #F4E4D9; color: #713A22; padding: 2px 10px; border-radius: 999px; font-size: .78rem; font-weight: 800; }
 .plakette { border-radius: 50%; box-shadow: 0 3px 0 rgba(0, 0, 0, .12); }
 .tabbar-eintrag { border-radius: 20px; }
 .tabbar-eintrag[aria-selected="true"], .tabbar-eintrag.aktiv { background: var(--wald); color: #fff; }
@@ -34,17 +34,20 @@ dialog { border-radius: 26px; }
 .missionen li.gesperrt { opacity: .55; }
 .missionen input { width: 28px; height: 28px; flex: none; accent-color: var(--wald); }
 .missionen small { display: block; color: var(--dezent); }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
-/* Titelbildwahl bleibt nutzbar */
+/* Titelbildwahl bleibt nutzbar. */
 .detail-titelbild {
   width: 100%; min-height: 48px; margin-top: 12px;
-  border: 1px solid #ecdfbf; border-radius: 18px;
-  background: #fffdf6; color: #3f7d4f;
+  border: 1px solid var(--linie); border-radius: 18px;
+  background: var(--papier); color: var(--wald);
 }
-.detail-titelbild[aria-pressed="true"] { border-color: #3f7d4f; background: rgba(63, 125, 79, .1); }
+.detail-titelbild[aria-pressed="true"] { border-color: var(--wald); background: #E9F0EA; }
 .detail-titelbild[hidden] { display: none; }
+.stilinspiration { display: block; margin-top: 3px; color: var(--dezent); font-size: 10px; font-weight: 400; }
 button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible {
-  outline: 3px solid #B86B2B; outline-offset: 3px;
-  box-shadow: 0 0 0 5px rgba(184, 107, 43, .18);
+  outline: 3px solid var(--terracotta); outline-offset: 3px;
+  box-shadow: 0 0 0 5px rgba(201, 110, 59, .18);
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
 }
