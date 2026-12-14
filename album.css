@@ -902,3 +902,7 @@ dialog::backdrop { background: #17231ccc; backdrop-filter: blur(3px); }
 .karten-katalog { color: var(--gold-dunkel) !important; font-size: 9px !important; }
 @media (max-width: 650px) { .buch-flipblatt { inset: 49px 7px 59px; } .postkarte-seite { padding: 15px; } }
 @media (prefers-reduced-motion: reduce) { .postkarte { transition-duration: 120ms; } }
+
+.karten-audio { width: 14px; height: 14px; color: var(--gold-dunkel); }
+.wiederfund-plakette { display: inline-flex; width: max-content; padding: 2px 7px; border-radius: 999px; background: #e8efe7; color: #315a43; font-size: 9px; font-weight: 800; }
+.postkartenhinweis { margin: 3px 0 0 !important; color: var(--dezent); font-size: 11px; }
