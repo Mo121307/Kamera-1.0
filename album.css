@@ -879,3 +879,26 @@ dialog::backdrop { background: #17231ccc; backdrop-filter: blur(3px); }
 .rote-liste { color: #a4442f; font-weight: 700; }
 .sammelkarte[data-rote="ja"] { box-shadow: 0 0 0 2px #d9a441 inset; }
 #toast { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); max-width: 90vw; background: #2f3b2c; color: #fff; padding: 12px 18px; border-radius: 14px; z-index: 50; text-align: center; }
+
+/* Echte 3D-Buchseite mit Vorder- und Rückseite. */
+.buch { position: relative; perspective: 1600px; }
+.buch-flipblatt { position: absolute; z-index: 5; inset: 49px 12px 59px; transform-style: preserve-3d; pointer-events: none; }
+.buch-flipseite { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 7px; }
+.buch-flipseite > .doppelseite { width: 100%; height: 100%; }
+.buch-flip-hinten { transform: rotateY(180deg); }
+.buch-flipseite .sammelkarte { pointer-events: none; }
+.postkarte { position: relative; min-height: 178px; margin: 14px 0; transform-style: preserve-3d; transition: transform 620ms cubic-bezier(.32,.72,0,1); }
+.postkarte.gedreht { transform: rotateY(180deg); }
+.postkarte-seite { position: absolute; inset: 0; display: grid; align-content: center; gap: 7px; min-height: 178px; padding: 18px 22px; border: 1px solid #d7cdb7; border-radius: 13px; background: #fbf7eb; box-shadow: 0 4px 12px #24372b16; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.postkarte-vorn { background: linear-gradient(135deg,#fffdf7,#f2ead8); }
+.postkarte-hinten { transform: rotateY(180deg); background: repeating-linear-gradient(0deg,#fffdf7 0 29px,#e6e0d2 30px 31px); }
+.postkartenrubrik { color: var(--gold-dunkel); font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.postkartentitel { font: 600 25px/1.1 var(--anzeige); }
+.postkartenjahr { color: var(--dezent); font-size: 12px; }
+.postkartenstempel { position: absolute; top: 17px; right: 18px; display: grid; place-items: center; width: 52px; height: 52px; border: 2px dashed var(--terracotta); border-radius: 50%; color: var(--terracotta); font-weight: 800; transform: rotate(9deg); }
+.postkartenmerkmal { display: flex; gap: 8px; margin: 0 !important; font-size: 12px; }
+.postkartenmerkmal b { min-width: 62px; color: var(--dezent); }
+.postkarte-umdrehen { width: 100%; min-height: 42px; margin-bottom: 8px; border-radius: 999px; }
+.karten-katalog { color: var(--gold-dunkel) !important; font-size: 9px !important; }
+@media (max-width: 650px) { .buch-flipblatt { inset: 49px 7px 59px; } .postkarte-seite { padding: 15px; } }
+@media (prefers-reduced-motion: reduce) { .postkarte { transition-duration: 120ms; } }
