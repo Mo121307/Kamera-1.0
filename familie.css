@@ -53,12 +53,12 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 }
 
 /* iPhone: Sticky-Filter unterhalb der dynamischen Statusleisten-Safe-Area halten. */
-.filterleiste {
+.album-werkzeuge {
   position: sticky;
   top: env(safe-area-inset-top, 0px);
   z-index: 20;
+  padding-block: 6px;
   background: var(--grund);
-  padding-top: 6px;
-  padding-bottom: 8px;
-  scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 8px);
+  scroll-margin-top: env(safe-area-inset-top, 0px);
 }
+.filterleiste { padding-bottom: 8px; }
