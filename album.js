@@ -201,17 +201,47 @@ const sammelbuch = (() => {
     if (fokus) $(`${ansicht === 'buch' ? '#sammelbuch' : '#album'} [data-kartennummer="${fokus}"]`)?.focus({ preventScroll: true });
   }
 
+  let buchFlip = null, buchAnimation = null;
   function blaettere(neu) {
     if (neu === seite || neu < 0 || neu >= boegen.length) return;
-    const fokus = document.activeElement;
+    const fokus = document.activeElement, spread = $('#doppelseite');
+    const vorher = seite;
+    let startTransform = 'rotateY(0deg)';
+    if (buchFlip) {
+      startTransform = getComputedStyle(buchFlip).transform;
+      if (buchAnimation) { buchAnimation.commitStyles?.(); buchAnimation.cancel(); }
+      buchAnimation = null;
+    } else {
+      buchFlip = element('div', 'buch-flipblatt');
+      const vorderseite = element('div', 'buch-flipseite buch-flip-vorn');
+      const rueckseite = element('div', 'buch-flipseite buch-flip-hinten');
+      const kopie = spread.cloneNode(true);
+      kopie.removeAttribute('id'); kopie.setAttribute('aria-hidden', 'true'); kopie.inert = true;
+      vorderseite.append(kopie);
+      buchFlip.append(vorderseite, rueckseite);
+      $('#sammelbuch').append(buchFlip);
+    }
     seite = neu;
     rendereBuch();
-    if (fokus === $('#weiter') && fokus.disabled) $('#zurueck').focus();
-    if (fokus === $('#zurueck') && fokus.disabled) $('#weiter').focus();
-    $('#doppelseite').animate?.([{ opacity: .62, transform: 'translateY(3px)' }, { opacity: 1, transform: 'translateY(0)' }], {
-      duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 200,
-      easing: 'ease-out'
-    });
+    const rueckseite = buchFlip.querySelector('.buch-flip-hinten');
+    rueckseite.replaceChildren(spread.cloneNode(true));
+    const rueckkopie = rueckseite.firstElementChild;
+    rueckkopie.removeAttribute('id'); rueckkopie.setAttribute('aria-hidden', 'true'); rueckkopie.inert = true;
+    buchFlip.style.transform = startTransform === 'none' ? 'rotateY(0deg)' : startTransform;
+    const reduziert = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const dreid = CSS.supports('transform-style', 'preserve-3d');
+    const ziel = neu > vorher ? -180 : 180;
+    buchAnimation = buchFlip.animate(
+      reduziert || !dreid
+        ? [{ opacity: .45 }, { opacity: 1 }]
+        : [{ transform: buchFlip.style.transform, opacity: 1 }, { transform: `rotateY(${ziel}deg)`, opacity: 1 }],
+      { duration: reduziert || !dreid ? 120 : 620, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'forwards' }
+    );
+    buchAnimation.onfinish = () => {
+      buchFlip?.remove(); buchFlip = null; buchAnimation = null;
+      if (fokus === $('#weiter') && $('#weiter').disabled) $('#zurueck').focus();
+      if (fokus === $('#zurueck') && $('#zurueck').disabled) $('#weiter').focus();
+    };
   }
 
   const entdeckt = abschnitt => abschnitt.karten.filter(({ art }) => daten.has(art[0])).length;
@@ -743,6 +773,8 @@ const sammelbuch = (() => {
     const letzte = eintrag?.beobachtungen?.[0]?.datum || eintrag?.datum;
     const fundtext = eintrag ? (letzte ? `Zuletzt ${new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'short' }).format(letzte)}` : 'Entdeckt') : 'Noch unentdeckt';
     fuss.append(element('strong', '', art[0]), element('small', '', fundtext));
+    const jahr = typeof ERSTBESCHREIBUNG !== 'undefined' ? ERSTBESCHREIBUNG.get(art[0]) : null;
+    fuss.append(element('small', 'karten-katalog', `Katalog #${nummer(id)}${jahr ? ` · Erstbeschreibung ${jahr}` : ''}`));
     if (ROTE_LISTE[art[0]] && ROTE_LISTE[art[0]] !== 'Vorwarnliste') taste.dataset.rote = 'ja';
     taste.append(kopf, artbild(eintrag, art), fuss);
     return taste;
@@ -849,6 +881,30 @@ const sammelbuch = (() => {
       bildbereich.append(titelbildTaste, fotoinfo);
     }
     inhalt.append(bildbereich);
+    const postkarte = element('section', 'postkarte');
+    postkarte.setAttribute('aria-label', `Feldpostkarte ${name}`);
+    const postkarteVorn = element('div', 'postkarte-seite postkarte-vorn');
+    const postkarteHinten = element('div', 'postkarte-seite postkarte-hinten');
+    const stempel = element('span', 'postkartenstempel', `#${nummer(id)}`);
+    const erstjahr = typeof ERSTBESCHREIBUNG !== 'undefined' ? ERSTBESCHREIBUNG.get(name) : null;
+    postkarteVorn.append(element('span', 'postkartenrubrik', 'Feldpostkarte · Vogelbuch'), element('strong', 'postkartentitel', name), element('span', 'postkartenjahr', erstjahr ? `Erstbeschreibung ${erstjahr}` : 'Erstbeschreibung nicht hinterlegt'), stempel);
+    const rueckDatum = eintrag?.datum ? new Intl.DateTimeFormat('de-DE',{year:'numeric',month:'long',day:'numeric'}).format(new Date(eintrag.datum)) : 'Noch nicht gefunden';
+    postkarteHinten.append(element('span', 'postkartenrubrik', 'Dein erster Fund'), element('strong', '', rueckDatum), element('span', '', eintrag?.ort || 'Fundort nicht hinterlegt'));
+    for (const [label, wert] of [['Größe',groesse],['Lebensraum',lebensraum],['Nahrung',nahrung]]) {
+      const zeile = element('p', 'postkartenmerkmal');
+      zeile.append(element('b', '', label), document.createTextNode(wert));
+      postkarteHinten.append(zeile);
+    }
+    const umdrehen = element('button', 'postkarte-umdrehen', 'Karte umdrehen');
+    umdrehen.type = 'button';
+    umdrehen.setAttribute('aria-pressed', 'false');
+    umdrehen.addEventListener('click', () => {
+      const gedreht = postkarte.classList.toggle('gedreht');
+      umdrehen.setAttribute('aria-pressed', String(gedreht));
+      umdrehen.textContent = gedreht ? 'Vorderseite zeigen' : 'Karte umdrehen';
+    });
+    postkarte.append(postkarteVorn, postkarteHinten);
+    inhalt.append(postkarte, umdrehen);
     const kennzeichen=element('p','wissenschaftlich',wissenschaftlich);
     const fakten=element('div','detail-fakten');
     for(const [schluessel,wert] of [['Größe',groesse],['Lebensraum',lebensraum],['Nahrung',nahrung]]){
