@@ -458,7 +458,7 @@ async function starteKamera(){
     $('#los').disabled=false;$('#foto').disabled=false;$('#los').textContent=$('#betaErkennung').checked?'Überwachung starten':'Live-Erkennung starten (Beta)';$('#kamera').textContent='Kamera ausschalten';$('#kamera').disabled=false;
     const einstellung=spur.getSettings?.()||{},bildbreite=fotoAufloesung?.imageWidth?.max||einstellung.width,bildhoehe=fotoAufloesung?.imageHeight?.max||einstellung.height;
     const bildmass=bildbreite&&bildhoehe?' · '+bildbreite+' × '+bildhoehe:'';
-    $('#aufnahmeInfo').textContent=(fotoaufnahme?'Hochauflösende Fotoaufnahme aktiv':'Livebild-Aufnahme aktiv')+bildmass+'. Schärfe, Fokus, Belichtung und Bildausschnitt werden automatisch optimiert.';
+    $('#aufnahmeInfo').textContent=(fotoaufnahme?'Hochauflösende Fotoaufnahme aktiv':'Livebild-Aufnahme aktiv')+bildmass+'. Manuelle Fotos sind jederzeit möglich; automatische Serienfotos nur mit Live-Erkennung (Beta).';
     status('Kamera bereit. Du kannst direkt ein Foto aufnehmen. Für automatische Serienfotos aktiviere die Live-Erkennung (Beta).');
     navigator.storage?.persist?.();
     if($('#betaErkennung').checked)starteUeberwachung();
@@ -608,6 +608,7 @@ function stoppeUeberwachung(text='Gestoppt.'){
 }
 const betaSpeicherKey='vogelbuch-live-beta';
 try{$('#betaErkennung').checked=localStorage.getItem(betaSpeicherKey)==='1'}catch{}
+if($('#betaErkennung').checked)$('#betaHinweis').textContent='Beta ist auf diesem Gerät aktiviert. Die automatische Ortung startet nur bei eingeschalteter Kamera.';
 $('#betaErkennung').addEventListener('change',()=>{
   const aktivieren=$('#betaErkennung').checked;
   try{localStorage.setItem(betaSpeicherKey,aktivieren?'1':'0')}catch{}
