@@ -589,3 +589,60 @@ progress::-webkit-progress-value, progress::-moz-progress-bar { background: var(
   .postkarte-drehung.gedreht .postkarte-vorn { opacity:0; }
   .postkarte-drehung.gedreht .postkarte-hinten { opacity:1; }
 }
+
+
+/* Vogelbuch – Mobile App Finish */
+html { min-height:100%; scroll-padding-top:12px; }
+body { min-height:100dvh; padding-bottom:calc(82px + env(safe-area-inset-bottom)); }
+.kopfaktionen { display:flex; align-items:center; gap:8px; }
+.kopfaktionen button { min-height:44px; padding:9px 13px; border:1px solid var(--linie); border-radius:999px; background:var(--papier); color:var(--wald); font-size:11px; }
+.kopfaktionen #installApp { background:var(--wald); color:#fff; border-color:var(--wald); }
+.offline-hinweis { padding:7px 12px; border-radius:10px; background:#F5E9D9; color:#70451F; font-size:11px; }
+.offline-hinweis[hidden] { display:none; }
+.album-werkzeuge { z-index:30; }
+.filterleiste { display:flex; flex-wrap:nowrap; overflow-x:auto; overscroll-behavior-x:contain; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
+.filterleiste::-webkit-scrollbar { display:none; }
+.filter-pill { flex:0 0 auto; }
+.kartenraster.album-raster { grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(12px,3vw,22px); }
+.sammelkarte .kartenbild { aspect-ratio:4/5; }
+#galerie button { min-height:0; }
+#galerie img { width:100%; height:100%; object-fit:cover; }
+#sucher { min-height:0; aspect-ratio:4/3; }
+#sucher video { width:100%; height:100%; object-fit:contain; }
+.kamera-aktionen { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.kamera-aktionen button { min-width:0; min-height:48px; }
+.kamera-aktionen #kamera { grid-column:1/-1; }
+.settings-akkordeon summary { min-height:58px; }
+.setting-toggle { min-height:52px; }
+.tabbar { z-index:50; padding-bottom:max(8px,env(safe-area-inset-bottom)); }
+dialog[open] { max-height:min(92dvh,900px); overflow-y:auto; overscroll-behavior:contain; }
+dialog .dialog-zu { position:sticky; top:0; z-index:2; margin-left:auto; }
+#kartendialog, #sichtungsdialog { padding:22px 18px calc(22px + env(safe-area-inset-bottom)); }
+#karteninhalt, #sichtungsformular { min-width:0; }
+:focus-visible { outline:3px solid #B56527; outline-offset:3px; }
+@media (min-width:620px) { .kartenraster.album-raster { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media (min-width:960px) { .kartenraster.album-raster { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+@media (max-width:620px) {
+  .rahmen { width:calc(100% - 28px); }
+  .kopfzeile { min-height:62px; gap:10px; }
+  .kopfaktionen { gap:5px; }
+  .kopfaktionen button { width:42px; min-width:42px; padding:8px; }
+  .kopfaktionen button span { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+  .titelbild { min-height:0; }
+  .abschnittskopf { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:10px; }
+  .abschnittskopf > .taste { grid-column:2; grid-row:1; min-height:44px; }
+  .abschnittskopf .ansichten { grid-column:1/-1; width:100%; }
+  .album-werkzeuge { margin-inline:-2px; padding-inline:2px; }
+  .filterleiste { gap:15px; }
+  .profilbereich { padding:15px; }
+  .profilbereich-kopf { align-items:flex-start; flex-wrap:wrap; }
+  .kamera-aktionen { grid-template-columns:1fr 1fr; }
+  .tabbar { grid-template-columns:1fr 1fr 56px 1fr; }
+  .tabbar-eintrag { min-width:0; }
+  .tabbar-eintrag span { font-size:10px; }
+  #sichtungsdialog { width:calc(100% - 12px); max-width:none; margin:auto auto 0; border-radius:24px 24px 0 0; }
+  #kartendialog, #gross { width:calc(100% - 12px); max-width:none; }
+}
+@media (prefers-reduced-motion:reduce) {
+  *, *::before, *::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:120ms !important; }
+}
