@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import vm from 'node:vm';
 const read = path => readFileSync(path, 'utf8');
+const assets = new Set(readdirSync('assets'));
+const icons = new Set(readdirSync('img'));
 const html = read('index.html');
 const album = read('album.js');
 const detector = read('vogeldetektor.js');
@@ -24,11 +26,17 @@ for (const part of catalogue.split('ARTEN.push(...' + tick).slice(1)) {
 }
 assert.equal(species.length, 104, 'Katalog muss 104 Arten enthalten');
 assert.equal(new Set(species.map(art => art[0])).size, 104, 'Artnamen müssen eindeutig sein');
+let webpCount = 0;
 for (const art of species) {
   assert.equal(art.length, 8, 'Jede Art braucht genau acht Felder: ' + art[0]);
   assert.equal(art[4].split(',').filter(value => value.trim()).length, 3, 'Jede Art braucht drei Merkmale: ' + art[0]);
   const slug = art[0].toLocaleLowerCase('de').replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-  assert.ok(readdirSync('assets').includes(slug + '.png'), 'PNG-Fallback fehlt: ' + art[0]);
+  assert.ok(assets.has(slug + '.png'), 'PNG-Fallback fehlt: ' + art[0]);
+  if (assets.has(slug + '.webp')) webpCount++;
+}
+assert.ok(webpCount === 0 || webpCount === 104, 'WebP-Bilder müssen vollständig oder noch nicht vorhanden sein');
+if (webpCount === 104) {
+  assert.ok(icons.has('app-icon-192.png') && icons.has('app-icon-512.png'), 'PWA-App-Symbole fehlen');
 }
 for (const [, script] of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)) if (script.trim()) new vm.Script(script);
 new vm.Script(album); new vm.Script(detector); new vm.Script(worker);
@@ -40,5 +48,12 @@ assert.match(html, /indexedDB\.open\('vogel',1\)/);
 assert.match(html, /createObjectStore\('f'\)/);
 assert.match(html, /vogelbuch-live-beta/);
 assert.match(html, /id="installApp"/);
-assert.ok(worker.includes('vogelbuch-shell-v1'));
-console.log('Vogelbuch-Check bestanden: 104 Arten, drei Merkmale, 104 PNG-Fallbacks, IDs, Skripte, Manifest, Offline-App und Foto-Schema.');
+assert.ok(worker.includes('vogelbuch-shell-v2'));
+assert.ok(worker.includes('app-icon-512.png'));
+for (const file of ['album.css','design.css','familie.css']) {
+  const css = read(file).replace(/\/\*[\s\S]*?\*\//g, '').replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, '');
+  let depth = 0;
+  for (const char of css) { if (char === '{') depth++; else if (char === '}') depth--; }
+  assert.equal(depth, 0, 'CSS-Klammern fehlerhaft: ' + file);
+}
+console.log('Vogelbuch-Check bestanden: 104 Arten, drei Merkmale, ' + webpCount + ' WebP-Bilder, PNG-Fallbacks, IDs, Skripte, Manifest, Offline-App und Foto-Schema.');
