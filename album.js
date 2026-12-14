@@ -68,6 +68,16 @@ const sammelbuch = (() => {
     $('#kapitel').addEventListener('change', event => blaettere(Number(event.target.value)));
     $('#zurueck').addEventListener('click', () => blaettere(seite - 1));
     $('#weiter').addEventListener('click', () => blaettere(seite + 1));
+    let wischStart = null;
+    $('#doppelseite').addEventListener('pointerdown', event => {
+      if (event.pointerType !== 'mouse') wischStart = event.clientX;
+    }, { passive: true });
+    $('#doppelseite').addEventListener('pointerup', event => {
+      if (wischStart === null) return;
+      const delta = event.clientX - wischStart;
+      wischStart = null;
+      if (Math.abs(delta) > 55) blaettere(seite + (delta < 0 ? 1 : -1));
+    }, { passive: true });
     $('#sammelbuch').addEventListener('keydown', event => {
       if (event.target.closest('select') || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
       event.preventDefault();
@@ -890,7 +900,8 @@ const sammelbuch = (() => {
     const stempel = element('span', 'postkartenstempel', `#${nummer(id)}`);
     const erstjahr = typeof ERSTBESCHREIBUNG !== 'undefined' ? ERSTBESCHREIBUNG.get(name) : null;
     postkarteVorn.append(element('span', 'postkartenrubrik', 'Feldpostkarte · Vogelbuch'), element('strong', 'postkartentitel', name), element('span', 'postkartenjahr', erstjahr ? `Erstbeschreibung ${erstjahr}` : 'Erstbeschreibung nicht hinterlegt'), stempel);
-    const ersterFund = eintrag?.beobachtungen?.at(-1);
+    const beobachtungen = eintrag?.beobachtungen || [];
+    const ersterFund = beobachtungen[beobachtungen.length - 1];
     const fundDatum = ersterFund?.datum || eintrag?.datum;
     const rueckDatum = fundDatum ? new Intl.DateTimeFormat('de-DE',{year:'numeric',month:'long',day:'numeric'}).format(new Date(fundDatum)) : 'Noch nicht gefunden';
     postkarteHinten.append(element('span', 'postkartenrubrik', 'Dein erster Fund'), element('strong', '', rueckDatum), element('span', '', ersterFund?.ort || eintrag?.ort || 'Fundort nicht hinterlegt'));
