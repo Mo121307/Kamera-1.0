@@ -42,3 +42,12 @@ Auf unterstützten Browsern erscheint im Kopfbereich **App installieren**, sobal
 ## Bildqualität und Geschwindigkeit
 
 Alle 104 Vogelbilder liegen jetzt zusätzlich als WebP vor: Die Bilddaten sinken von 32,6 MB PNG auf 12,1 MB WebP (rund 63 % weniger). Die PNG-Originale bleiben als Rückfall erhalten. Bilder werden verzögert geladen und asynchron decodiert. Ein automatischer Qualitätscheck prüft Katalog, Bild-Fallbacks, IDs, Skripte, Manifest und das bestehende Fotospeicher-Schema.
+
+
+### Mobile Feldfotografie und neue Arten
+- Die Live-Erkennung prüft jetzt ein 3×3-Raster über das gesamte Kamerabild, einschließlich aller Ecken.
+- Bei stabiler Vogelortung nimmt die App bis zu fünf schnelle Bilder auf, bewertet die Schärfe und behält nur ausreichend klare Aufnahmen. Ohne Serien-Speicherung wird das schärfste Bild gewählt.
+- Die Kamera fordert eine höhere, aber weiterhin adaptive Stream-Auflösung an. Der Browser entscheidet, welche Auflösung das Gerät tatsächlich freigibt.
+- Neue Arten außerhalb des Startkatalogs werden ab 38 % Modellkonfidenz über die iNaturalist-Taxonomie aufgelöst, lokal gespeichert und direkt in Album, Sammelbuch und Artenauswahl ergänzt. Unsichere Treffer bleiben Vorschläge.
+- Auf kleinen Displays sind Sucher, Kameraaktionen und Einstellungen für einhändige Bedienung optimiert.
+- iOS Safari gibt Web-Apps nicht die native 48-MP-Fotokamera des iPhone 17 frei; die App nutzt dort den vom Browser bereitgestellten Kamerastream.
