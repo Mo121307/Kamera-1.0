@@ -938,10 +938,6 @@ dialog::backdrop { background: #17231ccc; backdrop-filter: blur(3px); }
 .sammelkarte.verdeckt .kartenbild img {
   filter: grayscale(1) contrast(.62) brightness(1.18); opacity: .58; mix-blend-mode: multiply;
 }
-.sammelkarte.verdeckt .kartenbild::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(145deg, #FFFDF8a8, #E5DFD2a8); mix-blend-mode: screen;
-}
 .kartenfuss { display: grid; gap: 2px; min-width: 0; padding: 0 2px 3px; }
 .kartenfuss strong {
   overflow-wrap: normal; word-break: normal; hyphens: auto;
@@ -1008,14 +1004,6 @@ dialog::backdrop { background: #17231ccc; backdrop-filter: blur(3px); }
   background: #FFFDF8;
   filter: drop-shadow(0 2px 6px rgba(31,58,46,.12));
 }
-.sammelkarte .kartenbild::before {
-  content: "";
-  position: absolute;
-  z-index: 0;
-  inset: 0;
-  background: #FFFDF8;
-  pointer-events: none;
-}
 .sammelkarte .kartenbild > img {
   z-index: 1;
   inset: 8px;
@@ -1024,7 +1012,6 @@ dialog::backdrop { background: #17231ccc; backdrop-filter: blur(3px); }
   border: 0;
   object-fit: cover;
 }
-.sammelkarte.verdeckt .kartenbild::after { z-index: 2; }
 .sammelkarte .kartenbild .marken-wissenschaft,
 .sammelkarte .kartenbild .marken-fotolabel,
 .sammelkarte .kartenbild .marken-katalog,
@@ -1046,14 +1033,6 @@ dialog::backdrop { background: #17231ccc; backdrop-filter: blur(3px); }
   aspect-ratio: 4 / 5;
   margin-inline: auto;
   filter: drop-shadow(0 2px 6px rgba(31,58,46,.12));
-}
-.detail-bildbereich > .detailbild::before {
-  content: "";
-  position: absolute;
-  z-index: 0;
-  inset: 0;
-  background: #FFFDF8;
-  pointer-events: none;
 }
 .detail-bildbereich > .detailbild > img {
   position: absolute;
@@ -1131,15 +1110,6 @@ dialog::backdrop { background: #17231ccc; backdrop-filter: blur(3px); }
 .sammelkarte .kartenbild > .artenillustration {
   object-fit: contain;
 }
-.sammelkarte .kartenbild::before {
-  content: "";
-  position: absolute;
-  z-index: 2;
-  inset: 11px;
-  border: 1px solid rgba(31, 58, 46, 0.12);
-  border-radius: 2px;
-  pointer-events: none;
-}
 .sammelkarte .kartenbild .marken-wissenschaft,
 .sammelkarte .kartenbild .marken-fotolabel,
 .sammelkarte .kartenbild .marken-katalog,
@@ -1189,15 +1159,6 @@ dialog::backdrop { background: #17231ccc; backdrop-filter: blur(3px); }
   opacity: .58;
   mix-blend-mode: multiply;
 }
-.sammelkarte.verdeckt .kartenbild::after {
-  content: "";
-  position: absolute;
-  z-index: 2;
-  inset: 7px;
-  border-radius: 3px;
-  background: linear-gradient(145deg, rgba(255,253,248,.42), rgba(229,223,210,.34));
-  pointer-events: none;
-}
 .sammelkarte .kartenbild:has(.marken-fotolabel) .marken-wissenschaft {
   display: none;
 }
@@ -1219,12 +1180,13 @@ dialog::backdrop { background: #17231ccc; backdrop-filter: blur(3px); }
   font: 500 10px/1.3 var(--text);
 }
 .detail-bildbereich > .detailbild {
+  display: block;
   position: relative;
   width: min(100%, 360px);
   min-height: 0;
   aspect-ratio: 4 / 5;
   margin-inline: auto;
-  padding: 7px;
+  padding: 8px;
   box-sizing: border-box;
   overflow: hidden;
   border: 1px solid #DCD5C7;
@@ -1233,24 +1195,19 @@ dialog::backdrop { background: #17231ccc; backdrop-filter: blur(3px); }
   box-shadow: 0 2px 8px rgba(31, 58, 46, 0.06);
   filter: none;
 }
-.detail-bildbereich > .detailbild::before {
-  content: "";
-  position: absolute;
-  z-index: 2;
-  inset: 11px;
-  border: 1px solid rgba(31, 58, 46, 0.12);
-  border-radius: 2px;
-  pointer-events: none;
-}
 .detail-bildbereich > .detailbild > img,
 .detail-bildbereich > .detailbild > .artenillustration {
-  position: absolute;
-  z-index: 1;
-  inset: 7px;
-  width: calc(100% - 14px);
-  height: calc(100% - 14px);
+  display: block;
+  position: relative;
+  inset: auto;
+  z-index: auto;
+  width: 100%;
+  height: 100%;
   max-height: none;
+  border: 0;
   border-radius: 3px;
+}
+.detail-bildbereich > .detailbild > img {
   object-fit: cover;
 }
 .detail-bildbereich > .detailbild > .artenillustration {
