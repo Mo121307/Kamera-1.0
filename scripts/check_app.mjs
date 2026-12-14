@@ -55,9 +55,11 @@ assert.match(html, /indexedDB\.open\('vogel',1\)/);
 assert.match(html, /createObjectStore\('f'\)/);
 assert.match(html, /vogelbuch-live-beta/);
 assert.match(html, /id="installApp"/);
-assert.ok(worker.includes('vogelbuch-shell-v5'));
+assert.ok(worker.includes('vogelbuch-shell-v6'));
 assert.ok(worker.includes('vogelerkennung.js?v=8'));
 assert.ok(worker.includes('album.js?v=42'));
+assert.ok(worker.includes('vogelbuch-runtime-v1'));
+assert.ok(worker.includes('onnxruntime-web@1.20.1/dist/'));
 assert.ok(worker.includes('app-icon-512.png'));
 for (const file of ['album.css','design.css','familie.css']) {
   const css = read(file).replace(/\/\*[\s\S]*?\*\//g, '').replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, '');
