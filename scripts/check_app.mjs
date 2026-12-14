@@ -7,6 +7,7 @@ const icons = new Set(readdirSync('img'));
 const html = read('index.html');
 const album = read('album.js');
 const detector = read('vogeldetektor.js');
+const recognition = read('vogelerkennung.js');
 const worker = read('sw.js');
 const manifest = JSON.parse(read('manifest.json'));
 const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
@@ -40,6 +41,12 @@ if (webpCount === 104) {
 }
 for (const [, script] of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)) if (script.trim()) new vm.Script(script);
 new vm.Script(album); new vm.Script(detector); new vm.Script(worker);
+new vm.Script(recognition.replace('export async function ladeVogelerkennung', 'async function ladeVogelerkennung'));
+assert.match(html, /erkennen\(id,\[!manuell&&ausschnitt\?ausschnitt:original\]\)/, 'Manuelle Kamerafotos müssen automatisch bestimmt werden');
+assert.match(html, /erkennen\(id,\[blob\]\)/, 'Importierte Fotos müssen automatisch bestimmt werden');
+assert.match(html, /EIGENE_ARTEN_KEY/, 'Reisearten müssen lokal gespeichert werden');
+assert.match(html, /ergaenzeReiseArt/, 'Unbekannte Arten müssen auflösbar sein');
+assert.ok(recognition.includes('const crops = []'), 'Mehrere Bildausschnitte müssen geprüft werden');
 assert.equal(manifest.display, 'standalone');
 assert.ok(manifest.icons.some(icon => icon.sizes === '192x192'));
 assert.ok(manifest.icons.some(icon => icon.sizes === '512x512'));
@@ -48,7 +55,8 @@ assert.match(html, /indexedDB\.open\('vogel',1\)/);
 assert.match(html, /createObjectStore\('f'\)/);
 assert.match(html, /vogelbuch-live-beta/);
 assert.match(html, /id="installApp"/);
-assert.ok(worker.includes('vogelbuch-shell-v3'));
+assert.ok(worker.includes('vogelbuch-shell-v4'));
+assert.ok(worker.includes('vogelerkennung.js?v=8'));
 assert.ok(worker.includes('app-icon-512.png'));
 for (const file of ['album.css','design.css','familie.css']) {
   const css = read(file).replace(/\/\*[\s\S]*?\*\//g, '').replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, '');
