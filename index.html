@@ -900,7 +900,7 @@ async function knipsen(bewegung,manuell=false){
     await speichereFoto(id,gespeichert);zeige(id,gespeichert);
     speichern();album();
     status('Foto gespeichert. Die Vogelart wird jetzt bestimmt …');
-    const ergebnis=await erkennen(id,[ausschnitt||original]);
+    const ergebnis=await erkennen(id,[!manuell&&ausschnitt?ausschnitt:original]);
     if(ergebnis?.art)status('Erkannt: '+ergebnis.art+'. Das Foto liegt in deinem Album.');
     else if(ergebnis?.vorschlag)status('Möglicher Vogel: '+ergebnis.vorschlag+'. Bitte prüfe den Vorschlag im Foto.');
     else if(ergebnis?.fehler)status('Foto gespeichert. Die Bestimmung ist fehlgeschlagen – du kannst sie im Foto erneut starten.');
@@ -1350,8 +1350,10 @@ function erkennen(id,bilder){
     const ergebnis=await ki(bilder);
     if(!pruefbar(id))return;
     if(ergebnis?.ausserhalb&&ergebnis?.vorschlag){
-      const reiseArt=await ergaenzeReiseArt(ergebnis.vorschlag);
+      const wissenschaftlich=ergebnis.vorschlag;
+      const reiseArt=await ergaenzeReiseArt(wissenschaftlich);
       if(reiseArt){
+        ergebnis.wissenschaftlich=wissenschaftlich;
         ergebnis.vorschlag=reiseArt;
         ergebnis.ausserhalb=false;
       }
