@@ -17,9 +17,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./album.css?v=20">
-<link rel="stylesheet" href="./familie.css?v=1">
-<link rel="stylesheet" href="./design.css?v=5">
+<link rel="stylesheet" href="./album.css?v=21">
+<link rel="stylesheet" href="./familie.css?v=2">
+<link rel="stylesheet" href="./design.css?v=6">
 </head>
 <body>
 <svg class="symbole" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
@@ -228,7 +228,7 @@ Mehrere Futterstellen in verschiedener Höhe, Wasser und Sträucher als Deckung 
     </section>
   </section>
 </main>
-<footer class="rahmen rueckseite"><span>Vogelbuch <b>·</b> Gartenedition</span><a href="#start">Nach oben ↑</a></footer>
+<footer class="rahmen rueckseite"><span>Vogelbuch <b>·</b> Gartenedition <small class="stilinspiration">Stilinspiration: Tùng Nâm</small></span><a href="#start">Nach oben ↑</a></footer>
 <nav class="tabbar" aria-label="Hauptnavigation">
   <button class="tabbar-eintrag aktiv" type="button" data-app-tab="album" aria-current="page"><svg class="icon"><use href="#i-buch"/></svg><span>Album</span></button>
   <button class="tabbar-eintrag" type="button" data-app-tab="entdecken"><svg class="icon"><use href="#i-kamera"/></svg><span>Entdecken</span></button>
@@ -282,7 +282,7 @@ Mehrere Futterstellen in verschiedener Höhe, Wasser und Sträucher als Deckung 
   <p class="rubrik"><span></span> Meilensteine</p><h2 id="abzeichentitel">Deine Abzeichen</h2>
   <ul id="abzeichen"></ul>
 </dialog>
-<script src="./album.js?v=33"></script>
+<script src="./album.js?v=34"></script>
 <script src="./vogeldetektor.js?v=2"></script>
 <script>
 const $=s=>document.querySelector(s);
@@ -1166,6 +1166,17 @@ Zaunammer|Emberiza cirlus|cirl bunting|15–16 cm|gelber Bauch, dunkle Kopfstrei
 Grauammer|Emberiza calandra|corn bunting|16–19 cm|kräftig, schlicht braun gestreift|Felder, Wiesen|Samen, Insekten|Samenreiche Feldränder fördern.
 Schlagschwirl|Locustella fluviatilis|river warbler|14–16 cm|olivbraun, fein gestrichelte Flanken|Feuchte Gebüsche|Insekten|Ufergebüsche erhalten.
 Waldschnepfe|Scolopax rusticola|eurasian woodcock|33–38 cm|lange Schnabelspitze, Tarnstreifen|Feuchte Wälder|Würmer, Insekten|Ruhige, feuchte Waldböden schützen.`.split('\n').map(z=>z.split('|')));
+
+// Belegte Erstbeschreibungsjahre (Avibase: Original description).
+// Nicht aufgeführte Arten bleiben absichtlich ohne Jahreszahl.
+const ERSTBESCHREIBUNG = new Map([
+  ['Kohlmeise', 1758], // Parus major — Linnaeus, 1758
+  ['Blaumeise', 1758], // Cyanistes caeruleus — Linnaeus, 1758
+  ['Amsel', 1758], // Turdus merula — Linnaeus, 1758
+  ['Rotkehlchen', 1758], // Erithacus rubecula — Linnaeus, 1758
+  ['Eisvogel', 1758] // Alcedo atthis — Linnaeus, 1758
+]);
+
 const GRUPPEN={'Meisen':/meise/,'Finken':/fink|Stieglitz|Gimpel|zeisig|Hänfling|Kreuzschnabel|Kernbeißer/,'Drosseln':/Amsel|drossel/,'Spechte & Kletterer':/specht|Kleiber|baumläufer/,'Rabenvögel':/Elster|häher|krähe|Dohle|Kolkrabe/,'Tauben & Sperlinge':/taube|sperling/,'Greifvögel & Eulen':/[Bb]ussard|[Ff]alke|Habicht|[Mm]ilan|[Ee]ule|[Kk]auz|Sperber/,'Wasservögel':/ente|gans|huhn|Blässhuhn|reiher|Kormoran|taucher|möwe|schnepfe|Wasseramsel/,'Schwalben & Lerchen':/schwalbe|Lerche|Mauersegler/,'Sänger & Stelzen':/grasmücke|rotschwanz|schnäpper|kehlchen|Nachtigall|Sprosser|pieper|stelze|schwirl|würger|töter|Pirol|Wendehals/,'Ammern':/Ammer/,'Weitere':/./};
 const gruppe=n=>Object.keys(GRUPPEN).find(g=>GRUPPEN[g].test(n));
 let bekannt=null;try{bekannt=JSON.parse(localStorage.getItem('vg'))}catch(e){}
