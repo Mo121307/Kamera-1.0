@@ -45,11 +45,10 @@ export async function ladeVogelerkennung(arten) {
     try {
       const seite = Math.min(bild.width, bild.height);
       const kante = seite * 0.72;
-      const startX = bild.width >= bild.height ? [0, (bild.width-kante)/2, bild.width-kante] : [(bild.width-kante)/2];
-      const startY = bild.height > bild.width ? [0, (bild.height-kante)/2, bild.height-kante] : [(bild.height-kante)/2];
+      const startX = [0,(bild.width-kante)/2,bild.width-kante];
+      const startY = [0,(bild.height-kante)/2,bild.height-kante];
       const crops = [];
-      for (const y of startY) for (const x of startX) crops.push({x,y,size:kante});
-      crops.push({x:(bild.width-seite)/2,y:(bild.height-seite)/2,size:seite});
+      for(const y of startY)for(const x of startX)crops.push({x,y,size:kante});
       let beste=null,besteVogelWahrscheinlichkeit=-1;
       for (const crop of crops) {
         kontext.drawImage(bild,crop.x,crop.y,crop.size,crop.size,0,0,groesse,groesse);
