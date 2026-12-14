@@ -16,6 +16,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./img/app-icon-192.png">
 <link rel="icon" href="./img/feder.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -263,6 +264,7 @@
         <button class="profil-einstellkarte" type="button" data-sichtung><span aria-hidden="true">📝</span><span><strong>Fund eintragen</strong><small>Eine Beobachtung von Hand ergänzen</small></span><svg class="icon"><use href="#i-rechts"/></svg></button>
       </div>
       <div class="hilfekarten">
+        <details class="hilfeeintrag"><summary><span aria-hidden="true">📲</span><span><strong>Vogelbuch als App installieren</strong><small>Direkt vom Startbildschirm öffnen</small></span></summary><p>Android: Öffne das Browser-Menü und wähle „App installieren“ oder „Zum Startbildschirm hinzufügen“. iPhone und iPad: Öffne diese Seite in Safari, tippe auf „Teilen“ und wähle „Zum Home-Bildschirm“. Deine lokalen Beobachtungen bleiben auf diesem Gerät.</p></details>
         <details class="hilfeeintrag"><summary><span aria-hidden="true">🔔</span><span><strong>Meldung auf ein anderes Gerät</strong><small>Erfahre, welche Art am Futterhaus war</small></span></summary><p>Mit einem privaten ntfy-Kanal kannst du den Artnamen an ein zweites Gerät schicken. Installiere ntfy dort, abonniere einen eigenen schwer zu erratenden Kanalnamen und trage denselben Namen hier ein. Es wird nur der erkannte Artname gesendet.</p><label for="kanal">Dein Kanalname</label><input id="kanal" aria-label="Kanalname" placeholder="Privater Kanalname"></details>
         <details class="hilfeeintrag"><summary><span aria-hidden="true">🧰</span><span><strong>Sicherung & Gerätewechsel</strong><small>Fotos und Beobachtungen mitnehmen</small></span></summary><p>Die Sicherung enthält deine Einstellungen, Beobachtungen, Notizen, Lerndaten und Archivfotos. Speichere sie regelmäßig an einem sicheren Ort. Auf dem neuen Gerät kannst du sie hier wieder laden; vorhandene Einträge werden ergänzt.</p><div class="reihe"><button class="haupt" id="raus" type="button">Sicherung speichern</button><label class="taste" for="rein">Sicherung laden</label><input id="rein" type="file" accept="application/json,.json" hidden></div><p id="sicherungsstand" role="status"></p></details>
         <details class="hilfeeintrag"><summary><span aria-hidden="true">📶</span><span><strong>Die Kamera startet nicht?</strong><small>Die häufigsten Lösungen</small></span></summary><ul><li>Öffne das Vogelbuch über die GitHub-Pages-Adresse mit „https“.</li><li>Erlaube den Kamerazugriff in den Einstellungen deines Browsers.</li><li>Lass die Seite geöffnet, während die Kamera beobachtet.</li><li>Bei wenig Licht helfen eine feste Halterung und eine helle Futterstelle.</li></ul></details>
