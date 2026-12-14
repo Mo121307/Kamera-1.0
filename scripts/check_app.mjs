@@ -48,6 +48,7 @@ assert.match(html, /EIGENE_ARTEN_KEY/, 'Reisearten müssen lokal gespeichert wer
 assert.match(html, /ergaenzeReiseArt/, 'Unbekannte Arten müssen auflösbar sein');
 assert.ok(recognition.includes('const crops = []'), 'Mehrere Bildausschnitte müssen geprüft werden');
 assert.ok(recognition.includes('for(const y of startY)for(const x of startX)'), 'Das gesamte Bild inklusive Ecken muss geprüft werden');
+assert.ok(!recognition.includes('besteKat') && !recognition.includes('zuArt'), 'Unbekannte Arten dürfen nicht durch ähnliche Katalogarten ersetzt werden');
 assert.match(html, /ergebnis\.art=reiseArt/, 'Neue erkannte Arten müssen direkt ins Album übernommen werden');
 assert.match(html, /abstand<8/, 'Neue Arten benötigen einen ausreichenden Konfidenzabstand');
 assert.ok(recognition.includes('abstand: Math.round((sicherheit-zweitwert)*100)'), 'Modell muss den Abstand zum Zweitvorschlag ausgeben');
@@ -64,8 +65,8 @@ assert.match(html, /indexedDB\.open\('vogel',1\)/);
 assert.match(html, /createObjectStore\('f'\)/);
 assert.match(html, /vogelbuch-live-beta/);
 assert.match(html, /id="installApp"/);
-assert.ok(worker.includes('vogelbuch-shell-v8'));
-assert.ok(worker.includes('vogelerkennung.js?v=9'));
+assert.ok(worker.includes('vogelbuch-shell-v9'));
+assert.ok(worker.includes('vogelerkennung.js?v=10'));
 assert.ok(worker.includes('album.js?v=42') && worker.includes('design.css?v=12'));
 assert.ok(worker.includes('vogelbuch-runtime-v1'));
 assert.ok(worker.includes('onnxruntime-web@1.20.1/dist/'));
