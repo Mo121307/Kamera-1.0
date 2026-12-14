@@ -41,4 +41,4 @@ Auf unterstützten Browsern erscheint im Kopfbereich **App installieren**, sobal
 
 ## Bildqualität und Geschwindigkeit
 
-Die 104 vorhandenen Vogelbilder bleiben als PNG-Fallback erhalten. GitHub Actions erzeugt zusätzlich WebP-Varianten; die App bevorzugt WebP und fällt bei fehlender Variante automatisch auf PNG zurück. Bilder werden verzögert geladen und asynchron decodiert. Ein automatischer Qualitätscheck prüft Katalog, Bild-Fallbacks, IDs, Skripte, Manifest und das bestehende Fotospeicher-Schema.
+Alle 104 Vogelbilder liegen jetzt zusätzlich als WebP vor: Die Bilddaten sinken von 32,6 MB PNG auf 12,1 MB WebP (rund 63 % weniger). Die PNG-Originale bleiben als Rückfall erhalten. Bilder werden verzögert geladen und asynchron decodiert. Ein automatischer Qualitätscheck prüft Katalog, Bild-Fallbacks, IDs, Skripte, Manifest und das bestehende Fotospeicher-Schema.
