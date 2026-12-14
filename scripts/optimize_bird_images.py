@@ -7,8 +7,6 @@ IMG = ROOT / "img"
 
 for source in sorted(ASSETS.glob("*.png")):
     target = source.with_suffix(".webp")
-    if target.exists() and target.stat().st_mtime >= source.stat().st_mtime:
-        continue
     with Image.open(source) as opened:
         image = ImageOps.exif_transpose(opened)
         if image.mode not in ("RGB", "RGBA"):
