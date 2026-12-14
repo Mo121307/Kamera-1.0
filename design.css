@@ -665,3 +665,12 @@ dialog .dialog-zu { position:sticky; top:0; z-index:2; margin-left:auto; }
   #sucher, #sucher.kamera-an { aspect-ratio: 1 / 1; }
   .revolut-kamerapanel { padding: 8px; }
 }
+
+/* Zwei klare Arbeitsweisen: mobile Feldkamera und stationäres Vogelhaus. */
+.betriebsmodus{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 8px}
+.betriebsmodus button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:13px 15px;border:1px solid var(--linie,#d9dfd6);border-radius:16px;background:var(--papier,#fff);color:inherit;text-align:left;min-height:68px}
+.betriebsmodus button[aria-pressed="true"]{border-color:var(--wald,#315c45);background:var(--wald-hell,#edf3ed);box-shadow:inset 0 0 0 1px var(--wald,#315c45)}
+.betriebsmodus button strong{font-weight:700}
+.betriebsmodus button small{font-size:.78rem;opacity:.76}
+.betriebsmodus-hinweis{margin:0 0 16px;font-size:.86rem;line-height:1.5;color:var(--text-mild,#647166)}
+@media(max-width:420px){.betriebsmodus{gap:7px}.betriebsmodus button{padding:11px 10px}}
