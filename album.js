@@ -47,7 +47,8 @@ const sammelbuch = (() => {
     return svg;
   }
 
-  function start() {
+  let katalogGroesse = 0;
+  function baueKatalog() {
     let laufnummer = 0;
     kapitel = Object.keys(GRUPPEN).map((name, index) => ({
       name, index, anfang: 0,
@@ -59,12 +60,22 @@ const sammelbuch = (() => {
         abschnitt, index, karten: abschnitt.karten.slice(index * proBogen, (index + 1) * proBogen)
       }));
     });
+    const kapitelwahl = $('#kapitel');
+    kapitelwahl.replaceChildren();
     for (const abschnitt of kapitel) {
       abschnitt.anfang = boegen.findIndex(bogen => bogen.abschnitt === abschnitt);
-      $('#kapitel').add(new Option(`${nummer(abschnitt.index + 1)} · ${abschnitt.name}`, abschnitt.anfang));
+      kapitelwahl.add(new Option(`${nummer(abschnitt.index + 1)} · ${abschnitt.name}`, abschnitt.anfang));
     }
+    const gesehen = $('#gesehen');
+    const bekannteArten = new Set([...gesehen.options].map(option => option.value));
     const sichtungswahl = [...ARTEN].sort(([links], [rechts]) => links.localeCompare(rechts, 'de'));
-    for (const [name] of sichtungswahl) $('#gesehen').add(new Option(name, name));
+    for (const [name] of sichtungswahl) if (!bekannteArten.has(name)) gesehen.add(new Option(name, name));
+    seite = Math.max(0, Math.min(seite, boegen.length - 1));
+    katalogGroesse = ARTEN.length;
+  }
+
+  function start() {
+    baueKatalog();
 
     $('#kapitel').addEventListener('change', event => blaettere(Number(event.target.value)));
     $('#zurueck').addEventListener('click', () => blaettere(seite - 1));
@@ -166,6 +177,7 @@ const sammelbuch = (() => {
   }
 
   function aktualisiere(neueDaten, besuche, abzeichen) {
+    if (katalogGroesse !== ARTEN.length) baueKatalog();
     daten = neueDaten;
     $('#artenstand').textContent = `${daten.size} / ${ARTEN.length} Arten`;
     $('#besuchstand').textContent = besuche;
