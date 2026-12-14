@@ -49,6 +49,8 @@ assert.match(html, /ergaenzeReiseArt/, 'Unbekannte Arten müssen auflösbar sein
 assert.ok(recognition.includes('const crops = []'), 'Mehrere Bildausschnitte müssen geprüft werden');
 assert.ok(recognition.includes('for(const y of startY)for(const x of startX)'), 'Das gesamte Bild inklusive Ecken muss geprüft werden');
 assert.match(html, /ergebnis\.art=reiseArt/, 'Neue erkannte Arten müssen direkt ins Album übernommen werden');
+assert.match(html, /abstand<8/, 'Neue Arten benötigen einen ausreichenden Konfidenzabstand');
+assert.ok(recognition.includes('abstand: Math.round((sicherheit-zweitwert)*100)'), 'Modell muss den Abstand zum Zweitvorschlag ausgeben');
 assert.match(html, /i<5&&sitzung\.serie\.length\+burst\.length/, 'Automatische Serien müssen fünf schnelle Momente vergleichen');
 assert.match(html, /width:\{ideal:2560,max:3840\}/, 'Mobile Kamera soll eine hohe Stream-Auflösung anfordern');
 assert.match(html, /aktualisiereArtenAuswahl\(\)/, 'Neue Arten müssen sofort in der Artenauswahl erscheinen');
