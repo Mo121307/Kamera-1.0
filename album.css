@@ -119,7 +119,7 @@ section[id] { scroll-margin-top: 18px; }
 .kapitelwahl .icon { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); pointer-events: none; }
 .doppelseite { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: 7px; overflow: hidden; box-shadow: 0 0 5px #132d23, 0 3px 0 #ab9d7c, 0 5px 0 #dccfb0; }
 .doppelseite::after { position: absolute; z-index: 1; content: ''; inset: 0 calc(50% - 12px); background: linear-gradient(90deg, transparent, #67553827 49%, #fcf7e556 54%, transparent); pointer-events: none; }
-.buchseite { min-width: 0; padding: 23px clamp(15px, 2.1vw, 32px) 26px; background-color: #f8f2e1; background-image: radial-gradient(#78654016 .65px, transparent .75px); background-size: 5px 5px; }
+.buchseite { min-width: 0; padding: 23px clamp(15px, 2.1vw, 32px) 26px; background-color: #f8f2e1; background-image: none; }
 .buchseite-links { border-right: 1px solid #96825e52; box-shadow: inset -17px 0 24px -23px #6e5425; }
 .buchseite-rechts { background-color: #faf5e7; box-shadow: inset 17px 0 24px -24px #8c7749; }
 .blattkopf { display: flex; justify-content: space-between; gap: 8px; align-items: end; min-height: 55px; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid #d9cfb4; }
@@ -135,7 +135,7 @@ section[id] { scroll-margin-top: 18px; }
 .kartenkopf { display: flex; justify-content: space-between; align-items: center; color: #626a53; font-size: 10px; font-weight: 700; letter-spacing: .065em; }
 .kartenkopf .icon { width: 13px; height: 13px; }
 .entdeckt .kartenkopf { color: #47634a; }
-.kartenbild { position: relative; isolation: isolate; display: grid; place-items: center; width: 100%; aspect-ratio: 1.28; overflow: hidden; border: 1px solid #d8dacc; border-radius: 5px; color: #a8b29a; background: radial-gradient(ellipse at 50% 70%, color-mix(in srgb, var(--vogel-akzent, #8b9b79) 18%, #fffdf7), #f6f3e9 78%); }
+.kartenbild { position: relative; isolation: isolate; display: grid; place-items: center; width: 100%; aspect-ratio: 1.28; overflow: hidden; border: 1px solid #d8dacc; border-radius: 5px; color: #a8b29a; background: linear-gradient(145deg, #f1f3eb, #f8f5ed); }
 .kartenbild img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .entdeckt .kartenbild { background-color: #e2e9d7; color: #688267; border-color: #bdc8af; }
 .zielkreis { position: absolute; z-index: -1; width: 57%; aspect-ratio: 1; border: 1px solid #80907640; border-radius: 50%; }
@@ -294,7 +294,7 @@ dialog p:not(.rubrik) { margin-top: 10px; }
 @media (max-width: 365px) {
   .rahmen { width: calc(100% - 20px); }
   .navigation a { padding-inline: 5px; }
-  .kapitelwahl > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .kapitelwahl > span { position: absolute; width: 1px; height: 1px; overflow: hidden;  }
   .kapitelwahl select { min-width: 0; max-width: 154px; }
   .steckbrief { grid-template-columns: 1fr; gap: 2px; }
   .steckbrief dd { margin-bottom: 4px; }
@@ -547,7 +547,7 @@ dialog::backdrop { background: #17231ccc; backdrop-filter: blur(3px); }
 
 /* Colored, recognizable field-guide drawings for every species, discovered or not. */
 .sammelkarte.verdeckt { background: #fbfaf5; border-color: #d9dfd3; }
-.sammelkarte.verdeckt .kartenbild { background: radial-gradient(ellipse at 50% 70%, #e6eddf 0, #f1f3eb 72%); }
+.sammelkarte.verdeckt .kartenbild { background: linear-gradient(145deg, #f1f3eb, #f8f5ed); }
 .artenmarke { display: grid; place-items: center; width: 21px; height: 21px; border-radius: 50%; color: #647a56; background: #e8efe2; font-size: 13px; line-height: 1; letter-spacing: 0; }
 .sammelkarte.entdeckt .artenmarke { color: #fff; background: #6f8b68; }
 .sammelkarte .artenillustration { filter: drop-shadow(0 3px 2px #36432a16); }
@@ -625,16 +625,16 @@ dialog::backdrop { background: #17231ccc; backdrop-filter: blur(3px); }
 @keyframes bildschirm-ein { from { opacity: .7; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 .abschnittskopf h2, .profilbereich h2 { color: #344a39; }
 .sammelkarte { border-radius: 16px; }
-.kartenbild { min-height: 114px; background: radial-gradient(ellipse at 50% 70%,#e7eddf 0,#f4f4ec 76%); }
+.kartenbild { min-height: 114px; background: linear-gradient(145deg, #f1f3eb, #f8f5ed); }
 .artenillustration { filter: drop-shadow(0 3px 2px #34423018); }
 .sammelkarte .artenillustration { max-height: 144px; }
-.kartenbild.motiv-eule { background: radial-gradient(ellipse at 52% 55%,#e8e2d3 0,#e5e9dd 70%,#f4f2e9); }
-.kartenbild.motiv-reiher, .kartenbild.motiv-watvogel, .kartenbild.motiv-wasser { background: radial-gradient(ellipse at 52% 77%,#d6e5e0 0,#edf1e8 64%,#f6f3e9); }
-.kartenbild.motiv-specht { background: radial-gradient(ellipse at 53% 66%,#e7d8bf 0,#f1eadb 57%,#f7f3e9); }
-.kartenbild.motiv-greif { background: radial-gradient(ellipse at 52% 62%,#eeddbd 0,#f3ead6 60%,#f8f3e8); }
-.kartenbild.motiv-flug { background: radial-gradient(ellipse at 52% 48%,#d9e7e5 0,#e8efeb 55%,#f7f4ec); }
-.kartenbild.motiv-taube { background: radial-gradient(ellipse at 50% 70%,#e7e2d5 0,#f1eee5 69%,#f8f5ed); }
-.kartenbild.motiv-rabe { background: radial-gradient(ellipse at 55% 60%,#dce4e1 0,#edf0e9 66%,#f7f3e9); }
+.kartenbild.motiv-eule { background: linear-gradient(145deg, #f1f3eb, #f8f5ed); }
+.kartenbild.motiv-reiher, .kartenbild.motiv-watvogel, .kartenbild.motiv-wasser { background: linear-gradient(145deg, #f1f3eb, #f8f5ed); }
+.kartenbild.motiv-specht { background: linear-gradient(145deg, #f1f3eb, #f8f5ed); }
+.kartenbild.motiv-greif { background: linear-gradient(145deg, #f1f3eb, #f8f5ed); }
+.kartenbild.motiv-flug { background: linear-gradient(145deg, #f1f3eb, #f8f5ed); }
+.kartenbild.motiv-taube { background: linear-gradient(145deg, #f1f3eb, #f8f5ed); }
+.kartenbild.motiv-rabe { background: linear-gradient(145deg, #f1f3eb, #f8f5ed); }
 .artenillustration.form-eule { transform: scale(1.08) translateY(3px); }
 .artenillustration.form-reiher, .artenillustration.form-watvogel { transform: scale(.99) translateY(-2px); }
 .artenillustration.form-specht { transform: scale(1.04) translateY(-2px); }
@@ -760,7 +760,7 @@ dialog::backdrop { background: #17231ccc; backdrop-filter: blur(3px); }
 
 /* Feinschliff: freundliche, ruhige Feldbuch-Oberfläche und gut erreichbare Kamera */
 .kamerapanel { border-radius: 18px; box-shadow: 0 8px 26px #26352d0b; }
-#sucher { background: radial-gradient(ellipse at 50% 45%, #304b3d, #172b23 78%); }
+#sucher { background: linear-gradient(145deg, #f1f3eb, #f8f5ed); }
 #sucher video { width: 100%; max-height: min(68vh, 620px); object-fit: contain; touch-action: manipulation; cursor: crosshair; }
 .sammelkarte { cursor: pointer; min-height: 100%; }
 .sammelkarte:focus-visible { outline: 3px solid #9a773c; outline-offset: 3px; }
@@ -1014,9 +1014,6 @@ dialog::backdrop { background: #17231ccc; backdrop-filter: blur(3px); }
   z-index: 0;
   inset: 0;
   background: #FFFDF8;
-  clip-path: polygon(
-    0 3%, 2% 2%, 3% 0, 5% 2%, 7% 0, 9% 2%, 11% 0, 13% 2%, 15% 0, 17% 2%, 19% 0, 21% 2%, 23% 0, 25% 2%, 27% 0, 29% 2%, 31% 0, 33% 2%, 35% 0, 37% 2%, 39% 0, 41% 2%, 43% 0, 45% 2%, 47% 0, 49% 2%, 51% 0, 53% 2%, 55% 0, 57% 2%, 59% 0, 61% 2%, 63% 0, 65% 2%, 67% 0, 69% 2%, 71% 0, 73% 2%, 75% 0, 77% 2%, 79% 0, 81% 2%, 83% 0, 85% 2%, 87% 0, 89% 2%, 91% 0, 93% 2%, 95% 0, 97% 2%, 99% 0, 100% 3%, 98% 5%, 100% 7%, 98% 9%, 100% 11%, 98% 13%, 100% 15%, 98% 17%, 100% 19%, 98% 21%, 100% 23%, 98% 25%, 100% 27%, 98% 29%, 100% 31%, 98% 33%, 100% 35%, 98% 37%, 100% 39%, 98% 41%, 100% 43%, 98% 45%, 100% 47%, 98% 49%, 100% 51%, 98% 53%, 100% 55%, 98% 57%, 100% 59%, 98% 61%, 100% 63%, 98% 65%, 100% 67%, 98% 69%, 100% 71%, 98% 73%, 100% 75%, 98% 77%, 100% 79%, 98% 81%, 100% 83%, 98% 85%, 100% 87%, 98% 89%, 100% 91%, 98% 93%, 100% 95%, 98% 97%, 100% 99%, 97% 100%, 95% 98%, 93% 100%, 91% 98%, 89% 100%, 87% 98%, 85% 100%, 83% 98%, 81% 100%, 79% 98%, 77% 100%, 75% 98%, 73% 100%, 71% 98%, 69% 100%, 67% 98%, 65% 100%, 63% 98%, 61% 100%, 59% 98%, 57% 100%, 55% 98%, 53% 100%, 51% 98%, 49% 100%, 47% 98%, 45% 100%, 43% 98%, 41% 100%, 39% 98%, 37% 100%, 35% 98%, 33% 100%, 31% 98%, 29% 100%, 27% 98%, 25% 100%, 23% 98%, 21% 100%, 19% 98%, 17% 100%, 15% 98%, 13% 100%, 11% 98%, 9% 100%, 7% 98%, 5% 100%, 3% 98%, 1% 100%, 0 97%, 2% 95%, 0 93%, 2% 91%, 0 89%, 2% 87%, 0 85%, 2% 83%, 0 81%, 2% 79%, 0 77%, 2% 75%, 0 73%, 2% 71%, 0 69%, 2% 67%, 0 65%, 2% 63%, 0 61%, 2% 59%, 0 57%, 2% 55%, 0 53%, 2% 51%, 0 49%, 2% 47%, 0 45%, 2% 43%, 0 41%, 2% 39%, 0 37%, 2% 35%, 0 33%, 2% 31%, 0 29%, 2% 27%, 0 25%, 2% 23%, 0 21%, 2% 19%, 0 17%, 2% 15%, 0 13%, 2% 11%, 0 9%, 2% 7%, 0 5%
-  );
   pointer-events: none;
 }
 .sammelkarte .kartenbild > img {
@@ -1056,7 +1053,6 @@ dialog::backdrop { background: #17231ccc; backdrop-filter: blur(3px); }
   z-index: 0;
   inset: 0;
   background: #FFFDF8;
-  clip-path: polygon(0 3%, 2% 2%, 3% 0, 5% 2%, 7% 0, 9% 2%, 11% 0, 13% 2%, 15% 0, 17% 2%, 19% 0, 21% 2%, 23% 0, 25% 2%, 27% 0, 29% 2%, 31% 0, 33% 2%, 35% 0, 37% 2%, 39% 0, 41% 2%, 43% 0, 45% 2%, 47% 0, 49% 2%, 51% 0, 53% 2%, 55% 0, 57% 2%, 59% 0, 61% 2%, 63% 0, 65% 2%, 67% 0, 69% 2%, 71% 0, 73% 2%, 75% 0, 77% 2%, 79% 0, 81% 2%, 83% 0, 85% 2%, 87% 0, 89% 2%, 91% 0, 93% 2%, 95% 0, 97% 2%, 99% 0, 100% 3%, 98% 5%, 100% 7%, 98% 9%, 100% 11%, 98% 13%, 100% 15%, 98% 17%, 100% 19%, 98% 21%, 100% 23%, 98% 25%, 100% 27%, 98% 29%, 100% 31%, 98% 33%, 100% 35%, 98% 37%, 100% 39%, 98% 41%, 100% 43%, 98% 45%, 100% 47%, 98% 49%, 100% 51%, 98% 53%, 100% 55%, 98% 57%, 100% 59%, 98% 61%, 100% 63%, 98% 65%, 100% 67%, 98% 69%, 100% 71%, 98% 73%, 100% 75%, 98% 77%, 100% 79%, 98% 81%, 100% 83%, 98% 85%, 100% 87%, 98% 89%, 100% 91%, 98% 93%, 100% 95%, 98% 97%, 100% 99%, 97% 100%, 95% 98%, 93% 100%, 91% 98%, 89% 100%, 87% 98%, 85% 100%, 83% 98%, 81% 100%, 79% 98%, 77% 100%, 75% 98%, 73% 100%, 71% 98%, 69% 100%, 67% 98%, 65% 100%, 63% 98%, 61% 100%, 59% 98%, 57% 100%, 55% 98%, 53% 100%, 51% 98%, 49% 100%, 47% 98%, 45% 100%, 43% 98%, 41% 100%, 39% 98%, 37% 100%, 35% 98%, 33% 100%, 31% 98%, 29% 100%, 27% 98%, 25% 100%, 23% 98%, 21% 100%, 19% 98%, 17% 100%, 15% 98%, 13% 100%, 11% 98%, 9% 100%, 7% 98%, 5% 100%, 3% 98%, 1% 100%, 0 97%, 2% 95%, 0 93%, 2% 91%, 0 89%, 2% 87%, 0 85%, 2% 83%, 0 81%, 2% 79%, 0 77%, 2% 75%, 0 73%, 2% 71%, 0 69%, 2% 67%, 0 65%, 2% 63%, 0 61%, 2% 59%, 0 57%, 2% 55%, 0 53%, 2% 51%, 0 49%, 2% 47%, 0 45%, 2% 43%, 0 41%, 2% 39%, 0 37%, 2% 35%, 0 33%, 2% 31%, 0 29%, 2% 27%, 0 25%, 2% 23%, 0 21%, 2% 19%, 0 19%, 2% 17%, 0 15%, 2% 13%, 0 11%, 2% 9%, 0 7%, 2% 5%);
   pointer-events: none;
 }
 .detail-bildbereich > .detailbild > img {
@@ -1079,5 +1075,207 @@ dialog::backdrop { background: #17231ccc; backdrop-filter: blur(3px); }
 }
 @media (max-width: 479px) {
   .kartenraster { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .detail-bildbereich > .detailbild { width: min(100%, 320px); }
+}
+
+
+/* Glatte Sammlerkarten: bewusst ohne Masken, Lochraster, Radial- oder Clip-Experimente. */
+.sammelkarte {
+  display: grid;
+  grid-template-rows: auto auto;
+  gap: 7px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #1F3A2E;
+}
+.sammelkarte.entdeckt,
+.sammelkarte.verdeckt {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.sammelkarte .kartenbild {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  min-height: 0;
+  box-sizing: border-box;
+  padding: 7px;
+  overflow: hidden;
+  border: 1px solid #DCD5C7;
+  border-radius: 6px;
+  background: #FFFDF8;
+  box-shadow: 0 2px 8px rgba(31, 58, 46, 0.06);
+  filter: none;
+}
+.sammelkarte .kartenbild > img,
+.sammelkarte .kartenbild > .artenillustration {
+  position: absolute;
+  z-index: 1;
+  inset: 7px;
+  display: block;
+  width: calc(100% - 14px);
+  height: calc(100% - 14px);
+  max-height: none;
+  border: 0;
+  border-radius: 3px;
+  object-fit: cover;
+}
+.sammelkarte .kartenbild > .artenillustration {
+  object-fit: contain;
+}
+.sammelkarte .kartenbild::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: 11px;
+  border: 1px solid rgba(31, 58, 46, 0.12);
+  border-radius: 2px;
+  pointer-events: none;
+}
+.sammelkarte .kartenbild .marken-wissenschaft,
+.sammelkarte .kartenbild .marken-fotolabel,
+.sammelkarte .kartenbild .marken-katalog,
+.sammelkarte .kartenbild .wiederfund-plakette {
+  z-index: 3;
+}
+.sammelkarte .kartenbild .marken-wissenschaft {
+  top: 12px;
+  left: 12px;
+  max-width: calc(100% - 24px);
+  padding: 4px 7px;
+  border-radius: 999px;
+  background: rgba(255, 253, 248, 0.88);
+  color: #1F3A2E;
+  font: 600 9px/1.2 var(--text);
+  letter-spacing: .01em;
+}
+.sammelkarte .kartenbild .marken-fotolabel {
+  top: 12px;
+  left: 12px;
+  padding: 4px 7px;
+  border-radius: 999px;
+  background: rgba(31, 58, 46, 0.72);
+  color: #fff;
+  font: 700 8px/1.2 var(--text);
+  letter-spacing: .06em;
+}
+.sammelkarte .kartenbild .marken-katalog {
+  right: 12px;
+  bottom: 12px;
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: #FFFDF8;
+  color: #1F3A2E;
+  font: 700 9px/1.2 var(--text);
+}
+.sammelkarte .kartenbild .wiederfund-plakette {
+  top: 12px;
+  right: 12px;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: rgba(255, 253, 248, 0.94);
+  color: #1F3A2E;
+}
+.sammelkarte.verdeckt .kartenbild > img {
+  filter: grayscale(1) contrast(.62) brightness(1.18);
+  opacity: .58;
+  mix-blend-mode: multiply;
+}
+.sammelkarte.verdeckt .kartenbild::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: 7px;
+  border-radius: 3px;
+  background: linear-gradient(145deg, rgba(255,253,248,.42), rgba(229,223,210,.34));
+  pointer-events: none;
+}
+.sammelkarte .kartenbild:has(.marken-fotolabel) .marken-wissenschaft {
+  display: none;
+}
+.sammelkarte .kartenfuss {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding: 0 2px 3px;
+}
+.sammelkarte .kartenfuss strong {
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: auto;
+  font: 600 16px/1.15 var(--anzeige);
+  color: #1F3A2E;
+}
+.sammelkarte .kartenfuss small {
+  color: #5E655E;
+  font: 500 10px/1.3 var(--text);
+}
+.detail-bildbereich > .detailbild {
+  position: relative;
+  width: min(100%, 360px);
+  min-height: 0;
+  aspect-ratio: 4 / 5;
+  margin-inline: auto;
+  padding: 7px;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 1px solid #DCD5C7;
+  border-radius: 6px;
+  background: #FFFDF8;
+  box-shadow: 0 2px 8px rgba(31, 58, 46, 0.06);
+  filter: none;
+}
+.detail-bildbereich > .detailbild::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: 11px;
+  border: 1px solid rgba(31, 58, 46, 0.12);
+  border-radius: 2px;
+  pointer-events: none;
+}
+.detail-bildbereich > .detailbild > img,
+.detail-bildbereich > .detailbild > .artenillustration {
+  position: absolute;
+  z-index: 1;
+  inset: 7px;
+  width: calc(100% - 14px);
+  height: calc(100% - 14px);
+  max-height: none;
+  border-radius: 3px;
+  object-fit: cover;
+}
+.detail-bildbereich > .detailbild > .artenillustration {
+  object-fit: contain;
+}
+.postkarten-miniatur {
+  overflow: hidden;
+  border: 1px solid #DCD5C7;
+  border-radius: 4px;
+  background: #FFFDF8;
+  padding: 3px;
+}
+.postkarten-miniatur img,
+.postkarten-miniatur > .artenillustration {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 2px;
+  object-fit: cover;
+}
+@media (max-width: 479px) {
+  .kartenraster,
+  .kartenraster.album-raster {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sammelkarte .kartenfuss strong { font-size: 16px; }
   .detail-bildbereich > .detailbild { width: min(100%, 320px); }
 }
