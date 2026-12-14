@@ -775,6 +775,8 @@ const sammelbuch = (() => {
     fuss.append(element('strong', '', art[0]), element('small', '', fundtext));
     const jahr = typeof ERSTBESCHREIBUNG !== 'undefined' ? ERSTBESCHREIBUNG.get(art[0]) : null;
     fuss.append(element('small', 'karten-katalog', `Katalog #${nummer(id)}${jahr ? ` · Erstbeschreibung ${jahr}` : ''}`));
+    if (eintrag?.besuche > 1) fuss.append(element('span', 'wiederfund-plakette', `${eintrag.besuche} Sichtungen`));
+    if (!eintrag) kopf.append(icon('abspielen', 'karten-audio'));
     if (ROTE_LISTE[art[0]] && ROTE_LISTE[art[0]] !== 'Vorwarnliste') taste.dataset.rote = 'ja';
     taste.append(kopf, artbild(eintrag, art), fuss);
     return taste;
@@ -888,13 +890,16 @@ const sammelbuch = (() => {
     const stempel = element('span', 'postkartenstempel', `#${nummer(id)}`);
     const erstjahr = typeof ERSTBESCHREIBUNG !== 'undefined' ? ERSTBESCHREIBUNG.get(name) : null;
     postkarteVorn.append(element('span', 'postkartenrubrik', 'Feldpostkarte · Vogelbuch'), element('strong', 'postkartentitel', name), element('span', 'postkartenjahr', erstjahr ? `Erstbeschreibung ${erstjahr}` : 'Erstbeschreibung nicht hinterlegt'), stempel);
-    const rueckDatum = eintrag?.datum ? new Intl.DateTimeFormat('de-DE',{year:'numeric',month:'long',day:'numeric'}).format(new Date(eintrag.datum)) : 'Noch nicht gefunden';
-    postkarteHinten.append(element('span', 'postkartenrubrik', 'Dein erster Fund'), element('strong', '', rueckDatum), element('span', '', eintrag?.ort || 'Fundort nicht hinterlegt'));
+    const ersterFund = eintrag?.beobachtungen?.at(-1);
+    const fundDatum = ersterFund?.datum || eintrag?.datum;
+    const rueckDatum = fundDatum ? new Intl.DateTimeFormat('de-DE',{year:'numeric',month:'long',day:'numeric'}).format(new Date(fundDatum)) : 'Noch nicht gefunden';
+    postkarteHinten.append(element('span', 'postkartenrubrik', 'Dein erster Fund'), element('strong', '', rueckDatum), element('span', '', ersterFund?.ort || eintrag?.ort || 'Fundort nicht hinterlegt'));
     for (const [label, wert] of [['Größe',groesse],['Lebensraum',lebensraum],['Nahrung',nahrung]]) {
       const zeile = element('p', 'postkartenmerkmal');
       zeile.append(element('b', '', label), document.createTextNode(wert));
       postkarteHinten.append(zeile);
     }
+    postkarteHinten.append(element('p', 'postkartenhinweis', tipp));
     const umdrehen = element('button', 'postkarte-umdrehen', 'Karte umdrehen');
     umdrehen.type = 'button';
     umdrehen.setAttribute('aria-pressed', 'false');
