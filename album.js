@@ -757,11 +757,24 @@ const sammelbuch = (() => {
     bild.alt = '';
     bild.loading = 'lazy';
     bild.decoding = 'async';
-    bild.src = eintrag?.foto || `./assets/${artSlug(art[0])}.png`;
-    bild.addEventListener('error', () => {
-      bild.remove();
-      if (!fenster.querySelector('.silhouette, .artenillustration')) fenster.append(vogelillustration(art));
-    }, { once: true });
+    bild.loading = 'lazy';
+    bild.decoding = 'async';
+    bild.fetchPriority = 'low';
+    if (eintrag?.foto) bild.src = eintrag.foto;
+    else {
+      const basis = `./assets/${artSlug(art[0])}`;
+      bild.dataset.fallback = 'png';
+      bild.src = basis + '.webp';
+      bild.addEventListener('error', () => {
+        if (bild.dataset.fallback === 'png') {
+          bild.dataset.fallback = 'illustration';
+          bild.src = basis + '.png';
+          return;
+        }
+        bild.remove();
+        if (!fenster.querySelector('.silhouette, .artenillustration')) fenster.append(vogelillustration(art));
+      });
+    }
     fenster.append(bild);
     return fenster;
   }
