@@ -730,6 +730,8 @@ const sammelbuch = (() => {
     fenster.style.setProperty('--vogel-akzent',farben[4]);
     const bild = element('img');
     bild.alt = '';
+    bild.loading = 'lazy';
+    bild.decoding = 'async';
     bild.src = eintrag?.foto || `./assets/${artSlug(art[0])}.png`;
     bild.addEventListener('error', () => {
       bild.remove();
@@ -775,11 +777,12 @@ const sammelbuch = (() => {
     taste.setAttribute('aria-label', `${art[0]}${eintrag ? ', entdeckt' : ', noch nicht entdeckt'} – Steckbrief öffnen`);
     taste.type = 'button';
 
-    const bild = artbild(eintrag?.foto ? { foto: eintrag.foto } : null, art);
+    const titelFoto = eintrag?.foto || eintrag?.fotos?.[0]?.url;
+    const bild = artbild(titelFoto ? { foto: titelFoto } : null, art);
     const jahr = typeof ERSTBESCHREIBUNG !== 'undefined' ? ERSTBESCHREIBUNG.get(art[0]) : null;
     const wissenschaft = element('span', 'marken-wissenschaft', `${(art[1] || '').toLocaleLowerCase('de')}${jahr ? `, ${jahr}` : ''}`);
     bild.append(wissenschaft);
-    if (eintrag?.foto) bild.append(element('span', 'marken-fotolabel', `N° ${nummer(id)} · FOTO`));
+    if (titelFoto) bild.append(element('span', 'marken-fotolabel', `N° ${nummer(id)} · FOTO`));
     bild.append(element('span', 'marken-katalog', `N° ${nummer(id)}`));
     if (eintrag?.besuche > 1) bild.append(element('span', 'wiederfund-plakette', `×${eintrag.besuche}`));
 
@@ -821,6 +824,9 @@ const sammelbuch = (() => {
     const bildbereich = element('div', 'detail-bildbereich');
     const illustration = artbild(eintrag ? { foto: null } : null, art);
     illustration.classList.add('detailbild');
+    const tafelnBild = illustration.querySelector('img');
+    if (tafelnBild) tafelnBild.alt = `${name}, Briefmarkentafel`;
+    else { illustration.setAttribute('role', 'img'); illustration.setAttribute('aria-label', `${name}, illustrierte Briefmarkentafel`); }
     bildbereich.append(illustration);
     const aufnahmen = eintrag?.fotos?.length ? eintrag.fotos : eintrag?.foto ? [{url:eintrag.foto,datum:eintrag.datum}] : [];
     if (aufnahmen.length) {
