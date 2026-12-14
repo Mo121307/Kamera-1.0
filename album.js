@@ -1,10 +1,11 @@
 const sammelbuch = (() => {
-  const proBogen = 6;
+  const proBogen = 8;
   const svgNS = 'http://www.w3.org/2000/svg';
   let kapitel = [], boegen = [], seite = 0, ansicht = 'buch', daten = new Map();
   let illustrationsnummer = 0;
 
   const nummer = wert => String(wert).padStart(2, '0');
+  const artSlug = name => name.toLocaleLowerCase('de').replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
   function element(tag, klasse, text) {
     const knoten = document.createElement(tag);
@@ -727,14 +728,14 @@ const sammelbuch = (() => {
     const fenster = element('span', `kartenbild ${vogelForm(art)}`);
     const farben=federfarben[art[0]]||vogelpalette(art[0],art);
     fenster.style.setProperty('--vogel-akzent',farben[4]);
-    if (eintrag?.foto) {
-      const foto = element('img');
-      foto.src = eintrag.foto;
-      foto.alt = '';
-      fenster.append(foto);
-    } else {
-      fenster.append(vogelillustration(art));
-    }
+    const bild = element('img');
+    bild.alt = '';
+    bild.src = eintrag?.foto || `./assets/${artSlug(art[0])}.png`;
+    bild.addEventListener('error', () => {
+      bild.remove();
+      if (!fenster.querySelector('.silhouette, .artenillustration')) fenster.append(vogelillustration(art));
+    }, { once: true });
+    fenster.append(bild);
     return fenster;
   }
 
@@ -773,25 +774,29 @@ const sammelbuch = (() => {
     taste.setAttribute('aria-haspopup', 'dialog');
     taste.setAttribute('aria-label', `${art[0]}${eintrag ? ', entdeckt' : ', noch nicht entdeckt'} – Steckbrief öffnen`);
     taste.type = 'button';
-    // Zusätzlich zur zentralen Delegation reagiert jede Karte direkt auf Berührung und Klick.
-    const kopf = element('span', 'kartenkopf');
-    const marke = element('span', 'artenmarke', eintrag ? '✓' : '✦');
-    marke.setAttribute('aria-hidden', 'true');
-    kopf.append(element('span', '', `#${nummer(id)}`), marke);
-    const fuss = element('span', 'kartenfuss');
-    const fotomenge = eintrag ? (eintrag.fotos?.length || (eintrag.foto ? 1 : 0)) : 0;
-    const letzte = eintrag?.beobachtungen?.[0]?.datum || eintrag?.datum;
-    const fundtext = eintrag ? (letzte ? `Zuletzt ${new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'short' }).format(letzte)}` : 'Entdeckt') : 'Noch unentdeckt';
-    fuss.append(element('strong', '', art[0]), element('small', '', fundtext));
+
+    const bild = artbild(eintrag?.foto ? { foto: eintrag.foto } : null, art);
     const jahr = typeof ERSTBESCHREIBUNG !== 'undefined' ? ERSTBESCHREIBUNG.get(art[0]) : null;
-    fuss.append(element('small', 'karten-katalog', `Katalog #${nummer(id)}${jahr ? ` · Erstbeschreibung ${jahr}` : ''}`));
-    if (eintrag?.besuche > 1) fuss.append(element('span', 'wiederfund-plakette', `${eintrag.besuche} Sichtungen`));
-    if (!eintrag) kopf.append(icon('abspielen', 'karten-audio'));
+    const wissenschaft = element('span', 'marken-wissenschaft', `${(art[1] || '').toLocaleLowerCase('de')}${jahr ? `, ${jahr}` : ''}`);
+    bild.append(wissenschaft);
+    if (eintrag?.foto) bild.append(element('span', 'marken-fotolabel', `N° ${nummer(id)} · FOTO`));
+    bild.append(element('span', 'marken-katalog', `N° ${nummer(id)}`));
+    if (eintrag?.besuche > 1) bild.append(element('span', 'wiederfund-plakette', `×${eintrag.besuche}`));
+
+    const fuss = element('span', 'kartenfuss');
+    fuss.append(element('strong', '', art[0]));
+    if (eintrag) {
+      const letzte = eintrag?.beobachtungen?.[0]?.datum || eintrag?.datum;
+      fuss.append(element('small', '', letzte ? `Zuletzt ${new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'short' }).format(letzte)}` : 'Entdeckt'));
+    } else {
+      const ungesehen = element('small', 'karten-ungesehen', 'Noch nicht gesehen');
+      ungesehen.prepend(icon('abspielen', 'karten-audio'));
+      fuss.append(ungesehen);
+    }
+    taste.append(bild, fuss);
     if (ROTE_LISTE[art[0]] && ROTE_LISTE[art[0]] !== 'Vorwarnliste') taste.dataset.rote = 'ja';
-    taste.append(kopf, artbild(eintrag, art), fuss);
     return taste;
   }
-
   function rendereListe() {
     $('#album').replaceChildren(...kapitel.map(abschnitt => {
       const block = element('section', 'listengruppe');
@@ -903,14 +908,29 @@ const sammelbuch = (() => {
     const beobachtungen = eintrag?.beobachtungen || [];
     const ersterFund = beobachtungen[beobachtungen.length - 1];
     const fundDatum = ersterFund?.datum || eintrag?.datum;
-    const rueckDatum = fundDatum ? new Intl.DateTimeFormat('de-DE',{year:'numeric',month:'long',day:'numeric'}).format(new Date(fundDatum)) : 'Noch nicht gefunden';
-    postkarteHinten.append(element('span', 'postkartenrubrik', 'Dein erster Fund'), element('strong', '', rueckDatum), element('span', '', ersterFund?.ort || eintrag?.ort || 'Fundort nicht hinterlegt'));
-    for (const [label, wert] of [['Größe',groesse],['Lebensraum',lebensraum],['Nahrung',nahrung]]) {
-      const zeile = element('p', 'postkartenmerkmal');
+    const rueckDatum = fundDatum ? new Intl.DateTimeFormat('de-DE',{year:'numeric',month:'long',day:'numeric'}).format(new Date(fundDatum)) : 'Noch nicht gesehen';
+    const rueckOrt = ersterFund?.ort || eintrag?.ort || 'Ort nicht hinterlegt';
+    const rueckLinks = element('div', 'postkarten-ruecklinks');
+    const notizText = (() => { try { return localStorage.getItem(`vn${name}`) || 'Noch keine Feldnotiz.'; } catch { return 'Feldnotiz nicht verfügbar.'; } })();
+    rueckLinks.append(element('span', 'postkartenrubrik', 'Feldnotiz'), element('p', 'postkarten-notiz', notizText));
+    const trennlinie = element('span', 'postkarten-trennlinie');
+    trennlinie.setAttribute('aria-hidden', 'true');
+    const rueckRechts = element('div', 'postkarten-rueckrechts');
+    const marke = element('div', 'postkarten-miniatur');
+    const miniBild = element('img');
+    miniBild.alt = '';
+    miniBild.src = `./assets/${artSlug(name)}.png`;
+    miniBild.addEventListener('error', () => miniBild.remove(), { once: true });
+    marke.append(miniBild);
+    const tagesstempel = element('span', 'postkarten-tagesstempel', `${rueckDatum} · ${rueckOrt}`);
+    rueckRechts.append(marke, tagesstempel);
+    for (const [label, wert] of [['Erkennungsmerkmal 1', groesse], ['Erkennungsmerkmal 2', lebensraum], ['Erkennungsmerkmal 3', merkmale]]) {
+      const zeile = element('p', 'postkarten-merkmalzeile');
       zeile.append(element('b', '', label), document.createTextNode(wert));
-      postkarteHinten.append(zeile);
+      rueckRechts.append(zeile);
     }
-    postkarteHinten.append(element('p', 'postkartenhinweis', tipp));
+    rueckRechts.append(element('p', 'postkarten-erstjahr', erstjahr ? `Erstbeschreibung · ${erstjahr}` : 'Erstbeschreibungsjahr nicht hinterlegt'));
+    postkarteHinten.replaceChildren(rueckLinks, trennlinie, rueckRechts);
     const umdrehen = element('button', 'postkarte-umdrehen', 'Karte umdrehen');
     umdrehen.type = 'button';
     umdrehen.setAttribute('aria-pressed', 'false');
