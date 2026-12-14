@@ -146,7 +146,7 @@
           <div class="kamera-aktionen">
             <button class="haupt" id="kamera" type="button">Kamera einschalten</button>
             <button id="los" type="button" disabled>Live-Erkennung starten (Beta)</button>
-            <button id="foto" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-kamera"/></svg>Foto aufnehmen</button>
+            <button id="foto" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-kamera"/></svg>Foto aufnehmen & bestimmen</button>
           </div>
           <p id="aufnahmeInfo" class="kameratipp">Du kannst jederzeit manuell fotografieren. Automatische Serienfotos gibt es nur mit ausdrücklich aktivierter Live-Erkennung (Beta).</p>
         </div>
@@ -210,10 +210,10 @@
           </div>
         </details>
         <details class="settings-akkordeon">
-          <summary><span class="setting-icon" aria-hidden="true"><svg class="icon"><use href="#i-sichtung"/></svg></span><span class="setting-summary-text"><strong>Artenbestimmung</strong><small>Vogelmodell direkt auf deinem Gerät</small></span></summary>
+          <summary><span class="setting-icon" aria-hidden="true"><svg class="icon"><use href="#i-sichtung"/></svg></span><span class="setting-summary-text"><strong>Artenbestimmung</strong><small>Fotoerkennung für unterwegs · lokal auf deinem Gerät</small></span></summary>
           <div class="settings-detail erkennungsfeld">
-            <p id="kihinweis">Die Bestimmung läuft auf deinem Gerät. Beim ersten Mal braucht sie Internet, um das Modell zu laden. Fotos und Bestimmungen bleiben in deinem Browser.</p>
-            <button id="ki" type="button" aria-describedby="kihinweis"><svg class="icon" aria-hidden="true"><use href="#i-sichtung"/></svg><span id="kitaste">Arterkennung einschalten</span></button>
+            <p id="kihinweis">Beim ersten Mal werden das Vogelmodell (ca. 25 MB) und die Laufzeit geladen. Danach werden Fotos lokal auf deinem Gerät geprüft; das Foto wird nicht hochgeladen. Die Erkennung prüft mehrere Bildausschnitte. Eine Internetverbindung ist für den ersten Download und die Namensauflösung unbekannter Arten nötig.</p>
+            <button id="ki" type="button" aria-describedby="kihinweis"><svg class="icon" aria-hidden="true"><use href="#i-sichtung"/></svg><span id="kitaste">Foto-Erkennung laden</span></button>
             <p id="kistand" role="status"></p>
           </div>
         </details>
@@ -898,9 +898,13 @@ async function knipsen(bewegung,manuell=false){
     const ausschnitt=await fotoAusschnitt(original,feld).catch(()=>null),gespeichert=await fotoKomprimieren(original);
     let id=Date.now();while(meta[id]||fotos.has(id))id++;
     await speichereFoto(id,gespeichert);zeige(id,gespeichert);
-    if(ki){const ergebnis=await ki([ausschnitt||original]).catch(()=>null);if(ergebnis)meta[id]=ergebnis}
     speichern();album();
-    status(manuell?'Foto aufgenommen und im lokalen Archiv gespeichert.':'Vogelfoto aufgenommen und gespeichert.');
+    status('Foto gespeichert. Die Vogelart wird jetzt bestimmt …');
+    const ergebnis=await erkennen(id,[ausschnitt||original]);
+    if(ergebnis?.art)status('Erkannt: '+ergebnis.art+'. Das Foto liegt in deinem Album.');
+    else if(ergebnis?.vorschlag)status('Möglicher Vogel: '+ergebnis.vorschlag+'. Bitte prüfe den Vorschlag im Foto.');
+    else if(ergebnis?.fehler)status('Foto gespeichert. Die Bestimmung ist fehlgeschlagen – du kannst sie im Foto erneut starten.');
+    else status('Foto gespeichert. Die Art ist noch nicht sicher; prüfe den Vorschlag im Foto.');
   }catch(e){status(e?.message||'Das Foto konnte nicht gespeichert werden.')}
   finally{belegt=false;aktualisiereFotoTaste()}
 }
@@ -994,7 +998,14 @@ $('#datei').addEventListener('change',async event=>{
     const bild=await createImageBitmap(datei),skalierung=Math.min(1,4096/Math.max(bild.width,bild.height)),canvas=document.createElement('canvas');
     canvas.width=Math.round(bild.width*skalierung);canvas.height=Math.round(bild.height*skalierung);canvas.getContext('2d').drawImage(bild,0,0,canvas.width,canvas.height);bild.close();
     const blob=await new Promise((ok,nein)=>canvas.toBlob(b=>b?ok(b):nein(new Error('Bild konnte nicht verarbeitet werden')),'image/jpeg',.94));canvas.width=canvas.height=0;
-    const id=Date.now();await speichereFoto(id,blob);zeige(id,blob);aktualisiereArchiv();$('#aufnahmen').scrollIntoView({behavior:'smooth'});fotos.get(id)?.img.click();status('Foto wurde dem Archiv hinzugefügt.');
+    let id=Date.now();while(meta[id]||fotos.has(id))id++;
+    await speichereFoto(id,blob);zeige(id,blob);aktualisiereArchiv();$('#aufnahmen').scrollIntoView({behavior:'smooth'});fotos.get(id)?.img.click();
+    status('Foto gespeichert. Die Vogelart wird bestimmt …');
+    const ergebnis=await erkennen(id,[blob]);
+    if(ergebnis?.art)status('Erkannt: '+ergebnis.art+'. Das Foto liegt in deinem Album.');
+    else if(ergebnis?.vorschlag)status('Möglicher Vogel: '+ergebnis.vorschlag+'. Bitte prüfe den Vorschlag im Foto.');
+    else if(ergebnis?.fehler)status('Foto gespeichert. Die Bestimmung ist fehlgeschlagen – du kannst sie im Foto erneut starten.');
+    else status('Foto gespeichert. Die Art ist noch nicht sicher; prüfe den Vorschlag im Foto.');
   }catch(e){status('Foto konnte nicht importiert werden. Bitte wähle ein anderes Bild.')}
 });
 
@@ -1242,6 +1253,45 @@ const ERSTBESCHREIBUNG = new Map([
 
 const GRUPPEN={'Meisen':/meise/,'Finken':/fink|Stieglitz|Gimpel|zeisig|Hänfling|Kreuzschnabel|Kernbeißer/,'Drosseln':/Amsel|drossel/,'Spechte & Kletterer':/specht|Kleiber|baumläufer/,'Rabenvögel':/Elster|häher|krähe|Dohle|Kolkrabe/,'Tauben & Sperlinge':/taube|sperling/,'Greifvögel & Eulen':/[Bb]ussard|[Ff]alke|Habicht|[Mm]ilan|[Ee]ule|[Kk]auz|Sperber/,'Wasservögel':/ente|gans|huhn|Blässhuhn|reiher|Kormoran|taucher|möwe|schnepfe|Wasseramsel/,'Schwalben & Lerchen':/schwalbe|Lerche|Mauersegler/,'Sänger & Stelzen':/grasmücke|rotschwanz|schnäpper|kehlchen|Nachtigall|Sprosser|pieper|stelze|schwirl|würger|töter|Pirol|Wendehals/,'Ammern':/Ammer/,'Weitere':/./};
 const gruppe=n=>Object.keys(GRUPPEN).find(g=>GRUPPEN[g].test(n));
+const EIGENE_ARTEN_KEY='vogelbuch-eigene-arten';
+const normalisiereTaxon=name=>String(name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[_-]+/g,' ').replace(/\s+/g,' ').trim();
+const eigeneArten=[];
+try{
+  const gespeichert=JSON.parse(localStorage.getItem(EIGENE_ARTEN_KEY)||'[]');
+  for(const eintrag of gespeichert){
+    if(!eintrag||typeof eintrag.name!=='string'||typeof eintrag.wissenschaftlich!=='string')continue;
+    if(ARTEN.some(art=>normalisiereTaxon(art[1])===normalisiereTaxon(eintrag.wissenschaftlich)))continue;
+    const art=[eintrag.name,eintrag.wissenschaftlich,eintrag.englisch||eintrag.wissenschaftlich,'Nicht hinterlegt','Gefieder, Schnabel und Körperform vergleichen','Unterwegs · Fundort in deiner Sichtung','Nicht hinterlegt','Zusätzliche Art aus deiner Reise. Steckbriefdaten werden ergänzt.'];
+    ARTEN.push(art);eigeneArten.push({name:art[0],wissenschaftlich:art[1],englisch:art[2]});
+  }
+}catch{}
+async function ergaenzeReiseArt(wissenschaftlich){
+  const wissenschaft=String(wissenschaftlich||'').trim();
+  if(!wissenschaft||wissenschaft.length>120)return null;
+  const bekannt=ARTEN.find(art=>normalisiereTaxon(art[1])===normalisiereTaxon(wissenschaft));
+  if(bekannt)return bekannt[0];
+  let taxon=null;
+  try{
+    const url=new URL('https://api.inaturalist.org/v1/taxa');
+    url.search=new URLSearchParams({q:wissenschaft,rank:'species',locale:'de',per_page:'5'}).toString();
+    const antwort=await fetch(url,{headers:{Accept:'application/json'},signal:AbortSignal.timeout(9000)});
+    if(antwort.ok){
+      const daten=await antwort.json();
+      taxon=(daten.results||[]).find(e=>e.iconic_taxon_name==='Aves'&&normalisiereTaxon(e.name)===normalisiereTaxon(wissenschaft))
+        ||(daten.results||[]).find(e=>e.iconic_taxon_name==='Aves'&&e.rank==='species');
+    }
+  }catch{}
+  const name=taxon?.preferred_common_name||wissenschaft;
+  const wissenschaftName=taxon?.name||wissenschaft;
+  const vorhandene=ARTEN.find(art=>normalisiereTaxon(art[1])===normalisiereTaxon(wissenschaftName));
+  if(vorhandene)return vorhandene[0];
+  const art=[name,wissenschaftName,wissenschaft,'Nicht hinterlegt','Gefieder, Schnabel und Körperform vergleichen','Unterwegs · Fundort in deiner Sichtung','Nicht hinterlegt','Zusätzliche Art aus deiner Reise. Steckbriefdaten werden ergänzt.'];
+  ARTEN.push(art);
+  eigeneArten.push({name,wissenschaftlich:wissenschaftName,englisch:wissenschaft});
+  try{localStorage.setItem(EIGENE_ARTEN_KEY,JSON.stringify(eigeneArten))}catch{}
+  return name;
+}
+
 let bekannt=null;try{bekannt=JSON.parse(localStorage.getItem('vg'))}catch(e){}
 function melden(namen){
   if(bekannt)for(const n of namen.filter(n=>!bekannt.includes(n))){
@@ -1265,7 +1315,7 @@ function starteErkennung(){
   if(ladevorgang)return ladevorgang;
   $('#ki').disabled=true;$('#kitaste').textContent='Vogelerkennung lädt …';
   $('#kistand').textContent='Beim ersten Laden ist eine Internetverbindung nötig.';
-  ladevorgang=import('./vogelerkennung.js?v=7').then(({ladeVogelerkennung})=>ladeVogelerkennung(ARTEN)).then(pruefen=>{
+  ladevorgang=import('./vogelerkennung.js?v=8').then(({ladeVogelerkennung})=>ladeVogelerkennung(ARTEN)).then(pruefen=>{
     ki=pruefen;
     kette=kette.then(async()=>{for(const [id,aufnahme] of fotos)if(meta[id]?.hand&&meta[id]?.art)await ki.lernen(aufnahme.blob,meta[id].art,id)}).catch(()=>{});
     $('#kitaste').textContent='Arterkennung ist bereit';
@@ -1299,6 +1349,13 @@ function erkennen(id,bilder){
     if(!pruefbar(id))return;
     const ergebnis=await ki(bilder);
     if(!pruefbar(id))return;
+    if(ergebnis?.ausserhalb&&ergebnis?.vorschlag){
+      const reiseArt=await ergaenzeReiseArt(ergebnis.vorschlag);
+      if(reiseArt){
+        ergebnis.vorschlag=reiseArt;
+        ergebnis.ausserhalb=false;
+      }
+    }
     meta[id]=ergebnis;
     speichern();album();
     return ergebnis;
@@ -1508,7 +1565,7 @@ try{
 }catch(e){dbBereitAufloesen()}
 
 // Sicherungsdateien sind mit dem Format der Einzeldatei kompatibel: vk, vm, vg, vt, vk-ntfy, vn* und Fotos.
-const merkschluessel=k=>/^(vm|vg|vt|vk|vk-ntfy|vogelbuch-live-beta)$/.test(k)||k.startsWith('vn');
+const merkschluessel=k=>/^(vm|vg|vt|vk|vk-ntfy|vogelbuch-live-beta|vogelbuch-eigene-arten)$/.test(k)||k.startsWith('vn');
 $('#raus').onclick=async()=>{
   const taste=$('#raus');taste.disabled=true;$('#sicherungsstand').textContent='Sicherung wird erstellt …';
   try{
