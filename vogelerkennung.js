@@ -33,11 +33,9 @@ export async function ladeVogelerkennung(arten) {
     katalog.set(taxon, deutsch);
     katalog.set(taxon.split(' ').slice(0, 2).join(' '), deutsch);
   }
-  // Nordamerikanische Verwandte stehen stellvertretend für europäische Arten, die das Modell nicht kennt (nur als unsicherer Vorschlag)
-  const ersatz = { 'poecile atricapillus': 'Sumpfmeise', 'poecile carolinensis': 'Sumpfmeise', 'baeolophus bicolor': 'Haubenmeise', 'certhia americana': 'Gartenbaumläufer', 'dryocopus pileatus': 'Schwarzspecht', 'picoides pubescens': 'Kleinspecht', 'nucifraga columbiana': 'Tannenhäher', 'scolopax minor': 'Waldschnepfe', 'icterus galbula': 'Pirol', 'anthus rubescens': 'Wiesenpieper', 'strix varia': 'Waldkauz' };
   const katalogNamen = new Set(katalog.values());
-  const zuArt = Array.from(namen, name => { const t = normalisiere(name); if (ersatz[t] && katalogNamen.has(ersatz[t])) return ersatz[t]; return katalog.get(t) || katalog.get(t.split(' ').slice(0, 2).join(' ')) || ''; });
   if (katalog.has('curruca communis')) katalog.set('sylvia communis', katalog.get('curruca communis'));
+  const zuArt = Array.from(namen, name => { const t = normalisiere(name); return katalog.get(t) || katalog.get(t.split(' ').slice(0, 2).join(' ')) || ''; });
   const eingabe = document.createElement('canvas');
   eingabe.width = eingabe.height = groesse;
   const kontext = eingabe.getContext('2d', { willReadFrequently: true });
@@ -64,7 +62,10 @@ export async function ladeVogelerkennung(arten) {
   }
 
   let beispiele = [];
-  try { beispiele = JSON.parse(localStorage.getItem('vt')) || []; } catch {}
+  try {
+    const gespeichert = JSON.parse(localStorage.getItem('vt'));
+    if (Array.isArray(gespeichert)) beispiele = gespeichert.filter(e => e && typeof e.art === 'string' && Array.isArray(e.v) && e.v.every(p => Array.isArray(p) && Number.isInteger(p[0]) && p[0] >= 0 && p[0] < namen.length && Number.isFinite(p[1])));
+  } catch {}
   const klassifizieren = async bilder => {
     const mittel = new Float32Array(namen.length);
     for (const bild of bilder) {
