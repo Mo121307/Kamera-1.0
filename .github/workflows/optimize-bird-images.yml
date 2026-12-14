@@ -33,5 +33,6 @@ jobs:
             echo "Keine neuen optimierten Bilder."
           else
             git commit -m "Optimize bird images and app icons"
-            git push
+            git pull --rebase origin main
+            git push origin HEAD:main
           fi
