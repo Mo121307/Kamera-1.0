@@ -23,7 +23,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./album.css?v=28">
 <link rel="stylesheet" href="./familie.css?v=5">
-<link rel="stylesheet" href="./design.css?v=11">
+<link rel="stylesheet" href="./design.css?v=12">
 </head>
 <body>
 <svg class="symbole" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
@@ -148,7 +148,7 @@
             <button id="los" type="button" disabled>Live-Erkennung starten (Beta)</button>
             <button id="foto" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-kamera"/></svg>Foto aufnehmen & bestimmen</button>
           </div>
-          <p id="aufnahmeInfo" class="kameratipp">Du kannst jederzeit manuell fotografieren. Automatische Serienfotos gibt es nur mit ausdrücklich aktivierter Live-Erkennung (Beta).</p>
+          <p id="aufnahmeInfo" class="kameratipp">Du kannst jederzeit manuell fotografieren. Mit aktivierter Live-Erkennung verfolgt die Kamera Vögel im gesamten Sucher und erstellt kurze Serien. Das schärfste Bild wird automatisch ausgewählt.</p>
         </div>
       </div>
       <div class="kamerasteuerung revolut-settings">
@@ -203,7 +203,7 @@
           </div>
         </details>
         <details class="settings-akkordeon">
-          <summary><span class="setting-icon" aria-hidden="true"><svg class="icon"><use href="#i-sichtung"/></svg></span><span class="setting-summary-text"><strong>Live-Erkennung (Beta)</strong><small>Automatische Vogelortung und Serienfotos</small></span></summary>
+          <summary><span class="setting-icon" aria-hidden="true"><svg class="icon"><use href="#i-sichtung"/></svg></span><span class="setting-summary-text"><strong>Live-Erkennung (Beta)</strong><small>Vogelortung im ganzen Sucher · schnelle Serienfotos</small></span></summary>
           <div class="settings-detail">
             <label class="setting-toggle"><span><strong>Automatische Erkennung einschalten</strong><small>Nur nach deiner Freigabe · benötigt mehr Akku</small></span><input type="checkbox" id="betaErkennung"><span class="toggle-ui" aria-hidden="true"></span></label>
             <p id="betaHinweis" class="setting-hinweis" role="status">Aus. Kamera und manuelle Fotos funktionieren unabhängig davon. Bei Aktivierung laufen Ortung und Bestimmung lokal im Browser.</p>
@@ -435,7 +435,7 @@ async function starteKamera(){
   try{
     video.srcObject?.getTracks().forEach(t=>t.stop());
     if(!navigator.mediaDevices?.getUserMedia)throw new Error('Kamera-API nicht verfügbar');
-    video.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:24,max:30}},audio:false});
+    video.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:2560,max:3840},height:{ideal:1440,max:2160},frameRate:{ideal:24,max:30}},audio:false});
     await video.play();$('#sucher').classList.add('kamera-an');vorher=null;
     const spur=video.srcObject.getVideoTracks()[0];
     fotoaufnahme=null;fotoAufloesung=null;
@@ -458,7 +458,7 @@ async function starteKamera(){
     $('#los').disabled=false;$('#foto').disabled=false;$('#los').textContent=$('#betaErkennung').checked?'Überwachung starten':'Live-Erkennung starten (Beta)';$('#kamera').textContent='Kamera ausschalten';$('#kamera').disabled=false;
     const einstellung=spur.getSettings?.()||{},bildbreite=fotoAufloesung?.imageWidth?.max||einstellung.width,bildhoehe=fotoAufloesung?.imageHeight?.max||einstellung.height;
     const bildmass=bildbreite&&bildhoehe?' · '+bildbreite+' × '+bildhoehe:'';
-    $('#aufnahmeInfo').textContent=(fotoaufnahme?'Hochauflösende Fotoaufnahme aktiv':'Livebild-Aufnahme aktiv')+bildmass+'. Manuelle Fotos sind jederzeit möglich; automatische Serienfotos nur mit Live-Erkennung (Beta).';
+    $('#aufnahmeInfo').textContent=(fotoaufnahme?'Hochauflösende Fotoaufnahme aktiv':'Livebild-Aufnahme aktiv')+bildmass+'. Die Auflösung richtet sich nach dem Kamerastream des Browsers. Automatische Serienfotos nur mit aktivierter Live-Erkennung.';
     status('Kamera bereit. Du kannst direkt ein Foto aufnehmen. Für automatische Serienfotos aktiviere die Live-Erkennung (Beta).');
     navigator.storage?.persist?.();
     if($('#betaErkennung').checked)starteUeberwachung();
@@ -818,21 +818,29 @@ async function nehmeBesuchsbild(){
   if(!vogelAufnahmeBereit()){sitzung.letzteAufnahme=Date.now();return}
   sitzung.aufnahmeLaeuft=true;let scharfeNeue=0;
   try{
-    for(let i=0;i<3&&sitzung.serie.length<+$('#fotoAnzahl').value;i++){
+    const ersteBox={...box};
+    await fokussiereVogel(ersteBox);
+    await new Promise(resolve=>setTimeout(resolve,320));
+    const burst=[];
+    for(let i=0;i<5&&sitzung.serie.length+burst.length<+$('#fotoAnzahl').value;i++){
       if(!vogelAufnahmeBereit()||besuch!==sitzung)break;
-      const feld={...box};await fokussiereVogel(feld);
-      await new Promise(resolve=>setTimeout(resolve,240));
-      if(!vogelAufnahmeBereit())break;
-      const blob=await kameraFoto(),schaerfe=await schaerfeFoto(blob,feld);
-      if(schaerfe<MIN_SCHAERFE){status('Unscharfes Bild verworfen. Ich warte auf einen ruhigen Moment.');await new Promise(resolve=>setTimeout(resolve,220));continue}
-      const kiBlob=await fotoAusschnitt(blob,feld).catch(()=>null);
-      if(besuch===sitzung){sitzung.serie.push({blob,schaerfe,kiBlob,feld,zeit:Date.now()});scharfeNeue++;}
+      burst.push({blob:await kameraFoto(),feld:box?{...box}:ersteBox,zeit:Date.now()});
+      if(i<4)await new Promise(resolve=>setTimeout(resolve,135));
+    }
+    for(const frame of burst){
+      if(besuch!==sitzung)break;
+      const schaerfe=await schaerfeFoto(frame.blob,frame.feld);
+      if(schaerfe<MIN_SCHAERFE)continue;
+      const kiBlob=await fotoAusschnitt(frame.blob,frame.feld).catch(()=>null);
+      sitzung.serie.push({...frame,schaerfe,kiBlob});
+      scharfeNeue++;
       aktualisiereBesuchFortschritt();
-      await new Promise(resolve=>setTimeout(resolve,220));
     }
     sitzung.letzteAufnahme=Date.now();
-    if(scharfeNeue)status('Vogel erkannt: '+scharfeNeue+' scharfe Momentaufnahme(n) in der Bildserie.');
-  }catch(e){status('Ein Bild konnte nicht aufgenommen werden.')}
+    status(scharfeNeue
+      ? 'Fünf schnelle Momente geprüft · '+scharfeNeue+' scharfe Aufnahme(n) behalten.'
+      : 'Der Vogel war zu schnell oder das Bild zu unscharf. Ich warte auf den nächsten ruhigen Moment.');
+  }catch(e){status('Die Bildserie konnte nicht vollständig aufgenommen werden.')}
   finally{sitzung.aufnahmeLaeuft=false;if(sitzung.beenden&&besuch===sitzung)finalisiereBesuch();aktualisiereFotoTaste()}
 }
 setInterval(()=>{
@@ -884,7 +892,7 @@ async function kameraFoto(){
     const optionen={};if(fotoAufloesung?.imageWidth?.max)optionen.imageWidth=fotoAufloesung.imageWidth.max;if(fotoAufloesung?.imageHeight?.max)optionen.imageHeight=fotoAufloesung.imageHeight.max;
     return await fotoaufnahme.takePhoto(optionen);
   }catch{fotoaufnahme=null}
-  const faktor=Math.min(1,3840/Math.max(video.videoWidth,video.videoHeight)),canvas=document.createElement('canvas');
+  const faktor=Math.min(1,4096/Math.max(video.videoWidth,video.videoHeight)),canvas=document.createElement('canvas');
   canvas.width=Math.round(video.videoWidth*faktor);canvas.height=Math.round(video.videoHeight*faktor);canvas.getContext('2d').drawImage(video,0,0,canvas.width,canvas.height);
   try{return await new Promise((ok,nein)=>canvas.toBlob(b=>b?ok(b):nein(new Error('Foto konnte nicht aufgenommen werden')),'image/jpeg',.96))}
   finally{canvas.width=canvas.height=0}
@@ -924,6 +932,11 @@ async function finalisiereBesuch(){
     const bereit=ki?true:await starteErkennung();
     if(bereit)ergebnis=await ki(serie.map(e=>e.kiBlob||e.blob));
   }catch(e){}
+  if(ergebnis?.ausserhalb&&ergebnis?.vorschlag){
+    const wissenschaftlich=ergebnis.vorschlag;
+    const reiseArt=await ergaenzeReiseArt(wissenschaftlich,ergebnis.p);
+    if(reiseArt){ergebnis.wissenschaftlich=wissenschaftlich;ergebnis.vorschlag=reiseArt;ergebnis.art=reiseArt;ergebnis.ausserhalb=false;ergebnis.neu=true}
+  }
   const artName=ergebnis?.art&&ARTEN.some(([name])=>name===ergebnis.art)?ergebnis.art:'';
   const hash=await fotoFingerprint(serie[0].blob);
   if(doppelt(artName,hash)){
@@ -1268,30 +1281,37 @@ try{
     ARTEN.push(art);eigeneArten.push({name:art[0],wissenschaftlich:art[1],englisch:art[2]});
   }
 }catch{}
-async function ergaenzeReiseArt(wissenschaftlich){
+function aktualisiereArtenAuswahl(){
+  const auswahl=$('#fotoart');
+  if(!auswahl)return;
+  const vorhanden=new Set([...auswahl.options].map(option=>option.value));
+  for(const [name] of ARTEN)if(!vorhanden.has(name))auswahl.add(new Option(name,name));
+}
+async function ergaenzeReiseArt(wissenschaftlich,sicherheit=0){
   const wissenschaft=String(wissenschaftlich||'').trim();
-  if(!wissenschaft||wissenschaft.length>120)return null;
+  if(!wissenschaft||wissenschaft.length>120||!Number.isFinite(sicherheit)||sicherheit<38)return null;
   const bekannt=ARTEN.find(art=>normalisiereTaxon(art[1])===normalisiereTaxon(wissenschaft));
   if(bekannt)return bekannt[0];
   let taxon=null;
   try{
     const url=new URL('https://api.inaturalist.org/v1/taxa');
-    url.search=new URLSearchParams({q:wissenschaft,rank:'species',locale:'de',per_page:'5'}).toString();
-    const antwort=await fetch(url,{headers:{Accept:'application/json'},signal:AbortSignal.timeout(9000)});
+    url.search=new URLSearchParams({q:wissenschaft,rank:'species',locale:'de',per_page:'10'}).toString();
+    const antwort=await fetch(url,{headers:{Accept:'application/json'},signal:AbortSignal.timeout(7000)});
     if(antwort.ok){
       const daten=await antwort.json();
       taxon=(daten.results||[]).find(e=>e.iconic_taxon_name==='Aves'&&e.rank==='species'&&normalisiereTaxon(e.name)===normalisiereTaxon(wissenschaft));
     }
   }catch{}
   const wissenschaftName=taxon?.name||wissenschaft;
-  const vorhandene=ARTEN.find(art=>normalisiereTaxon(art[1])===normalisiereTaxon(wissenschaftName));
-  if(vorhandene)return vorhandene[0];
-  const vorgeschlagenerName=taxon?.preferred_common_name||wissenschaft;
+  const vorhanden=ARTEN.find(art=>normalisiereTaxon(art[1])===normalisiereTaxon(wissenschaftName));
+  if(vorhanden)return vorhanden[0];
+  const vorgeschlagenerName=taxon?.preferred_common_name||wissenschaftName;
   const name=ARTEN.some(art=>normalisiereTaxon(art[0])===normalisiereTaxon(vorgeschlagenerName))?wissenschaftName:vorgeschlagenerName;
-  const art=[name,wissenschaftName,wissenschaft,'Nicht hinterlegt','Gefieder, Schnabel und Körperform vergleichen','Unterwegs · Fundort in deiner Sichtung','Nicht hinterlegt','Zusätzliche Art aus deiner Reise. Steckbriefdaten werden ergänzt.'];
+  const art=[name,wissenschaftName,wissenschaft,'Nicht hinterlegt','Gefieder, Schnabel und Körperform vergleichen','Unterwegs · Fundort in deiner Sichtung','Nicht hinterlegt','Automatisch ergänzte Art. Bestimmung durch das lokale Vogelmodell; deutscher Name über iNaturalist, falls exakt verfügbar.'];
   ARTEN.push(art);
   eigeneArten.push({name,wissenschaftlich:wissenschaftName,englisch:wissenschaft});
   try{localStorage.setItem(EIGENE_ARTEN_KEY,JSON.stringify(eigeneArten))}catch{}
+  aktualisiereArtenAuswahl();
   return name;
 }
 
@@ -1318,7 +1338,7 @@ function starteErkennung(){
   if(ladevorgang)return ladevorgang;
   $('#ki').disabled=true;$('#kitaste').textContent='Vogelerkennung lädt …';
   $('#kistand').textContent='Beim ersten Laden ist eine Internetverbindung nötig.';
-  ladevorgang=import('./vogelerkennung.js?v=8').then(({ladeVogelerkennung})=>ladeVogelerkennung(ARTEN)).then(pruefen=>{
+  ladevorgang=import('./vogelerkennung.js?v=9').then(({ladeVogelerkennung})=>ladeVogelerkennung(ARTEN)).then(pruefen=>{
     ki=pruefen;
     kette=kette.then(async()=>{for(const [id,aufnahme] of fotos)if(meta[id]?.hand&&meta[id]?.art)await ki.lernen(aufnahme.blob,meta[id].art,id)}).catch(()=>{});
     $('#kitaste').textContent='Arterkennung ist bereit';
@@ -1354,11 +1374,13 @@ function erkennen(id,bilder){
     if(!pruefbar(id))return;
     if(ergebnis?.ausserhalb&&ergebnis?.vorschlag){
       const wissenschaftlich=ergebnis.vorschlag;
-      const reiseArt=await ergaenzeReiseArt(wissenschaftlich);
+      const reiseArt=await ergaenzeReiseArt(wissenschaftlich,ergebnis.p);
       if(reiseArt){
         ergebnis.wissenschaftlich=wissenschaftlich;
         ergebnis.vorschlag=reiseArt;
+        ergebnis.art=reiseArt;
         ergebnis.ausserhalb=false;
+        ergebnis.neu=true;
       }
     }
     meta[id]=ergebnis;
@@ -1378,6 +1400,7 @@ function erkennen(id,bilder){
 
 function aktualisiereArtwahl(id,hinweis=''){
   const eintrag=meta[id],wartet=pruefungen.has(id);
+  aktualisiereArtenAuswahl();
   const vorschlag=eintrag?.vorschlag&&ARTEN.some(([name])=>name===eintrag.vorschlag)?eintrag.vorschlag:'';
   const alteVorschlagsOption=[...$('#fotoart').options].find(option=>option.dataset.kiVorschlag==='true');
   if(alteVorschlagsOption)alteVorschlagsOption.remove();
@@ -1407,6 +1430,7 @@ function aktualisiereArtwahl(id,hinweis=''){
 const fotoart=$('#fotoart');
 fotoart.add(new Option('Art wählen / unbekannt',''));
 ARTEN.forEach(([name])=>fotoart.add(new Option(name)));
+aktualisiereArtenAuswahl();
 fotoart.onchange=()=>{
   if(!fotos.has(offen))return;
   meta[offen]={...meta[offen],art:fotoart.value,hand:true};
