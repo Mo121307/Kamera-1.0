@@ -67,7 +67,7 @@ assert.match(html, /vogelbuch-live-beta/);
 assert.match(html, /id="installApp"/);
 assert.ok(worker.includes('vogelbuch-shell-v10'));
 assert.match(html,/modusVogelhaus/,'Vogelhausmodus muss auswählbar sein');
-assert.match(html,/Betriebsmodus pausiert möglicherweise/,'Hintergrundbetrieb muss ehrlich als eingeschränkt angezeigt werden');
+assert.match(html,/Vogelhausmodus pausiert möglicherweise/,'Hintergrundbetrieb muss ehrlich als eingeschränkt angezeigt werden');
 assert.ok(worker.includes('vogelerkennung.js?v=10'));
 assert.ok(worker.includes('album.js?v=42') && worker.includes('design.css?v=13'));
 assert.ok(worker.includes('vogelbuch-runtime-v1'));
