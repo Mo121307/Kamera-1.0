@@ -374,10 +374,7 @@ progress::-webkit-progress-value, progress::-moz-progress-bar { background: var(
   overflow: hidden; border: 1px solid #E5DFD2; border-radius: 0;
   background: #FFFDF8; color: var(--dezent);
   filter: drop-shadow(0 2px 6px rgba(31,58,46,.12));
-  -webkit-mask: radial-gradient(circle at 6px 6px, transparent 4px, #000 4.5px) 0 0 / 12px 12px;
-  mask: radial-gradient(circle at 6px 6px, transparent 4px, #000 4.5px) 0 0 / 12px 12px;
 }
-.kartenbild::before { content: ""; position: absolute; z-index: 1; inset: 5px; border: 1px solid #E5DFD2; pointer-events: none; }
 .kartenbild img:not(.artenillustration) {
   position: absolute; inset: 0; display: block; width: 100%; height: 100%;
   padding: 0; object-fit: cover; object-position: center; background: #FFFDF8;
@@ -401,10 +398,6 @@ progress::-webkit-progress-value, progress::-moz-progress-bar { background: var(
 .sammelkarte.verdeckt .kartenbild img:not(.artenillustration) {
   filter: grayscale(1) saturate(.35) contrast(.78) brightness(1.12);
   opacity: .8; mix-blend-mode: multiply;
-}
-.sammelkarte.verdeckt .kartenbild::after {
-  content: ""; position: absolute; z-index: 1; inset: 0; pointer-events: none;
-  background: linear-gradient(145deg, #F7F4EC88, #DCE3D888); mix-blend-mode: screen;
 }
 .kartenfuss { display: grid; gap: 2px; min-width: 0; padding: 0 2px 3px; }
 .kartenfuss strong {
@@ -431,8 +424,6 @@ progress::-webkit-progress-value, progress::-moz-progress-bar { background: var(
 .postkarten-miniatur {
   position: absolute; top: 0; right: 0; width: 48px; aspect-ratio: 4 / 5;
   padding: 3px; border: 1px solid #E5DFD2; background: #FFFDF8;
-  -webkit-mask: radial-gradient(circle at 4px 4px, transparent 2.5px, #000 3px) 0 0 / 8px 8px;
-  mask: radial-gradient(circle at 4px 4px, transparent 2.5px, #000 3px) 0 0 / 8px 8px;
 }
 .postkarten-miniatur img { width: 100%; height: 100%; object-fit: cover; }
 .postkarten-tagesstempel {
