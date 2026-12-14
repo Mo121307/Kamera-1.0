@@ -1001,3 +1001,6 @@ dialog::backdrop { background: #17231ccc; backdrop-filter: blur(3px); }
   .postkarten-miniatur { width: 40px; }
   .postkarten-tagesstempel { width: calc(100% - 46px); min-height: 40px; font-size: 7px; }
 }
+
+.kartenbild > .artenillustration { width: 100%; height: 100%; max-height: none; object-fit: contain; }
+.postkarten-miniatur > .artenillustration { width: 100%; height: 100%; max-height: none; object-fit: contain; }
