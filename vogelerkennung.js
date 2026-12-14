@@ -108,7 +108,7 @@ export async function ladeVogelerkennung(arten) {
     if (!direkt && besteKat >= 0 && katWert >= 0.05 && katWert >= sicherheit * 0.35) {
       return { art: gelernt || '', vorschlag: zuArt[besteKat], p: Math.round(katWert * 100), ausserhalb: false, gelernt: !!gelernt };
     }
-    return { art, vorschlag: direkt || name, p, ausserhalb: !direkt, gelernt: !!gelernt };
+    return { art, vorschlag: direkt || name, p, abstand: Math.round((sicherheit-zweitwert)*100), ausserhalb: !direkt, gelernt: !!gelernt };
   };
 
   klassifizieren.lernen = async (blob, art, id) => {
