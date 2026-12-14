@@ -1123,20 +1123,20 @@ $('#weg').onclick=async()=>{
 
 // Arten: Name, wissenschaftlich, Englisch (für die KI), Größe, Merkmale, Lebensraum, Nahrung, Tipp
 const ARTEN=[
-['Kohlmeise','Parus major','great tit','14 cm',schwarzer Kopf, weiße Wangen, gelber Bauch,'Wald, Garten','Insekten, Samen','Nistkasten mit 32-mm-Loch.'],
-['Blaumeise','Cyanistes caeruleus','eurasian blue tit','11–12 cm',blaue Kappe, gelber Bauch, weiße Wangen mit dunklem Augenstreif,'Wald, Garten','Insekten, Samen','Nistkasten mit 26–28-mm-Loch.'],
-['Amsel','Turdus merula','common blackbird','24–27 cm',Männchen schwarz mit gelbem Schnabel, Weibchen braun, gelber Augenring beim Männchen,'Garten, Wald','Würmer, Beeren, Obst','Beerensträucher pflanzen, Äpfel bodennah anbieten.'],
-['Rotkehlchen','Erithacus rubecula','european robin','13–14 cm',orangerote Brust, graubrauner Rücken, große dunkle Augen,'Hecken, Garten','Insekten, Beeren','Laub unter Hecken liegen lassen.'],
-['Haussperling','Passer domesticus','house sparrow','14–16 cm',Männchen mit grauem Scheitel und schwarzem Latz, braun gestreifter Rücken, kräftiger kurzer Schnabel,'Siedlungen','Samen, Insekten','Dichte Hecken und eine Sandbadestelle.'],
-['Feldsperling','Passer montanus','eurasian tree sparrow','13–14 cm',braune Kappe, schwarzer Wangenfleck, weißer Halskragen,'Dorfrand, Felder','Samen, Insekten','Wildkräuter samen lassen.'],
-['Buchfink','Fringilla coelebs','common chaffinch','14–16 cm',weiße Flügelbinden, Männchen rötliche Brust, graublauer Scheitel beim Männchen,'Wald, Parks','Samen, Insekten','Futter auch bodennah anbieten.'],
-['Grünfink','Chloris chloris','european greenfinch','14–16 cm',olivgrün, gelbe Flügelkante, kräftiger heller Schnabel,'Gärten, Gehölze','Samen, Knospen','Futterplatz besonders sauber halten (Krankheitsgefahr).'],
-['Stieglitz','Carduelis carduelis','european goldfinch','12–13 cm',rotes Gesicht, gelbe Flügelbinde, weiße Wangen,'Brachen, Gärten','Distel- und Staudensamen','Samenstände im Winter stehen lassen.'],
-['Kleiber','Sitta europaea','eurasian nuthatch','12–15 cm',blaugrauer Rücken, läuft kopfüber, schwarzer Augenstrich,'alte Bäume','Insekten, Nüsse','Alte Bäume erhalten.'],
-['Buntspecht','Dendrocopos major','great spotted woodpecker','23–26 cm',schwarz-weiß mit Rot, weiße Schulterflecken, roter Unterschwanz,'Wald, Parks','Insekten, Nüsse','Totholz stehen lassen.'],
-['Elster','Pica pica','eurasian magpie','44–46 cm',schwarz-weiß, langer Schwanz, grünlich schillernde Flügel,'offene Landschaft, Siedlungen','Allesfresser','Keine Essensreste anbieten.'],
-['Eichelhäher','Garrulus glandarius','eurasian jay','32–35 cm',blau gebänderte Flügelfedern, rosabrauner Körper, weißer Bürzel,'Wald, Parks','Eicheln, Insekten','Heimische Eichen und Haseln fördern.'],
-['Ringeltaube','Columba palumbus','common wood pigeon','38–43 cm',weißer Halsfleck, weiße Flügelbinde, großer grauer Körper,'Wald, Parks','Samen, Blätter','Eine saubere Wasserschale hilft.']];
+['Kohlmeise','Parus major','great tit','14 cm','schwarzer Kopf, weiße Wangen, gelber Bauch,\'Wald, Garten\',\'Insekten, Samen\'','Nistkasten mit 32-mm-Loch.'],
+['Blaumeise','Cyanistes caeruleus','eurasian blue tit','11–12 cm','blaue Kappe, gelber Bauch, weiße Wangen mit dunklem Augenstreif,\'Wald, Garten\',\'Insekten, Samen\'','Nistkasten mit 26–28-mm-Loch.'],
+['Amsel','Turdus merula','common blackbird','24–27 cm','Männchen schwarz mit gelbem Schnabel, Weibchen braun, gelber Augenring beim Männchen,\'Garten, Wald\',\'Würmer, Beeren, Obst\'','Beerensträucher pflanzen, Äpfel bodennah anbieten.'],
+['Rotkehlchen','Erithacus rubecula','european robin','13–14 cm','orangerote Brust, graubrauner Rücken, große dunkle Augen,\'Hecken, Garten\',\'Insekten, Beeren\'','Laub unter Hecken liegen lassen.'],
+['Haussperling','Passer domesticus','house sparrow','14–16 cm','Männchen mit grauem Scheitel und schwarzem Latz, braun gestreifter Rücken, kräftiger kurzer Schnabel,\'Siedlungen\',\'Samen, Insekten\'','Dichte Hecken und eine Sandbadestelle.'],
+['Feldsperling','Passer montanus','eurasian tree sparrow','13–14 cm','braune Kappe, schwarzer Wangenfleck, weißer Halskragen,\'Dorfrand, Felder\',\'Samen, Insekten\'','Wildkräuter samen lassen.'],
+['Buchfink','Fringilla coelebs','common chaffinch','14–16 cm','weiße Flügelbinden, Männchen rötliche Brust, graublauer Scheitel beim Männchen,\'Wald, Parks\',\'Samen, Insekten\'','Futter auch bodennah anbieten.'],
+['Grünfink','Chloris chloris','european greenfinch','14–16 cm','olivgrün, gelbe Flügelkante, kräftiger heller Schnabel,\'Gärten, Gehölze\',\'Samen, Knospen\'','Futterplatz besonders sauber halten (Krankheitsgefahr).'],
+['Stieglitz','Carduelis carduelis','european goldfinch','12–13 cm','rotes Gesicht, gelbe Flügelbinde, weiße Wangen,\'Brachen, Gärten\',\'Distel- und Staudensamen\'','Samenstände im Winter stehen lassen.'],
+['Kleiber','Sitta europaea','eurasian nuthatch','12–15 cm','blaugrauer Rücken, läuft kopfüber, schwarzer Augenstrich,\'alte Bäume\',\'Insekten, Nüsse\'','Alte Bäume erhalten.'],
+['Buntspecht','Dendrocopos major','great spotted woodpecker','23–26 cm','schwarz-weiß mit Rot, weiße Schulterflecken, roter Unterschwanz,\'Wald, Parks\',\'Insekten, Nüsse\'','Totholz stehen lassen.'],
+['Elster','Pica pica','eurasian magpie','44–46 cm','schwarz-weiß, langer Schwanz, grünlich schillernde Flügel,\'offene Landschaft, Siedlungen\',\'Allesfresser\'','Keine Essensreste anbieten.'],
+['Eichelhäher','Garrulus glandarius','eurasian jay','32–35 cm','blau gebänderte Flügelfedern, rosabrauner Körper, weißer Bürzel,\'Wald, Parks\',\'Eicheln, Insekten\'','Heimische Eichen und Haseln fördern.'],
+['Ringeltaube','Columba palumbus','common wood pigeon','38–43 cm','weißer Halsfleck, weiße Flügelbinde, großer grauer Körper,\'Wald, Parks\',\'Samen, Blätter\'','Eine saubere Wasserschale hilft.']];
 ARTEN.push(...`Tannenmeise|Periparus ater|coal tit|10–11 cm|weißer Nackenfleck, schwarze Kappe, zwei weiße Flügelbinden|Nadelbäume|Insekten, Samen|Nadelbäume erhalten.
 Haubenmeise|Lophophanes cristatus|crested tit|11 cm|spitze Federhaube, schwarz-weiß gezeichnetes Gesicht, braungrauer Rücken|Nadelwald|Insekten, Samen|Kiefern und Totholz erhalten.
 Sumpfmeise|Poecile palustris|marsh tit|11–12 cm|schwarze Kappe, bräunlich, kleiner schwarzer Kinnfleck|Laubwald, Gärten|Samen, Insekten|Alte Bäume mit Höhlen erhalten.
