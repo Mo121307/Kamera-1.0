@@ -1,4 +1,5 @@
-const SHELL_CACHE = 'vogelbuch-shell-v5';
+const SHELL_CACHE = 'vogelbuch-shell-v6';
+const RUNTIME_CACHE = 'vogelbuch-runtime-v1';
 const IMAGE_CACHE = 'vogelbuch-images-v1';
 const SHELL = ['./','./index.html','./manifest.json','./album.css?v=28','./familie.css?v=5','./design.css?v=11','./album.js?v=42','./vogeldetektor.js?v=3','./vogelerkennung.js?v=8','./img/feder.svg','./img/app-icon.svg','./img/app-icon-192.png','./img/app-icon-512.png','./img/waldvogel.webp'];
 self.addEventListener('install', event => event.waitUntil((async () => {
@@ -8,13 +9,25 @@ self.addEventListener('install', event => event.waitUntil((async () => {
 })()));
 self.addEventListener('activate', event => event.waitUntil((async () => {
   const names = await caches.keys();
-  await Promise.all(names.filter(name => name.startsWith('vogelbuch-') && ![SHELL_CACHE, IMAGE_CACHE].includes(name)).map(name => caches.delete(name)));
+  await Promise.all(names.filter(name => name.startsWith('vogelbuch-') && ![SHELL_CACHE, IMAGE_CACHE, RUNTIME_CACHE].includes(name)).map(name => caches.delete(name)));
   await self.clients.claim();
 })()));
 self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
+  const runtimePrefix = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/';
+  if (url.href.startsWith(runtimePrefix)) {
+    event.respondWith((async () => {
+      const cache = await caches.open(RUNTIME_CACHE);
+      const cached = await cache.match(request);
+      if (cached) return cached;
+      const response = await fetch(request);
+      if (response.ok && response.type !== 'opaque') await cache.put(request, response.clone());
+      return response;
+    })());
+    return;
+  }
   if (url.origin !== self.location.origin) return;
   if (request.mode === 'navigate') {
     event.respondWith((async () => {
