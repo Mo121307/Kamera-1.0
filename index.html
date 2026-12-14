@@ -23,7 +23,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./album.css?v=28">
 <link rel="stylesheet" href="./familie.css?v=5">
-<link rel="stylesheet" href="./design.css?v=12">
+<link rel="stylesheet" href="./design.css?v=13">
 </head>
 <body>
 <svg class="symbole" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
@@ -125,6 +125,11 @@
       <p class="rubrik">Am Futterplatz</p>
       <h2 id="kameratitel">Vogelkamera</h2>
       <p>Dein Garten im Blick. Fotografiere selbst oder aktiviere die optionale Live-Erkennung für automatische Vogelbesuche.</p>
+    <div class="betriebsmodus" role="group" aria-label="Kamera-Betriebsmodus">
+      <button type="button" id="modusUnterwegs" aria-pressed="true"><strong>Unterwegs</strong><small>Einzelne Entdeckungen</small></button>
+      <button type="button" id="modusVogelhaus" aria-pressed="false"><strong>Vogelhaus</strong><small>Automatische Dauerbeobachtung</small></button>
+    </div>
+    <p id="betriebsmodusHinweis" class="betriebsmodus-hinweis" role="status">Unterwegs: schnell fotografieren, bestimmen und neue Arten direkt sammeln.</p>
     </div>
     <div class="kamerapanel revolut-kamerapanel">
       <div class="kamera-visual">
@@ -380,7 +385,26 @@ let stand={};try{stand=JSON.parse(localStorage.getItem('vk'))||{}}catch(e){}
 if(stand.stromsparmodus)$('#stromsparmodus').checked=true;
 if(stand.empf)$('#empf').value=stand.empf;$('#serienfotos').checked=false;if(typeof stand.serienfotos==='boolean')$('#serienfotos').checked=stand.serienfotos;if(stand.fotoAnzahl)$('#fotoAnzahl').value=stand.fotoAnzahl;if(stand.sonnenmodus&&stand.sonnenOrt)$('#sonnenmodus').checked=true;if([3,5,8,12].includes(+stand.fotoAbstand))$('#fotoAbstand').value=stand.fotoAbstand;
 if([5,10,15,30].includes(+stand.pause))$('#pause').value=stand.pause;
-const merken=()=>{try{localStorage.setItem('vk',JSON.stringify({empf:$('#empf').value,serienfotos:$('#serienfotos').checked,stromsparmodus:$('#stromsparmodus').checked,fotoAnzahl:$('#fotoAnzahl').value,fotoAbstand:$('#fotoAbstand').value,pause:$('#pause').value,zoom:stand.zoom,belichtung:$('#belichtung').value,sonnenmodus:$('#sonnenmodus').checked,sonnenOrt:stand.sonnenOrt||null,futterBereich:stand.futterBereich||null,futterReferenz:stand.futterReferenz||null,futterWarnung:!!stand.futterWarnung}))}catch(e){}};
+const merken=()=>{try{localStorage.setItem('vk',JSON.stringify({empf:$('#empf').value,serienfotos:$('#serienfotos').checked,stromsparmodus:$('#stromsparmodus').checked,fotoAnzahl:$('#fotoAnzahl').value,fotoAbstand:$('#fotoAbstand').value,pause:$('#pause').value,zoom:stand.zoom,belichtung:$('#belichtung').value,sonnenmodus:$('#sonnenmodus').checked,sonnenOrt:stand.sonnenOrt||null,futterBereich:stand.futterBereich||null,futterReferenz:stand.futterReferenz||null,futterWarnung:!!stand.futterWarnung,betriebsmodus}))}catch(e){}};
+let betriebsmodus=stand.betriebsmodus==='vogelhaus'?'vogelhaus':'unterwegs';
+function aktualisiereBetriebsmodus(){
+  const haus=betriebsmodus==='vogelhaus';
+  $('#modusUnterwegs').setAttribute('aria-pressed',String(!haus));
+  $('#modusVogelhaus').setAttribute('aria-pressed',String(haus));
+  $('#betriebsmodusHinweis').textContent=haus?'Vogelhausmodus: bis zu 8 Fotos je Besuch, kurze Serien und automatische Erkennung. Für zuverlässigen Betrieb Gerät dauerhaft mit Strom versorgen und diese Seite im Vordergrund geöffnet lassen.':'Unterwegs: schnell fotografieren, bestimmen und neue Arten direkt sammeln.';
+}
+function setzeBetriebsmodus(modus){
+  betriebsmodus=modus==='vogelhaus'?'vogelhaus':'unterwegs';
+  if(betriebsmodus==='vogelhaus'){
+    $('#fotoAnzahl').value='8';$('#fotoAbstand').value='3';$('#serienfotos').checked=true;
+    if(!$('#betaErkennung').checked){$('#betaErkennung').checked=true;$('#betaErkennung').dispatchEvent(new Event('change'))}
+  }else $('#serienfotos').checked=false;
+  merken();aktualisiereBetriebsmodus();
+  if(betriebsmodus==='vogelhaus'&&kameraErwuenscht&&!aktiv)starteUeberwachung();
+}
+$('#modusUnterwegs').onclick=()=>setzeBetriebsmodus('unterwegs');
+$('#modusVogelhaus').onclick=()=>setzeBetriebsmodus('vogelhaus');
+aktualisiereBetriebsmodus();
 addEventListener('change',merken);
 
 let laedt=false;
@@ -448,7 +472,7 @@ async function starteKamera(){
     const belichtung=moeglichkeiten?.exposureCompensation;
     $('#belichtungLabel').hidden=!belichtung;
     if(belichtung){const regler=$('#belichtung');regler.min=belichtung.min;regler.max=belichtung.max;regler.step=belichtung.step||.1;regler.value=Math.max(belichtung.min,Math.min(belichtung.max,+stand.belichtung||0));regler.oninput=()=>$('#belichtungWert').textContent=(+regler.value).toFixed(1)+' EV';regler.onchange=()=>{stand.belichtung=+regler.value;spur.applyConstraints({advanced:[{exposureCompensation:+regler.value}]}).catch(()=>{})}}
-    spur.onended=()=>{if(kameraErwuenscht&&!document.hidden)setTimeout(()=>{if(kameraErwuenscht&&!document.hidden)starteKamera()},1200)};
+    spur.onended=()=>{if(kameraErwuenscht&&!document.hidden){if(aktiv)stoppeUeberwachung('Kameraverbindung wird wiederhergestellt …');setTimeout(()=>{if(kameraErwuenscht&&!document.hidden)starteKamera()},1200)}};
     const k=moeglichkeiten?.zoom;
     if(k){const feld=$('#zoomfeld');feld.textContent='';feld.hidden=false;
       for(const f of [1,2,3,5].filter(f=>f<=k.max)){
@@ -676,7 +700,7 @@ async function optimiereZoom(feld){
 }
 async function optimiereBelichtung(feld){
   const spur=video.srcObject?.getVideoTracks?.()[0],jetzt=Date.now();if(!spur||jetzt-letzteBelichtungsAnpassung<1800)return;
-  const k=spur.getCapabilities?.().exposureCompensation;if(!k)return;
+  const faehigkeiten=spur.getCapabilities?.()||{};if(faehigkeiten.exposureMode?.includes('continuous'))return;const k=faehigkeiten.exposureCompensation;if(!k)return;
   try{
     const canvas=document.createElement('canvas');canvas.width=24;canvas.height=18;
     const x=Math.max(0,Math.min(video.videoWidth-1,feld.x*video.videoWidth)),y=Math.max(0,Math.min(video.videoHeight-1,feld.y*video.videoHeight));
@@ -691,11 +715,11 @@ async function optimiereBelichtung(feld){
   }catch{}
 }
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){sperre?.release?.();sperre=null;return}
+  if(document.hidden){sperre?.release?.();sperre=null;if(betriebsmodus==='vogelhaus')$('#betriebsmodusHinweis').textContent='Vogelhausmodus pausiert möglicherweise: Der Browser begrenzt Kamera und KI im Hintergrund. Bitte Seite geöffnet und sichtbar lassen.';return}
   pruefeSonnenmodus();
   if(!kameraErwuenscht)return;
   const spur=video.srcObject?.getVideoTracks?.()[0];
-  if(!spur||spur.readyState!=='live'){starteKamera();return}
+  if(!spur||spur.readyState!=='live'){if(aktiv)stoppeUeberwachung('Kameraverbindung wird wiederhergestellt …');starteKamera();return}
   video.play().catch(()=>{});
   if(aktiv){wachhalten();if(vogelModell)pruefeLiveVogel()}
 });
