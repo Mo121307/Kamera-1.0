@@ -44,37 +44,30 @@ export async function ladeVogelerkennung(arten) {
     const bild = await createImageBitmap(blob);
     try {
       const seite = Math.min(bild.width, bild.height);
-      kontext.drawImage(bild, (bild.width - seite) / 2, (bild.height - seite) / 2, seite, seite, 0, 0, groesse, groesse);
-    } finally {
-      bild.close();
-    }
-    const bild = await createImageBitmap(blob);
-  try {
-    const seite = Math.min(bild.width, bild.height);
-    const kante = seite * 0.72;
-    const startX = bild.width >= bild.height ? [0, (bild.width-kante)/2, bild.width-kante] : [(bild.width-kante)/2];
-    const startY = bild.height > bild.width ? [0, (bild.height-kante)/2, bild.height-kante] : [(bild.height-kante)/2];
-    const crops = [];
-    for (const y of startY) for (const x of startX) crops.push({x,y,size:kante});
-    crops.push({x:(bild.width-seite)/2,y:(bild.height-seite)/2,size:seite});
-    let beste=null,besteVogelWahrscheinlichkeit=-1;
-    for (const crop of crops) {
-      kontext.drawImage(bild,crop.x,crop.y,crop.size,crop.size,0,0,groesse,groesse);
-      const pixel=kontext.getImageData(0,0,groesse,groesse).data;
-      const farben=new Float32Array(groesse*groesse*3);
-      for(let quelle=0,ziel=0;quelle<pixel.length;quelle+=4){
-        farben[ziel++]=pixel[quelle]/255;
-        farben[ziel++]=pixel[quelle+1]/255;
-        farben[ziel++]=pixel[quelle+2]/255;
+      const kante = seite * 0.72;
+      const startX = bild.width >= bild.height ? [0, (bild.width-kante)/2, bild.width-kante] : [(bild.width-kante)/2];
+      const startY = bild.height > bild.width ? [0, (bild.height-kante)/2, bild.height-kante] : [(bild.height-kante)/2];
+      const crops = [];
+      for (const y of startY) for (const x of startX) crops.push({x,y,size:kante});
+      crops.push({x:(bild.width-seite)/2,y:(bild.height-seite)/2,size:seite});
+      let beste=null,besteVogelWahrscheinlichkeit=-1;
+      for (const crop of crops) {
+        kontext.drawImage(bild,crop.x,crop.y,crop.size,crop.size,0,0,groesse,groesse);
+        const pixel=kontext.getImageData(0,0,groesse,groesse).data;
+        const farben=new Float32Array(groesse*groesse*3);
+        for(let quelle=0,ziel=0;quelle<pixel.length;quelle+=4){
+          farben[ziel++]=pixel[quelle]/255;
+          farben[ziel++]=pixel[quelle+1]/255;
+          farben[ziel++]=pixel[quelle+2]/255;
+        }
+        const ausgabe=await netz.run({[netz.inputNames[0]]:new ort.Tensor('float32',farben,[1,groesse,groesse,3])});
+        const ergebnis=ausgabe[netz.outputNames[0]].data;
+        if(ergebnis.length!==namen.length)throw new Error('Unerwartete Anzahl an Modellklassen');
+        const vogelWahrscheinlichkeit=1-(Number(ergebnis[hintergrund])||0);
+        if(vogelWahrscheinlichkeit>besteVogelWahrscheinlichkeit){besteVogelWahrscheinlichkeit=vogelWahrscheinlichkeit;beste=Float32Array.from(ergebnis)}
       }
-      const ausgabe=await netz.run({[netz.inputNames[0]]:new ort.Tensor('float32',farben,[1,groesse,groesse,3])});
-      const ergebnis=ausgabe[netz.outputNames[0]].data;
-      if(ergebnis.length!==namen.length)throw new Error('Unerwartete Anzahl an Modellklassen');
-      const vogelWahrscheinlichkeit=1-(Number(ergebnis[hintergrund])||0);
-      if(vogelWahrscheinlichkeit>besteVogelWahrscheinlichkeit){besteVogelWahrscheinlichkeit=vogelWahrscheinlichkeit;beste=Float32Array.from(ergebnis)}
-    }
-    return beste;
-  } finally { bild.close(); }
+      return beste;
+    } finally { bild.close(); }
   }
 
   let beispiele = [];
