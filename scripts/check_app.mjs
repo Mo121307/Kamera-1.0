@@ -55,7 +55,7 @@ assert.match(html, /indexedDB\.open\('vogel',1\)/);
 assert.match(html, /createObjectStore\('f'\)/);
 assert.match(html, /vogelbuch-live-beta/);
 assert.match(html, /id="installApp"/);
-assert.ok(worker.includes('vogelbuch-shell-v6'));
+assert.ok(worker.includes('vogelbuch-shell-v7'));
 assert.ok(worker.includes('vogelerkennung.js?v=8'));
 assert.ok(worker.includes('album.js?v=42'));
 assert.ok(worker.includes('vogelbuch-runtime-v1'));
