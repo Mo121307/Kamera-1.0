@@ -398,7 +398,7 @@ function setzeBetriebsmodus(modus){
   if(betriebsmodus==='vogelhaus'){
     $('#fotoAnzahl').value='8';$('#fotoAbstand').value='3';$('#serienfotos').checked=true;
     if(!$('#betaErkennung').checked){$('#betaErkennung').checked=true;$('#betaErkennung').dispatchEvent(new Event('change'))}
-  }else $('#serienfotos').checked=false;
+  }else{ $('#serienfotos').checked=false;if($('#betaErkennung').checked){$('#betaErkennung').checked=false;$('#betaErkennung').dispatchEvent(new Event('change'))} }
   merken();aktualisiereBetriebsmodus();
   if(betriebsmodus==='vogelhaus'&&kameraErwuenscht&&!aktiv)starteUeberwachung();
 }
