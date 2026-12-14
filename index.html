@@ -212,7 +212,7 @@
         <details class="settings-akkordeon">
           <summary><span class="setting-icon" aria-hidden="true"><svg class="icon"><use href="#i-sichtung"/></svg></span><span class="setting-summary-text"><strong>Artenbestimmung</strong><small>Fotoerkennung für unterwegs · lokal auf deinem Gerät</small></span></summary>
           <div class="settings-detail erkennungsfeld">
-            <p id="kihinweis">Beim ersten Mal werden das Vogelmodell (ca. 25 MB) und die Laufzeit geladen. Danach werden Fotos lokal auf deinem Gerät geprüft; das Foto wird nicht hochgeladen. Die Erkennung prüft mehrere Bildausschnitte. Eine Internetverbindung ist für den ersten Download und die Namensauflösung unbekannter Arten nötig.</p>
+            <p id="kihinweis">Beim ersten Mal werden das Vogelmodell (ca. 25 MB) und die Laufzeit geladen. Danach werden Fotos lokal auf deinem Gerät geprüft; das Foto wird nicht hochgeladen. Die Erkennung prüft mehrere Bildausschnitte. Das Modell kennt 964 Vogelarten plus Hintergrund, aber nicht jede Art weltweit; unsichere Treffer bleiben Vorschläge. Eine Internetverbindung ist für den ersten Download und die Namensauflösung unbekannter Arten nötig.</p>
             <button id="ki" type="button" aria-describedby="kihinweis"><svg class="icon" aria-hidden="true"><use href="#i-sichtung"/></svg><span id="kitaste">Foto-Erkennung laden</span></button>
             <p id="kistand" role="status"></p>
           </div>
@@ -895,13 +895,16 @@ async function knipsen(bewegung,manuell=false){
   belegt=true;aktualisiereFotoTaste();
   try{
     const original=await kameraFoto(),feld=!manuell&&box?{...box}:{x:0,y:0,w:1,h:1};
+    const schaerfe=await schaerfeFoto(original,manuell?null:feld).catch(()=>null);
     const ausschnitt=await fotoAusschnitt(original,feld).catch(()=>null),gespeichert=await fotoKomprimieren(original);
     let id=Date.now();while(meta[id]||fotos.has(id))id++;
     await speichereFoto(id,gespeichert);zeige(id,gespeichert);
     speichern();album();
     status('Foto gespeichert. Die Vogelart wird jetzt bestimmt …');
     const ergebnis=await erkennen(id,[!manuell&&ausschnitt?ausschnitt:original]);
-    if(ergebnis?.art)status('Erkannt: '+ergebnis.art+'. Das Foto liegt in deinem Album.');
+    if(Number.isFinite(schaerfe)){meta[id]={...meta[id],schaerfe:Math.round(schaerfe)};speichern();album()}
+    if(schaerfe!==null&&schaerfe<MIN_SCHAERFE)status('Foto gespeichert, wirkt aber etwas unscharf. Halte das Handy ruhiger, tippe auf den Vogel zum Fokussieren und fotografiere bei mehr Licht.');
+    else if(ergebnis?.art)status('Erkannt: '+ergebnis.art+'. Das Foto liegt in deinem Album.');
     else if(ergebnis?.vorschlag)status('Möglicher Vogel: '+ergebnis.vorschlag+'. Bitte prüfe den Vorschlag im Foto.');
     else if(ergebnis?.fehler)status('Foto gespeichert. Die Bestimmung ist fehlgeschlagen – du kannst sie im Foto erneut starten.');
     else status('Foto gespeichert. Die Art ist noch nicht sicher; prüfe den Vorschlag im Foto.');
