@@ -1277,14 +1277,14 @@ async function ergaenzeReiseArt(wissenschaftlich){
     const antwort=await fetch(url,{headers:{Accept:'application/json'},signal:AbortSignal.timeout(9000)});
     if(antwort.ok){
       const daten=await antwort.json();
-      taxon=(daten.results||[]).find(e=>e.iconic_taxon_name==='Aves'&&normalisiereTaxon(e.name)===normalisiereTaxon(wissenschaft))
-        ||(daten.results||[]).find(e=>e.iconic_taxon_name==='Aves'&&e.rank==='species');
+      taxon=(daten.results||[]).find(e=>e.iconic_taxon_name==='Aves'&&e.rank==='species'&&normalisiereTaxon(e.name)===normalisiereTaxon(wissenschaft));
     }
   }catch{}
-  const name=taxon?.preferred_common_name||wissenschaft;
   const wissenschaftName=taxon?.name||wissenschaft;
   const vorhandene=ARTEN.find(art=>normalisiereTaxon(art[1])===normalisiereTaxon(wissenschaftName));
   if(vorhandene)return vorhandene[0];
+  const vorgeschlagenerName=taxon?.preferred_common_name||wissenschaft;
+  const name=ARTEN.some(art=>normalisiereTaxon(art[0])===normalisiereTaxon(vorgeschlagenerName))?wissenschaftName:vorgeschlagenerName;
   const art=[name,wissenschaftName,wissenschaft,'Nicht hinterlegt','Gefieder, Schnabel und Körperform vergleichen','Unterwegs · Fundort in deiner Sichtung','Nicht hinterlegt','Zusätzliche Art aus deiner Reise. Steckbriefdaten werden ergänzt.'];
   ARTEN.push(art);
   eigeneArten.push({name,wissenschaftlich:wissenschaftName,englisch:wissenschaft});
