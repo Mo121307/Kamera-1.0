@@ -70,6 +70,8 @@ assert.match(html, /autoZoom/,'Automatischer Zoom muss bedienbar sein');
 assert.match(html, /bewerteFoto\(frame\.blob,frame\.feld\)/,'Serienbilder müssen Schärfe und Belichtung bewerten');
 assert.match(html, /canvas\.width=480;canvas\.height=360/, 'Schärfe wird mit mehr Bilddetails gemessen');
 assert.ok(html.includes('context.drawImage(bitmap,sx,sy,sw,sh,0,0,480,360)'), 'Der hochauflösende Schärfe-Ausschnitt muss vollständig ausgewertet werden');
+assert.match(html, /for\(let i=0;i<\(manuell\?3:1\);i\+\+\)/, 'Manuelle Fotos wählen das schärfste aus drei Aufnahmen');
+assert.match(html, /kandidaten\.sort\(\(a,b\)=>b\.qualitaet-a\.qualitaet\)/, 'Die beste manuelle Aufnahme wird nach Schärfe und Belichtung gewählt');
 assert.match(album, /erzeugeArtPNG\(art\)\.then\(png => \{ if \(bild\.isConnected\) bild\.src = png; \}\)/, 'Jede neu ergänzte Art erhält ihre passende PNG-Karte');
 assert.match(album, /frisch-entdeckt/, 'Neue Entdeckungen erhalten einen kurzen Schimmereffekt');
 assert.match(css, /vogelkarte-glanz/, 'Entdeckungskarten erhalten einen dezenten Glanz');
