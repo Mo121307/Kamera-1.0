@@ -1014,7 +1014,7 @@ async function finalisiereBesuch(){
     if(bereit)ergebnis=await ki(serie.map(e=>e.kiBlob||e.blob));
   }catch(e){}
   if(ergebnis?.ausserhalb&&ergebnis?.vorschlag){
-    const wissenschaftlich=ergebnis.vorschlag;
+    const wissenschaftlich=ergebnis.modellname||ergebnis.vorschlag;
     const reiseArt=await ergaenzeReiseArt(wissenschaftlich,ergebnis.p,ergebnis.abstand);
     if(reiseArt){ergebnis.wissenschaftlich=wissenschaftlich;ergebnis.vorschlag=reiseArt;ergebnis.art=reiseArt;ergebnis.ausserhalb=false;ergebnis.neu=true}
   }
@@ -1487,7 +1487,7 @@ function erkennen(id,bilder){
     const ergebnis=await ki(bilder);
     if(!pruefbar(id))return;
     if(ergebnis?.ausserhalb&&ergebnis?.vorschlag){
-      const wissenschaftlich=ergebnis.vorschlag;
+      const wissenschaftlich=ergebnis.modellname||ergebnis.vorschlag;
       const reiseArt=await ergaenzeReiseArt(wissenschaftlich,ergebnis.p,ergebnis.abstand);
       if(reiseArt){
         ergebnis.wissenschaftlich=wissenschaftlich;
