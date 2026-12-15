@@ -761,6 +761,38 @@ const sammelbuch = (() => {
     return svg;
   }
 
+  const erzeugteArtPNGs = new Map();
+  try {
+    const gespeichert = JSON.parse(localStorage.getItem('vogelbuch-art-pngs') || '{}');
+    for (const [slug, png] of Object.entries(gespeichert)) if (typeof png === 'string' && png.startsWith('data:image/png')) erzeugteArtPNGs.set(slug, png);
+  } catch {}
+  async function erzeugeArtPNG(art) {
+    const slug = artSlug(art[0]);
+    if (erzeugteArtPNGs.has(slug)) return erzeugteArtPNGs.get(slug);
+    const svg = vogelillustration(art), xml = new XMLSerializer().serializeToString(svg);
+    const url = URL.createObjectURL(new Blob([xml], { type: 'image/svg+xml;charset=utf-8' }));
+    try {
+      const bild = new Image(); bild.src = url; await bild.decode();
+      const canvas = document.createElement('canvas'); canvas.width = 480; canvas.height = 320;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#F7F4EC'; ctx.fillRect(0, 0, 480, 320);
+      ctx.fillStyle = '#E8EEE8'; ctx.beginPath(); ctx.arc(240, 139, 112, 0, Math.PI * 2); ctx.fill();
+      ctx.drawImage(bild, 120, 45, 240, 160);
+      ctx.fillStyle = '#285447'; ctx.textAlign = 'center'; ctx.font = '600 25px Georgia, serif';
+      ctx.fillText(art[0], 240, 252, 420);
+      ctx.fillStyle = '#687169'; ctx.font = '13px Arial, sans-serif';
+      ctx.fillText(String(art[1] || '').toLocaleLowerCase('de'), 240, 278, 420);
+      const png = canvas.toDataURL('image/png');
+      erzeugteArtPNGs.set(slug, png);
+      try {
+        const alle = Object.fromEntries(erzeugteArtPNGs);
+        localStorage.setItem('vogelbuch-art-pngs', JSON.stringify(alle));
+      } catch {}
+      return png;
+    } finally { URL.revokeObjectURL(url); }
+  }
+  window.vogelbuchErzeugeArtPNG = erzeugeArtPNG;
+
   function artbild(eintrag, art) {
     const fenster = element('span', `kartenbild ${vogelForm(art)}`);
     const farben=federfarben[art[0]]||vogelpalette(art[0],art);
@@ -774,18 +806,28 @@ const sammelbuch = (() => {
     bild.fetchPriority = 'low';
     if (eintrag?.foto) bild.src = eintrag.foto;
     else {
-      const basis = `./assets/${artSlug(art[0])}`;
-      bild.dataset.fallback = 'png';
-      bild.src = basis + '.webp';
-      bild.addEventListener('error', () => {
-        if (bild.dataset.fallback === 'png') {
-          bild.dataset.fallback = 'illustration';
-          bild.src = basis + '.png';
-          return;
-        }
-        bild.remove();
-        if (!fenster.querySelector('.silhouette, .artenillustration')) fenster.append(vogelillustration(art));
-      });
+      const slug = artSlug(art[0]), basis = `./assets/${slug}`, eigenesPNG = erzeugteArtPNGs.get(slug);
+      if (eigenesPNG) bild.src = eigenesPNG;
+      else {
+        bild.dataset.fallback = 'png';
+        bild.src = basis + '.webp';
+        bild.addEventListener('error', () => {
+          if (bild.dataset.fallback === 'png') {
+            bild.dataset.fallback = 'illustration';
+            bild.src = basis + '.png';
+            return;
+          }
+          if (/Automatisch ergänzte Art|Zusätzliche Art aus deiner Reise/.test(art[7] || '')) {
+            erzeugeArtPNG(art).then(png => { bild.src = png; }).catch(() => {
+              bild.remove();
+              if (!fenster.querySelector('.silhouette, .artenillustration')) fenster.append(vogelillustration(art));
+            });
+            return;
+          }
+          bild.remove();
+          if (!fenster.querySelector('.silhouette, .artenillustration')) fenster.append(vogelillustration(art));
+        });
+      }
     }
     fenster.append(bild);
     return fenster;
@@ -847,7 +889,12 @@ const sammelbuch = (() => {
       fuss.append(ungesehen);
     }
     taste.append(bild, fuss);
-    if (ROTE_LISTE[art[0]] && ROTE_LISTE[art[0]] !== 'Vorwarnliste') taste.dataset.rote = 'ja';
+    if (ROTE_LISTE[art[0]]) {
+      taste.dataset.rote = ROTE_LISTE[art[0]] === 'Vorwarnliste' ? 'vorwarnung' : 'ja';
+      const pl = element('span', 'rote-plakette', ROTE_LISTE[art[0]]);
+      pl.setAttribute('aria-label', 'Rote Liste NRW: ' + ROTE_LISTE[art[0]]);
+      bild.append(pl);
+    }
     return taste;
   }
   function rendereListe() {
