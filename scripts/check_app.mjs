@@ -108,3 +108,6 @@ assert.match(html, /async function erfasseFundort/, 'Standortdaten müssen optio
 assert.match(html, /id="roteFundortpunkte"/, 'Gefährdete Arten brauchen eine eigene Kartenebene');
 assert.match(html, /id="roteFundortliste"/, 'Rote-Liste-Sichtungen müssen separat auffindbar sein');
 assert.match(html, /Rote-Liste-Achtsamkeit/, 'Vogelschutz-Beobachtungen müssen belohnt werden');
+
+assert.match(html, /Rücksichtsvoll beobachten/, 'Vogelschonendes Verhalten muss als Mission belohnt werden');
+assert.match(html, /Leiser Naturfreund/, 'Vogelschonende Beobachtung muss ein Abzeichen verdienen');
