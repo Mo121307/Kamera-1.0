@@ -23,7 +23,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./album.css?v=28">
 <link rel="stylesheet" href="./familie.css?v=5">
-<link rel="stylesheet" href="./design.css?v=19">
+<link rel="stylesheet" href="./design.css?v=20">
 </head>
 <body>
 <svg class="symbole" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
@@ -376,7 +376,7 @@
   <p class="rubrik"><span></span> Meilensteine</p><h2 id="abzeichentitel">Deine Abzeichen</h2>
   <ul id="abzeichen"></ul>
 </dialog>
-<script src="./album.js?v=46"></script>
+<script src="./album.js?v=47"></script>
 <script src="./vogeldetektor.js?v=4"></script>
 <script>
 const $=s=>document.querySelector(s);
@@ -907,15 +907,15 @@ function videokoordinaten(W,H){
 }
 async function bewerteFoto(blob,feld){
   try{
-    const bitmap=await createImageBitmap(blob),canvas=document.createElement('canvas');canvas.width=320;canvas.height=240;
+    const bitmap=await createImageBitmap(blob),canvas=document.createElement('canvas');canvas.width=480;canvas.height=360;
     const map=videokoordinaten(bitmap.width,bitmap.height);
     let sx=(map.ox+z.x*map.sx)*bitmap.width,sy=(map.oy+z.y*map.sy)*bitmap.height,sw=z.w*map.sx*bitmap.width,sh=z.h*map.sy*bitmap.height;
     if(feld){let w=Math.max(feld.w*z.w*map.sx*bitmap.width*1.8,feld.h*z.h*map.sy*bitmap.height*2.4,Math.min(800,bitmap.width));w=Math.min(w,bitmap.width,bitmap.height*4/3);const h=w*3/4;sx=Math.min(bitmap.width-w,Math.max(0,(map.ox+(z.x+feld.x*z.w)*map.sx)*bitmap.width-w/2));sy=Math.min(bitmap.height-h,Math.max(0,(map.oy+(z.y+feld.y*z.h)*map.sy)*bitmap.height-h/2));sw=w;sh=h}
     const context=canvas.getContext('2d',{willReadFrequently:true});context.drawImage(bitmap,sx,sy,sw,sh,0,0,320,240);bitmap.close();
-    const pixels=context.getImageData(0,0,320,240).data,gray=new Float32Array(320*240);let hell=0,clipping=0;
+    const pixels=context.getImageData(0,0,480,360).data,gray=new Float32Array(480*360);let hell=0,clipping=0;
     for(let i=0;i<gray.length;i++){const wert=(pixels[4*i]+2*pixels[4*i+1]+pixels[4*i+2])/4;gray[i]=wert;hell+=wert;if(wert<8||wert>247)clipping++}
-    let score=0;for(let y=1;y<239;y++)for(let x=1;x<319;x++){const i=y*320+x,l=4*gray[i]-gray[i-1]-gray[i+1]-gray[i-320]-gray[i+320];score+=l*l}
-    const schaerfe=score/(320*240),mittel=hell/gray.length,ueberbelichtet=clipping/gray.length;
+    let score=0,sum=0,count=0;for(let y=1;y<359;y++)for(let x=1;x<479;x++){const i=y*480+x,l=4*gray[i]-gray[i-1]-gray[i+1]-gray[i-480]-gray[i+480];score+=l*l;sum+=l;count++}
+    const schaerfe=Math.max(0,score/count-(sum/count)**2),mittel=hell/gray.length,ueberbelichtet=clipping/gray.length;
     const schaerfePunkte=Math.max(0,Math.min(100,Math.sqrt(schaerfe)/Math.sqrt(90)*100));
     const belichtung=Math.max(0,Math.min(100,100-Math.abs(mittel-122)*.55-ueberbelichtet*180));
     return{schaerfe,belichtung,qualitaet:Math.round(schaerfePunkte*.72+belichtung*.28)};
