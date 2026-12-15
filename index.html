@@ -23,7 +23,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./album.css?v=28">
 <link rel="stylesheet" href="./familie.css?v=5">
-<link rel="stylesheet" href="./design.css?v=17">
+<link rel="stylesheet" href="./design.css?v=18">
 </head>
 <body>
 <svg class="symbole" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
@@ -286,11 +286,13 @@
     <section class="profilbereich" aria-labelledby="fundortTitel">
       <div class="profilbereich-kopf"><div><p class="rubrik">Draußen unterwegs</p><h2 id="fundortTitel">Deine Fundorte</h2></div><span class="lokalhinweis">Nur auf diesem Gerät</span></div>
       <div class="ortkarte" id="fundortkarte">
-        <svg viewBox="0 0 640 250" role="img" aria-label="Schematische Karte deiner Fundorte"><path class="kartenweg" d="M-20 174 C75 124 105 205 198 151 S328 69 393 125 518 192 665 85"/><path class="kartenweg fein" d="M20 36 C132 95 153 38 237 78 S355 188 435 168 543 56 654 126"/><path class="kartenweg fein" d="M83 250 C125 191 117 153 155 102 S249 32 291 -10"/><path class="kartenweg fein" d="M473 264 C447 201 492 162 481 115 S523 44 575 -10"/><g id="fundortpunkte"></g></svg>
+        <svg viewBox="0 0 640 250" role="img" aria-label="Schematische Karte deiner Fundorte"><path class="kartenweg" d="M-20 174 C75 124 105 205 198 151 S328 69 393 125 518 192 665 85"/><path class="kartenweg fein" d="M20 36 C132 95 153 38 237 78 S355 188 435 168 543 56 654 126"/><path class="kartenweg fein" d="M83 250 C125 191 117 153 155 102 S249 32 291 -10"/><path class="kartenweg fein" d="M473 264 C447 201 492 162 481 115 S523 44 575 -10"/><g id="fundortpunkte"></g><g id="roteFundortpunkte"></g></svg>
         <div class="kartenkompass" aria-hidden="true">N</div><p id="fundortleer">Trage bei einem Fund einen Ort ein oder ergänze deinen ungefähren Standort.</p>
       </div>
       <ul class="fundortliste" id="fundortliste"></ul>
-      <p class="datenschutz-hinweis">Ein Standort wird nur gespeichert, wenn du ihn beim Eintragen hinzufügst. Die Position wird grob gerundet und nicht an einen Kartendienst gesendet.</p>
+      <ul class="fundortliste rote-fundortliste" id="roteFundortliste" aria-label="Beobachtungen gefährdeter Vogelarten"></ul>
+      <label class="fundort-gps setting-toggle"><span><strong>Fundorte auf der Karte markieren</strong><small>Einmalige Freigabe; neue Sichtungen werden auf etwa 100 m gerundet gespeichert.</small></span><input type="checkbox" id="fundortGPS"><span class="toggle-ui" aria-hidden="true"></span></label>
+      <p class="datenschutz-hinweis">Standortdaten bleiben auf diesem Gerät. Die Karte ist eine schematische Übersicht, keine Navigation. Gefährdete Vögel bitte nur aus Abstand und ohne Störung beobachten.</p>
     </section>
     <section class="profilbereich nabu-wissen" aria-labelledby="nabuTitel">
       <div class="profilbereich-kopf"><div><p class="rubrik">Wissen & Vogelschutz</p><h2 id="nabuTitel">Gute Hilfe für Gartenvögel</h2><p>Verlässliche NABU-Tipps zum Bestimmen, Füttern und Schützen – direkt aus den Originalquellen.</p></div></div>
@@ -377,7 +379,7 @@
   <p class="rubrik"><span></span> Meilensteine</p><h2 id="abzeichentitel">Deine Abzeichen</h2>
   <ul id="abzeichen"></ul>
 </dialog>
-<script src="./album.js?v=43"></script>
+<script src="./album.js?v=44"></script>
 <script src="./vogeldetektor.js?v=3"></script>
 <script>
 const $=s=>document.querySelector(s);
@@ -386,6 +388,18 @@ let z={x:0,y:0,w:1,h:1},aktiv=false,belegt=false,vorher=null,treffer=0,db,sperre
 const MIN_SCHAERFE=18;
 let vogelModell=null,vogelModellLade=null,besuch=null,letzteVogelSichtung=0,vogelTreffer=0,letzteVogelKonfidenz=0,letzteTrefferZeit=0,letzteArtenProbe=0,artenProbeLaeuft=false;
 let dbBereitAufloesen;const dbBereit=new Promise(resolve=>dbBereitAufloesen=resolve);
+const FUNDORT_GPS_KEY='vogelbuch-fundort-gps';
+const fundortGPS=$('#fundortGPS');
+fundortGPS.checked=localStorage.getItem(FUNDORT_GPS_KEY)==='1';
+fundortGPS.addEventListener('change',()=>{try{localStorage.setItem(FUNDORT_GPS_KEY,fundortGPS.checked?'1':'0')}catch{}});
+async function erfasseFundort(){
+  if(!fundortGPS.checked||!navigator.geolocation)return {};
+  return new Promise(resolve=>navigator.geolocation.getCurrentPosition(
+    p=>resolve({lat:Number(p.coords.latitude.toFixed(3)),lon:Number(p.coords.longitude.toFixed(3))}),
+    ()=>resolve({}),
+    {enableHighAccuracy:false,maximumAge:60000,timeout:6000}
+  ));
+}
 async function speichereFoto(id,blob){await dbBereit;if(!db)throw new Error('Der Fotospeicher ist nicht verfügbar');return new Promise((ok,nein)=>{let tx;try{tx=db.transaction('f','readwrite');tx.objectStore('f').put(blob,id)}catch(e){nein(e);return}tx.oncomplete=()=>ok(true);tx.onerror=tx.onabort=()=>nein(tx.error||new Error('Speichern fehlgeschlagen'))})}
 async function fotoKomprimieren(blob,maxKante=8192,qualität=.98){
   if(!blob.type.startsWith('image/'))return blob;
@@ -991,7 +1005,8 @@ async function knipsen(bewegung,manuell=false){
     speichern();album();
     status('Foto gespeichert. Die Vogelart wird jetzt bestimmt …');
     const ergebnis=await erkennen(id,[!manuell&&ausschnitt?ausschnitt:original]);
-    if(Number.isFinite(schaerfe)){meta[id]={...meta[id],schaerfe:Math.round(schaerfe),belichtung:Math.round(qualitaet.belichtung),qualitaet:qualitaet.qualitaet};speichern();album()}
+    const fundort=await erfasseFundort();
+    if(Number.isFinite(schaerfe)||Object.keys(fundort).length){meta[id]={...meta[id],...fundort,schaerfe:Math.round(schaerfe||0),belichtung:Math.round(qualitaet.belichtung),qualitaet:qualitaet.qualitaet};speichern();album()}
     if(schaerfe!==null&&schaerfe<MIN_SCHAERFE)status('Foto gespeichert, wirkt aber etwas unscharf. Halte das Handy ruhiger, tippe auf den Vogel zum Fokussieren und fotografiere bei mehr Licht.');
     else if(ergebnis?.art)status('Erkannt: '+ergebnis.art+'. Das Foto liegt in deinem Album.');
     else if(ergebnis?.vorschlag)status('Möglicher Vogel: '+ergebnis.vorschlag+'. Bitte prüfe den Vorschlag im Foto.');
@@ -1019,6 +1034,7 @@ async function finalisiereBesuch(){
     if(reiseArt){ergebnis.wissenschaftlich=wissenschaftlich;ergebnis.vorschlag=reiseArt;ergebnis.art=reiseArt;ergebnis.ausserhalb=false;ergebnis.neu=true}
   }
   const artName=ergebnis?.art&&ARTEN.some(([name])=>name===ergebnis.art)?ergebnis.art:'';
+  const fundort=artName?await erfasseFundort():{};
   const hash=await fotoFingerprint(serie[0].blob);
   if(doppelt(artName,hash)){
     status('Eine nahezu identische Aufnahme dieser Art wurde in der eingestellten Pause bereits gespeichert.');
@@ -1038,7 +1054,7 @@ async function finalisiereBesuch(){
         catch(zweiterFehler){throw new Error(zweiterFehler?.name==='QuotaExceededError'?'Der Gerätespeicher ist voll. Bitte lösche alte Aufnahmen oder exportiere sie.':'Der Browser konnte das Foto nicht speichern.')}
       }
       zeige(id,blob);ids.push(id);
-      if(ergebnis)meta[id]={...ergebnis,art:artName,schaerfe:Math.round(aufnahme.schaerfe||0),besuchId:startId};
+      if(ergebnis)meta[id]={...ergebnis,...fundort,art:artName,schaerfe:Math.round(aufnahme.schaerfe||0),besuchId:startId};
     }
   }catch(fehler){
     if(ids.length){speichern();album();status(ids.length+' Momentaufnahme(n) wurden gespeichert; weitere Bilder konnten nicht gesichert werden.')}
@@ -1048,9 +1064,10 @@ async function finalisiereBesuch(){
   if(artName)fingerMerken(artName,hash);
   speichern();album();
   if(!ergebnis&&ids.length){
-    erkennen(ids[0],serie.map(e=>e.kiBlob||e.blob)).then(result=>{
+    erkennen(ids[0],serie.map(e=>e.kiBlob||e.blob)).then(async result=>{
       if(result){
-        for(const id of ids)if(fotos.has(id)&&!meta[id]?.hand)meta[id]={...result,besuchId:startId};
+        const fundort=await erfasseFundort();
+        for(const id of ids)if(fotos.has(id)&&!meta[id]?.hand)meta[id]={...result,...fundort,besuchId:startId};
         speichern();album();
         status(result.art?result.art+' wurde erkannt und ins Sammelbuch einsortiert.': 'Die Art ist noch unsicher. Die Fotos bleiben im Archiv und können manuell zugeordnet werden.');
       }
@@ -1395,6 +1412,7 @@ async function ergaenzeReiseArt(wissenschaftlich,sicherheit=0,abstand=0,verifizi
   ARTEN.push(art);
   eigeneArten.push({name,wissenschaftlich:wissenschaftName,englisch:wissenschaft});
   try{localStorage.setItem(EIGENE_ARTEN_KEY,JSON.stringify(eigeneArten))}catch{}
+  await window.vogelbuchErzeugeArtPNG?.(art).catch(()=>null);
   aktualisiereArtenAuswahl();
   return name;
 }
@@ -1586,7 +1604,7 @@ function album(){
   const monate=besuche.map(b=>new Date(b[0]).getMonth());
   const roteAnzahl=gefunden.filter(a=>ROTE_NRW[a[0]]&&ROTE_NRW[a[0]]!=='Vorwarnliste').length;
   artenhilfe();
-  const schutzFortschritt=schutzAnzahl();const ab=[['Vogelfreundlicher Anfang',schutzFortschritt>=1],['Lebensraum-Hüter',schutzFortschritt>=3],['Garten voller Rückzugsorte',schutzFortschritt>=5],['Erster Vogel',gefunden.length>=1],['10 Arten',gefunden.length>=10],['20 Arten',gefunden.length>=20],['5 Arten an einem Tag',heute>=5],['50 Besuche',besuche.length>=50],['Wintergast',monate.some(m=>m<2||m===11)],['Frühaufsteher (vor 8 Uhr)',besuche.some(b=>new Date(b[0]).getHours()<8)],...Object.keys(GRUPPEN).slice(0,-1).map(g=>[g+' komplett',ARTEN.filter(a=>gruppe(a[0])===g).every(a=>zahl(a[0]))])];
+  const schutzFortschritt=schutzAnzahl();const ab=[['Rote-Liste-Achtsamkeit',roteAnzahl>=1],['Vogelfreundlicher Anfang',schutzFortschritt>=1],['Lebensraum-Hüter',schutzFortschritt>=3],['Garten voller Rückzugsorte',schutzFortschritt>=5],['Erster Vogel',gefunden.length>=1],['10 Arten',gefunden.length>=10],['20 Arten',gefunden.length>=20],['5 Arten an einem Tag',heute>=5],['50 Besuche',besuche.length>=50],['Wintergast',monate.some(m=>m<2||m===11)],['Frühaufsteher (vor 8 Uhr)',besuche.some(b=>new Date(b[0]).getHours()<8)],...Object.keys(GRUPPEN).slice(0,-1).map(g=>[g+' komplett',ARTEN.filter(a=>gruppe(a[0])===g).every(a=>zahl(a[0]))])];
   melden(gefunden.map(a=>a[0]));
   const daten=new Map(gefunden.map(([name])=>{
     const sichtungen=da.filter(([,eintrag])=>eintrag.art===name);
@@ -1635,6 +1653,26 @@ function album(){
   const minLat=Math.min(...koordinaten.map(o=>o.lat)),maxLat=Math.max(...koordinaten.map(o=>o.lat)),minLon=Math.min(...koordinaten.map(o=>o.lon)),maxLon=Math.max(...koordinaten.map(o=>o.lon));
   $('#fundortpunkte').replaceChildren(...orter.map((ort,index)=>{const kreis=document.createElementNS('http://www.w3.org/2000/svg','circle');kreis.setAttribute('class','kartenpunkt');kreis.setAttribute('r','9');const point=Number.isFinite(ort.lat)&&Number.isFinite(ort.lon)&&koordinaten.length>1?{x:36+(ort.lon-minLon)/(maxLon-minLon||1)*568,y:26+(maxLat-ort.lat)/(maxLat-minLat||1)*198}:{x:90+(index*83)%460,y:52+(index*59)%150};kreis.setAttribute('cx',String(point.x));kreis.setAttribute('cy',String(point.y));kreis.setAttribute('aria-label',`${ort.name}: ${ort.count} Funde`);return kreis}));
   $('#fundortliste').replaceChildren(...orter.slice(0,8).map(ort=>{const li=document.createElement('li');li.append(document.createElement('span'));li.lastChild.textContent=ort.name;const zahl=document.createElement('small');zahl.textContent=`${ort.count} ${ort.count===1?'Fund':'Funde'}`;li.append(zahl);return li}));
+  const roteFunde=da.filter(([,m])=>m.art&&ROTE_NRW[m.art]&&ROTE_NRW[m.art]!=='Vorwarnliste'&&Number.isFinite(Number(m.lat))&&Number.isFinite(Number(m.lon)));
+  const roteArten=new Map();
+  da.filter(([,m])=>m.art&&ROTE_NRW[m.art]&&ROTE_NRW[m.art]!=='Vorwarnliste').forEach(([,m])=>roteArten.set(m.art,(roteArten.get(m.art)||0)+1));
+  const roteListe=$('#roteFundortliste');
+  roteListe.replaceChildren(...[...roteArten].sort((a,b)=>a[0].localeCompare(b[0],'de')).map(([name,anzahl])=>{
+    const li=document.createElement('li'),symbol=document.createElement('span');symbol.className='rote-fundort-symbol';symbol.textContent='✦';
+    const label=document.createElement('span');label.textContent=name+' · '+ROTE_NRW[name];
+    const count=document.createElement('small');count.textContent=anzahl+' '+(anzahl===1?'Sichtung':'Sichtungen');li.append(symbol,label,count);return li;
+  }));
+  const roteLayer=$('#roteFundortpunkte');
+  if(roteLayer){
+    const alleKoordinaten=da.filter(([,m])=>Number.isFinite(Number(m.lat))&&Number.isFinite(Number(m.lon)));
+    const latWerte=alleKoordinaten.map(([,m])=>Number(m.lat)),lonWerte=alleKoordinaten.map(([,m])=>Number(m.lon));
+    const minRL=Math.min(...latWerte),maxRL=Math.max(...latWerte),minRN=Math.min(...lonWerte),maxRN=Math.max(...lonWerte);
+    roteLayer.replaceChildren(...roteFunde.map(([id,m])=>{
+      const x=36+(Number(m.lon)-minRN)/(maxRN-minRN||1)*568,y=26+(maxRL-Number(m.lat))/(maxRL-minRL||1)*198;
+      const punkt=document.createElementNS('http://www.w3.org/2000/svg','circle');punkt.setAttribute('class','rote-kartenpunkt');punkt.setAttribute('cx',String(x));punkt.setAttribute('cy',String(y));punkt.setAttribute('r','10');
+      const titel=document.createElementNS('http://www.w3.org/2000/svg','title');titel.textContent=m.art+' · '+ROTE_NRW[m.art];punkt.append(titel);return punkt;
+    }));
+  }
   filterAlbum();
 }
 
