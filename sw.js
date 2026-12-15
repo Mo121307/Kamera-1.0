@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'vogelbuch-shell-v11';
+const SHELL_CACHE = 'vogelbuch-shell-v12';
 const RUNTIME_CACHE = 'vogelbuch-runtime-v1';
 const IMAGE_CACHE = 'vogelbuch-images-v1';
 const SHELL = ['./','./index.html','./manifest.json','./album.css?v=28','./familie.css?v=5','./design.css?v=14','./album.js?v=43','./vogeldetektor.js?v=3','./vogelerkennung.js?v=11','./img/feder.svg','./img/app-icon.svg','./img/app-icon-192.png','./img/app-icon-512.png','./img/waldvogel.webp'];
