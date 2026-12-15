@@ -47,7 +47,8 @@ assert.match(html, /erkennen\(id,\[blob\]\)/, 'Importierte Fotos müssen automat
 assert.match(html, /EIGENE_ARTEN_KEY/, 'Reisearten müssen lokal gespeichert werden');
 assert.match(html, /ergaenzeReiseArt/, 'Unbekannte Arten müssen auflösbar sein');
 assert.ok(recognition.includes('const crops = []'), 'Mehrere Bildausschnitte müssen geprüft werden');
-assert.ok(recognition.includes('alternativen: rang'), 'Die Erkennung muss alternative Arten anzeigen');
+assert.ok(recognition.includes('const alternativen = rang.slice(0, 3)'), 'Die Erkennung muss deutsche Alternativen anzeigen');
+assert.ok(recognition.includes('nrwPrior') && recognition.includes('NRW-Gartenprofil'), 'NRW-Häufigkeit muss in die Rangfolge einfließen');
 assert.ok(recognition.includes('for(const y of startY)for(const x of startX)'), 'Das gesamte Bild inklusive Ecken muss geprüft werden');
 assert.ok(!recognition.includes('besteKat') && !recognition.includes('zuArt'), 'Unbekannte Arten dürfen nicht durch ähnliche Katalogarten ersetzt werden');
 assert.match(html, /ergebnis\.art=reiseArt/, 'Neue erkannte Arten müssen direkt ins Album übernommen werden');
@@ -57,6 +58,8 @@ assert.match(html, /i<5&&sitzung\.serie\.length\+burst\.length/, 'Automatische S
 assert.match(html, /width:\{ideal:3840,max:4096\}/, 'Kamera soll 4K-Stream bevorzugen');
 assert.match(html, /autoZoom/,'Automatischer Zoom muss bedienbar sein');
 assert.match(html, /bewerteFoto\(frame\.blob,frame\.feld\)/,'Serienbilder müssen Schärfe und Belichtung bewerten');
+assert.match(html, /setTimeout\(resolve,240\)/,'Automatische Serienbilder brauchen Abstand für ruhigere Aufnahmen');
+assert.match(html, /kameraWackeltBis/,'Automatische Aufnahmen warten auf eine ruhige Kamera');
 assert.match(html, /maxKante=8192/,'Hochauflösende Originalfotos dürfen nicht unnötig verkleinert werden');
 assert.match(html, /ergaenzeReiseArt\(wissenschaftlich,ergebnis\.p,ergebnis\.abstand\)/,'Neue Arten brauchen den Abstand zum Zweitvorschlag');
 assert.match(html, /artenweltEingabe/,'Weltweite Arten müssen suchbar sein');
@@ -72,10 +75,10 @@ assert.match(html, /indexedDB\.open\('vogel',1\)/);
 assert.match(html, /createObjectStore\('f'\)/);
 assert.match(html, /vogelbuch-live-beta/);
 assert.match(html, /id="installApp"/);
-assert.ok(worker.includes('vogelbuch-shell-v13'));
+assert.ok(worker.includes('vogelbuch-shell-v14'));
 assert.match(html,/modusVogelhaus/,'Vogelhausmodus muss auswählbar sein');
 assert.match(html,/Vogelhausmodus pausiert möglicherweise/,'Hintergrundbetrieb muss ehrlich als eingeschränkt angezeigt werden');
-assert.ok(worker.includes('vogelerkennung.js?v=11'));
+assert.ok(worker.includes('vogelerkennung.js?v=12'));
 assert.ok(worker.includes('album.js?v=43') && worker.includes('design.css?v=16'));
 assert.ok(worker.includes('vogelbuch-runtime-v1'));
 assert.ok(worker.includes('onnxruntime-web@1.20.1/dist/'));
@@ -92,4 +95,4 @@ assert.match(html, /id="vogelstimmen"/, 'Akustische Bestimmung muss erreichbar s
 assert.match(html, /birdnet-live\/id6776168518/, 'BirdNET Live muss auf iOS verlinkt sein');
 assert.match(html, /de\.tu_chemnitz\.mi\.kahst\.birdnet_live/, 'BirdNET Live muss auf Android verlinkt sein');
 assert.match(html, /birdnet\.cornell\.edu\/demo/, 'Browserbasierte Tonerkennung muss verlinkt sein');
-assert.ok(worker.includes('vogelbuch-shell-v13'));
+assert.ok(worker.includes('vogelbuch-shell-v14'));
