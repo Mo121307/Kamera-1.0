@@ -1108,3 +1108,70 @@ body { background:radial-gradient(ellipse at 92% 0%, #E4EEE8 0, transparent 34%)
  @keyframes card-arrive { from { opacity:.88; transform:translateY(7px); } to { opacity:1; transform:translateY(0); } }
 }
 @media (prefers-reduced-motion:reduce) { .sammelkarte, .haupt, button, .nabu-linkraster a { transition:none !important; } }
+
+
+/* Premium-Refresh: klare Sans-Typografie, ruhige Flächen und präzise Hierarchie. */
+:root {
+  --grund:#F3F6F5; --papier:#FFFFFF; --tinte:#14231D; --wald:#174B3D;
+  --moos:#668477; --dezent:#65736C; --linie:#E4EBE7; --gold:#D6BD7B;
+  --anzeige:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --text:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+html,body { background:#F3F6F5; color:var(--tinte); }
+body { font-family:var(--text); letter-spacing:-.012em; }
+h1,h2,h3,.kartenfuss strong,.messwert strong,dialog h2 {
+  font-family:var(--anzeige); letter-spacing:-.035em; font-weight:650;
+}
+.rahmen { width:min(1160px,calc(100% - 36px)); }
+.kopfzeile,.kopf { background:rgba(255,255,255,.9); border-color:#E5ECE8; box-shadow:0 5px 24px #10281D0A; backdrop-filter:blur(20px); }
+.titelbild { border:1px solid #DCE7E1; border-radius:26px; box-shadow:0 18px 48px #173A2A18; }
+.titelbild h1 { font-size:clamp(34px,5vw,58px); line-height:1.02; letter-spacing:-.055em; }
+.fortschritt,.kamerapanel,.kamerasteuerung,.revolut-kamerapanel,.profilbereich,.werkstatt,.profilreise,.profil-tageskarte,.detail-hinweis,.artenwissen-kachel,.faktenkachel {
+  border:1px solid #E5ECE8; border-radius:22px; background:#FFF;
+  box-shadow:0 10px 32px #18382A0A,0 1px 3px #18382A08;
+}
+.abschnittskopf { gap:14px; }
+.abschnittskopf h2 { font-size:clamp(25px,3vw,34px); letter-spacing:-.045em; }
+.taste,button,.filter-pill,.tabbar-eintrag { transition:background .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease; }
+.taste,.haupt,.kamera-aktionen button { min-height:44px; border-radius:13px; font-weight:650; }
+.haupt,.kamera-aktionen #kamera { background:linear-gradient(135deg,#174B3D,#26715A); border-color:#174B3D; box-shadow:0 7px 18px #174B3D20; }
+.haupt:hover,.kamera-aktionen #kamera:hover { box-shadow:0 10px 24px #174B3D2B; transform:translateY(-1px); }
+button:active,.taste:active { transform:scale(.985); }
+input:not([type=checkbox],[type=range]),select,textarea { min-height:44px; border:1px solid #DCE6E0; border-radius:12px; background:#FBFDFC; }
+:focus-visible { outline:3px solid #78A891; outline-offset:3px; }
+.kartenraster.album-raster { gap:clamp(14px,2.4vw,24px); }
+.sammelkarte { border:1px solid #E4EBE7; border-radius:19px; background:#FFF; box-shadow:0 5px 18px #19382A0A; }
+.sammelkarte::before { display:none; }
+.sammelkarte.entdeckt { border-color:#CFE0D6; box-shadow:0 7px 22px #1A513B10; }
+.sammelkarte:hover { border-color:#A9C6B6; box-shadow:0 14px 30px #173A2A16; transform:translateY(-3px); }
+.sammelkarte .kartenbild { border:0; border-radius:13px; background:#F1F5F2; }
+.sammelkarte .kartenbild > img,.sammelkarte .kartenbild > .artenillustration { border-radius:10px; }
+.sammelkarte .kartenfuss strong { font-size:clamp(14px,1.8vw,17px); font-weight:650; }
+.sammelkarte .kartenfuss small { color:#718078; font-size:11px; }
+.tabbar { border:1px solid #E4EBE7; border-radius:22px 22px 0 0; background:rgba(255,255,255,.94); box-shadow:0 -8px 28px #173A2A0D; backdrop-filter:blur(20px); }
+.tabbar .tabbar-eintrag.aktiv,.tabbar .tabbar-eintrag[aria-current=page] { border-radius:13px; background:#EAF3EE; color:#174B3D; }
+dialog { border:1px solid #E2EBE5; border-radius:24px; box-shadow:0 24px 80px #10281D30; }
+.kamera-visual,#sucher,.kamera-visual video { border-radius:22px; }
+.kameraqualitaet { border:1px solid #DCEAE1; border-radius:14px; background:#F1F7F3; color:#355B48; }
+.nabu-linkraster a,.fehlende-art,.abzeichen-chip { border-radius:15px; }
+@keyframes vogelkarte-glanz {
+  0% { transform:translateX(-140%) skewX(-18deg); opacity:0; }
+  18% { opacity:.72; }
+  58% { opacity:.55; }
+  100% { transform:translateX(160%) skewX(-18deg); opacity:0; }
+}
+.sammelkarte.frisch-entdeckt .kartenbild { position:relative; isolation:isolate; }
+.sammelkarte.frisch-entdeckt .kartenbild::after {
+  content:""; position:absolute; z-index:4; inset:-30% auto -30% -45%; width:42%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.72),rgba(213,235,222,.22),transparent);
+  pointer-events:none; animation:vogelkarte-glanz 1.45s cubic-bezier(.2,.7,.25,1) both;
+}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+}
+@media (max-width:650px) {
+  .rahmen { width:calc(100% - 26px); }
+  .titelbild { border-radius:21px; }
+  .fortschritt,.kamerapanel,.kamerasteuerung,.profilbereich,.werkstatt { border-radius:18px; }
+  .sammelkarte { border-radius:15px; }
+}
