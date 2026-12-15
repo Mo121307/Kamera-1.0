@@ -782,15 +782,19 @@ const sammelbuch = (() => {
     const url = URL.createObjectURL(new Blob([xml], { type: 'image/svg+xml;charset=utf-8' }));
     try {
       const bild = new Image(); bild.src = url; await bild.decode();
-      const canvas = document.createElement('canvas'); canvas.width = 480; canvas.height = 320;
+      const canvas = document.createElement('canvas'); canvas.width = 960; canvas.height = 1200;
       const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#F7F4EC'; ctx.fillRect(0, 0, 480, 320);
-      ctx.fillStyle = '#E8EEE8'; ctx.beginPath(); ctx.arc(240, 139, 112, 0, Math.PI * 2); ctx.fill();
-      ctx.drawImage(bild, 120, 45, 240, 160);
-      ctx.fillStyle = '#285447'; ctx.textAlign = 'center'; ctx.font = '600 25px Georgia, serif';
-      ctx.fillText(art[0], 240, 252, 420);
-      ctx.fillStyle = '#687169'; ctx.font = '13px Arial, sans-serif';
-      ctx.fillText(String(art[1] || '').toLocaleLowerCase('de'), 240, 278, 420);
+      ctx.fillStyle = '#F7F4EC'; ctx.fillRect(0, 0, 960, 1200);
+      ctx.strokeStyle = '#D8D1C1'; ctx.lineWidth = 12; ctx.strokeRect(24, 24, 912, 1152);
+      ctx.strokeStyle = '#E7E0D2'; ctx.lineWidth = 3; ctx.strokeRect(44, 44, 872, 1112);
+      ctx.fillStyle = '#E8EEE8'; ctx.beginPath(); ctx.arc(480, 475, 310, 0, Math.PI * 2); ctx.fill();
+      ctx.drawImage(bild, 240, 245, 480, 320);
+      ctx.fillStyle = '#285447'; ctx.textAlign = 'center'; ctx.font = '600 54px Georgia, serif';
+      ctx.fillText(art[0], 480, 900, 820);
+      ctx.fillStyle = '#687169'; ctx.font = '26px Arial, sans-serif';
+      ctx.fillText(String(art[1] || '').toLocaleLowerCase('de'), 480, 956, 820);
+      ctx.fillStyle = '#A28B59'; ctx.font = '600 18px Arial, sans-serif';
+      ctx.fillText('VOGELBUCH · GARTENEDITION', 480, 1090, 820);
       const png = canvas.toDataURL('image/png');
       erzeugteArtPNGs.set(slug, png);
       try {
