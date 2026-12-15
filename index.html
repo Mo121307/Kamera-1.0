@@ -911,7 +911,7 @@ async function bewerteFoto(blob,feld){
     const map=videokoordinaten(bitmap.width,bitmap.height);
     let sx=(map.ox+z.x*map.sx)*bitmap.width,sy=(map.oy+z.y*map.sy)*bitmap.height,sw=z.w*map.sx*bitmap.width,sh=z.h*map.sy*bitmap.height;
     if(feld){let w=Math.max(feld.w*z.w*map.sx*bitmap.width*1.8,feld.h*z.h*map.sy*bitmap.height*2.4,Math.min(800,bitmap.width));w=Math.min(w,bitmap.width,bitmap.height*4/3);const h=w*3/4;sx=Math.min(bitmap.width-w,Math.max(0,(map.ox+(z.x+feld.x*z.w)*map.sx)*bitmap.width-w/2));sy=Math.min(bitmap.height-h,Math.max(0,(map.oy+(z.y+feld.y*z.h)*map.sy)*bitmap.height-h/2));sw=w;sh=h}
-    const context=canvas.getContext('2d',{willReadFrequently:true});context.drawImage(bitmap,sx,sy,sw,sh,0,0,320,240);bitmap.close();
+    const context=canvas.getContext('2d',{willReadFrequently:true});context.drawImage(bitmap,sx,sy,sw,sh,0,0,480,360);bitmap.close();
     const pixels=context.getImageData(0,0,480,360).data,gray=new Float32Array(480*360);let hell=0,clipping=0;
     for(let i=0;i<gray.length;i++){const wert=(pixels[4*i]+2*pixels[4*i+1]+pixels[4*i+2])/4;gray[i]=wert;hell+=wert;if(wert<8||wert>247)clipping++}
     let score=0,sum=0,count=0;for(let y=1;y<359;y++)for(let x=1;x<479;x++){const i=y*480+x,l=4*gray[i]-gray[i-1]-gray[i+1]-gray[i-480]-gray[i+480];score+=l*l;sum+=l;count++}
