@@ -37,10 +37,11 @@ export async function ladeVogelerkennung(arten) {
   if (katalog.has('curruca communis')) katalog.set('sylvia communis', katalog.get('curruca communis'));
   // NRW-Gartenprofil: häufige Brutvögel erhalten einen kleinen Prioritätsvorteil.
   // Grundlage: NWO-Brutvogelatlas und Artenliste NRW; ein Habitat-/Saisonmodell wäre präziser.
+  const deutschlandArten = new Set(arten.map(([name]) => name));
   const nrwPrior = new Map([
-    ...['Amsel','Blaumeise','Buchfink','Haussperling','Kohlmeise','Mönchsgrasmücke','Ringeltaube','Rotkehlchen','Zaunkönig','Zilpzalp'].map(name => [name, 1.28]),
-    ...['Buntspecht','Elster','Eichelhäher','Feldsperling','Grünfink','Kleiber','Rabenkrähe','Singdrossel','Star','Stieglitz','Türkentaube'].map(name => [name, 1.14]),
-    ...['Bachstelze','Gimpel','Heckenbraunelle','Hausrotschwanz','Kernbeißer','Schwanzmeise','Sumpfmeise','Tannenmeise'].map(name => [name, 1.06])
+    ...['Amsel','Blaumeise','Buchfink','Haussperling','Kohlmeise','Mönchsgrasmücke','Ringeltaube','Rotkehlchen','Zaunkönig','Zilpzalp'].map(name => [name, 1.18]),
+    ...['Buntspecht','Elster','Eichelhäher','Feldsperling','Grünfink','Kleiber','Rabenkrähe','Singdrossel','Star','Stieglitz','Türkentaube','Mauersegler','Rauchschwalbe','Mehlschwalbe','Graureiher','Mäusebussard','Turmfalke','Rotmilan'].map(name => [name, 1.10]),
+    ...['Bachstelze','Gimpel','Heckenbraunelle','Hausrotschwanz','Kernbeißer','Schwanzmeise','Sumpfmeise','Tannenmeise','Fitis','Gartengrasmücke','Kleinspecht','Grünspecht'].map(name => [name, 1.04])
   ]);
   const eingabe = document.createElement('canvas');
   eingabe.width = eingabe.height = groesse;
@@ -95,7 +96,7 @@ export async function ladeVogelerkennung(arten) {
       const modellname = namen[index];
       const taxon = normalisiere(modellname);
       const deutsch = katalog.get(taxon) || katalog.get(taxon.split(' ').slice(0, 2).join(' '));
-      const prior = deutsch ? (nrwPrior.get(deutsch) || 1) : 0.88;
+      const prior = deutsch ? (nrwPrior.get(deutsch) || (deutschlandArten.has(deutsch) ? 1.02 : 1)) : 0.96;
       return { index, wert, deutsch, prior, gewichtet: wert * prior };
     }).filter(e => e.index !== hintergrund).sort((a, b) => b.gewichtet - a.gewichtet);
     const top = rang[0];
