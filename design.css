@@ -1039,3 +1039,40 @@ dialog button{border-radius:12px}
   #sucher, #sucher video { border-radius: 18px; }
   .kamera-aktionen button { flex: 1 1 100%; }
 }
+
+
+/* Rote Liste: klare, respektvolle Hervorhebung ohne Alarmismus. */
+.rote-plakette {
+  position: absolute;
+  z-index: 3;
+  left: 9px;
+  bottom: 9px;
+  max-width: calc(100% - 18px);
+  padding: 5px 9px;
+  border: 1px solid #E8C8C0;
+  border-radius: 999px;
+  background: #F7E8E4;
+  color: #803B35;
+  font: 700 10px/1.2 var(--text);
+  box-shadow: 0 2px 8px #39231b20;
+}
+.sammelkarte[data-rote="ja"] .kartenbild {
+  outline: 2px solid #B46A5B;
+  outline-offset: -2px;
+}
+.sammelkarte[data-rote="vorwarnung"] .rote-plakette {
+  background: #F3EADB;
+  color: #80652E;
+  border-color: #E5D6B6;
+}
+.rote-kartenpunkt {
+  fill: #A74F48;
+  stroke: #FFF8EE;
+  stroke-width: 3;
+  filter: drop-shadow(0 2px 3px #30231C66);
+}
+.rote-fundortliste { margin-top: 12px; }
+.rote-fundortliste li { display: grid; grid-template-columns: 20px 1fr auto; gap: 8px; align-items: center; }
+.rote-fundort-symbol { color: #A74F48; font-size: 15px; }
+.fundort-gps { margin-top: 14px; padding: 13px 15px; border: 1px solid var(--linie); border-radius: 14px; background: var(--papier); }
+.fundort-gps small { color: var(--dezent); }
