@@ -1,7 +1,7 @@
-const SHELL_CACHE = 'vogelbuch-shell-v18';
+const SHELL_CACHE = 'vogelbuch-shell-v19';
 const RUNTIME_CACHE = 'vogelbuch-runtime-v1';
 const IMAGE_CACHE = 'vogelbuch-images-v1';
-const SHELL = ['./','./index.html','./manifest.json','./album.css?v=28','./familie.css?v=5','./design.css?v=19','./album.js?v=45','./vogeldetektor.js?v=3','./vogelerkennung.js?v=13','./img/feder.svg','./img/app-icon.svg','./img/app-icon-192.png','./img/app-icon-512.png','./img/waldvogel.webp'];
+const SHELL = ['./','./index.html','./manifest.json','./album.css?v=28','./familie.css?v=5','./design.css?v=19','./album.js?v=46','./vogeldetektor.js?v=4','./vogelerkennung.js?v=14','./img/feder.svg','./img/app-icon.svg','./img/app-icon-192.png','./img/app-icon-512.png','./img/waldvogel.webp'];
 self.addEventListener('install', event => event.waitUntil((async () => {
   const cache = await caches.open(SHELL_CACHE);
   await cache.addAll(SHELL.map(path => new URL(path, self.registration.scope)));
