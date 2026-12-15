@@ -86,6 +86,11 @@ export async function ladeVogelerkennung(arten) {
       const werte = await bewerten(bild);
       werte.forEach((wert, index) => { mittel[index] += wert / bilder.length; });
     }
+    const besterVogelwert = Math.max(...mittel.filter((_, index) => index !== hintergrund));
+    if ((mittel[hintergrund] || 0) >= besterVogelwert) {
+      const p = Math.round((mittel[hintergrund] || 0) * 100);
+      return { art: '', p, leer: true, leerSicher: p >= 80 };
+    }
     const rang = Array.from(mittel, (wert, index) => {
       const modellname = namen[index];
       const taxon = normalisiere(modellname);
