@@ -52,6 +52,7 @@ assert.ok(recognition.includes('nrwPrior') && recognition.includes('NRW-Gartenpr
 assert.ok(recognition.includes('for(const y of startY)for(const x of startX)'), 'Das gesamte Bild inklusive Ecken muss geprüft werden');
 assert.ok(!recognition.includes('besteKat') && !recognition.includes('zuArt'), 'Unbekannte Arten dürfen nicht durch ähnliche Katalogarten ersetzt werden');
 assert.match(html, /ergebnis\.art=reiseArt/, 'Neue erkannte Arten müssen direkt ins Album übernommen werden');
+assert.match(html, /ergebnis\.modellname\|\|ergebnis\.vorschlag/, 'Unbekannte Arten behalten den Modellnamen für die deutsche Taxonomieauflösung');
 assert.match(html, /abstand<8/, 'Neue Arten benötigen einen ausreichenden Konfidenzabstand');
 assert.ok(recognition.includes('abstand: Math.round((top.gewichtet - zweitwert) * 100)'), 'Regional gewichteter Abstand muss in die Rangfolge einfließen');
 assert.ok(recognition.includes('besterVogelwert') && recognition.includes('mittel[hintergrund]'), 'Hintergrundklasse muss weiterhin sicher erkannt werden');
