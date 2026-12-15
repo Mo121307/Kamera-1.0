@@ -76,7 +76,7 @@ assert.ok(worker.includes('vogelbuch-shell-v11'));
 assert.match(html,/modusVogelhaus/,'Vogelhausmodus muss auswählbar sein');
 assert.match(html,/Vogelhausmodus pausiert möglicherweise/,'Hintergrundbetrieb muss ehrlich als eingeschränkt angezeigt werden');
 assert.ok(worker.includes('vogelerkennung.js?v=11'));
-assert.ok(worker.includes('album.js?v=43') && worker.includes('design.css?v=14'));
+assert.ok(worker.includes('album.js?v=43') && worker.includes('design.css?v=15'));
 assert.ok(worker.includes('vogelbuch-runtime-v1'));
 assert.ok(worker.includes('onnxruntime-web@1.20.1/dist/'));
 assert.ok(worker.includes('app-icon-512.png'));
