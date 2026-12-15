@@ -95,11 +95,12 @@ export async function ladeVogelerkennung(arten) {
     const p = Math.round(sicherheit * 100);
     if (top === hintergrund) return { art: '', p, leer: true, leerSicher: sicherheit >= 0.8 };
 
+    const rang = Array.from(mittel, (wert, index) => ({ index, wert })).filter(e => e.index !== hintergrund).sort((a, b) => b.wert - a.wert).slice(0, 3).map(e => ({ name: namen[e.index], punkte: Math.round(e.wert * 100) }));
     const name = namen[top];
     const taxon = normalisiere(name);
     const direkt = katalog.get(taxon) || katalog.get(taxon.split(' ').slice(0, 2).join(' '));
     const art = gelernt || (direkt && sicherheit >= 0.32 && sicherheit - zweitwert >= 0.08 ? direkt : '');
-    return { art, vorschlag: direkt || name, p, abstand: Math.round((sicherheit-zweitwert)*100), ausserhalb: !direkt, gelernt: !!gelernt };
+    return { art, vorschlag: direkt || name, p, abstand: Math.round((sicherheit-zweitwert)*100), alternativen: rang, ausserhalb: !direkt, gelernt: !!gelernt };
   };
 
   klassifizieren.lernen = async (blob, art, id) => {

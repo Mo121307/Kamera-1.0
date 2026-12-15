@@ -59,3 +59,12 @@ Alle 104 Vogelbilder liegen jetzt zusätzlich als WebP vor: Die Bilddaten sinken
 - Korrigierst du eine falsche Artzuordnung im Fotoarchiv, wird das bestätigte Beispiel lokal als Lernbeispiel gespeichert und bei späteren Erkennungen berücksichtigt.
 - **Wichtige Betriebsgrenze:** Eine Browser-Web-App kann auf iPhone/iPad oder Android nicht zuverlässig im Hintergrund dauerhaft Kamera und KI ausführen. Für einen Vogelhaus-Dauerbetrieb muss die Seite sichtbar geöffnet bleiben; Bildschirm-Wachhalten wird, sofern der Browser es erlaubt, angefordert. Für echten unbeaufsichtigten 24/7-Betrieb ist eine dauerhaft versorgte Kamera mit lokalem Rechner bzw. nativer Kamera-Software die zuverlässigere Architektur. Ein Browsermodus allein kann das Betriebssystem nicht am Pausieren oder Beenden hindern.
 - Wetter- und Lichtwechsel werden zunächst über den kontinuierlichen Autofokus sowie die automatische Belichtung der Kamera abgefangen. Die App bewertet zusätzlich Schärfe und speichert unsichere Artbestimmungen nicht ungeprüft als sichere Treffer.
+
+
+### Premium-Kamera, Artenwelt und NABU-Wissen
+- Die Kamera fordert bevorzugt einen 4K-Livestream an und nutzt – wenn vom Browser angeboten – die separate hochauflösende Fotoaufnahme. Originale bis 8192 Pixel Kantenlänge bleiben unangetastet.
+- Automatischer Zoom wird so begrenzt, dass ein Vogel am Bildrand nicht aus dem mittig zoomenden Kamerabild fällt. Das Sucherbild zeigt den vollständigen Kamerarahmen.
+- Serienbilder werden nach Schärfe und Belichtung bewertet; unscharfe Bilder werden weiterhin verworfen.
+- Der weltweite Artenfinder nutzt die iNaturalist-Taxonomie für die manuelle Ergänzung. Das lokale Bildmodell erkennt weiterhin nur seine trainierten Klassen; unbekannte oder unsichere Vorschläge werden nicht als sichere Bestimmung ausgegeben.
+- Artendetails können freie, korrekt attribuierte Fotos aus Wikimedia Commons anzeigen. NABU-Hilfen verlinken auf die Originalquellen zu Vogelporträts, Fütterung, Fensterschutz und Nistkästen.
+- Das Design wurde mit einem klaren, touchfreundlichen Premium-System überarbeitet. Physische Kameraleistung und iPhone-Hardware müssen weiterhin auf echten Geräten geprüft werden.

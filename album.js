@@ -862,6 +862,41 @@ const sammelbuch = (() => {
     }));
   }
 
+  const artfotoCache = new Map();
+  async function ladeArtfotos(wissenschaftlich, bereich) {
+    const key = String(wissenschaftlich || '').trim().toLowerCase();
+    if (!key) return;
+    bereich.replaceChildren(element('p', 'artfoto-laden', 'Freie Artfotos werden gesucht …'));
+    try {
+      let bilder = artfotoCache.get(key);
+      if (!bilder) {
+        const parameter = new URLSearchParams({ action:'query', generator:'search', gsrsearch:`filetype:bitmap "${wissenschaftlich}"`, gsrnamespace:'6', gsrlimit:'8', prop:'imageinfo', iiprop:'url|extmetadata', iiurlwidth:'900', format:'json', origin:'*' });
+        const antwort = await fetch(`https://commons.wikimedia.org/w/api.php?${parameter}`);
+        if (!antwort.ok) throw new Error('Bildsuche nicht verfügbar');
+        const daten = await antwort.json();
+        const text = wert => new DOMParser().parseFromString(String(wert || ''), 'text/html').body.textContent.trim();
+        bilder = Object.values(daten.query?.pages || {}).map(seite => {
+          const info = seite.imageinfo?.[0], meta = info?.extmetadata || {};
+          const lizenz = text(meta.LicenseShortName?.value);
+          if (!info?.mime?.startsWith('image/') || !/^(CC0|Public domain|CC BY(?:-SA)?)/i.test(lizenz)) return null;
+          return { url:info.thumburl || info.url, page:info.descriptionurl, titel:seite.title.replace(/^File:/,''), autor:text(meta.Artist?.value || meta.Credit?.value || 'Urheberangabe nicht verfügbar'), lizenz };
+        }).filter(bild => bild?.url && bild?.page).slice(0,4);
+        artfotoCache.set(key, bilder);
+      }
+      if (!bilder.length) { bereich.replaceChildren(element('p','artfoto-laden','Keine passenden frei lizenzierten Artfotos gefunden.')); return; }
+      const raster = element('div','artfoto-raster');
+      for (const foto of bilder) {
+        const link = element('a','artfoto-kachel');
+        link.href = foto.page; link.target = '_blank'; link.rel = 'noopener noreferrer';
+        const bild = element('img'); bild.src = foto.url; bild.alt = `${wissenschaftlich} · ${foto.titel}`; bild.loading = 'lazy'; bild.decoding = 'async';
+        link.append(bild,element('strong','',foto.autor || foto.titel),element('small','',foto.lizenz)); raster.append(link);
+      }
+      const kopf=element('div','artfoto-kopf');
+      kopf.append(element('h3','','Artfotos ansehen'),element('span','','Freie Bilder · Wikimedia Commons'));
+      bereich.replaceChildren(kopf,raster);
+    } catch { bereich.replaceChildren(element('p','artfoto-laden','Artfotos sind gerade offline. Deine eigenen Aufnahmen und das Sammelbuch funktionieren weiter.')); }
+  }
+
   function oeffneKarte({ art, id }, abschnitt) {
     const [name, wissenschaftlich, , groesse, merkmale, lebensraum, nahrung, tipp] = art;
     const eintrag = daten.get(name);
@@ -954,6 +989,9 @@ const sammelbuch = (() => {
       bildbereich.append(titelbildTaste, fotoinfo);
     }
     inhalt.append(bildbereich);
+    const artfotoBereich=element('section','artfoto-bereich');
+    void ladeArtfotos(wissenschaftlich,artfotoBereich);
+    inhalt.append(artfotoBereich);
     const postkarte = element('section', 'postkarte');
     postkarte.setAttribute('aria-label', `Feldpostkarte ${name}`);
     const postkarteDrehung = element('div', 'postkarte-drehung');

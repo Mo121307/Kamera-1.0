@@ -674,3 +674,57 @@ dialog .dialog-zu { position:sticky; top:0; z-index:2; margin-left:auto; }
 .betriebsmodus button small{font-size:.78rem;opacity:.76}
 .betriebsmodus-hinweis{margin:0 0 16px;font-size:.86rem;line-height:1.5;color:var(--text-mild,#647166)}
 @media(max-width:420px){.betriebsmodus{gap:7px}.betriebsmodus button{padding:11px 10px}}
+
+:root{--grund:#F3F6F5;--papier:#fff;--tinte:#14262D;--wald:#142D35;--moos:#3F8275;--dezent:#718087;--linie:#E2EAE7;--gold:#B8F0D0;--gold-dunkel:#286B58;--terracotta:#586BFF;--anzeige:Inter,"Helvetica Neue",Arial,sans-serif;--text:Inter,"Helvetica Neue",Arial,sans-serif}
+html,body{background:var(--grund);color:var(--tinte)}body{letter-spacing:-.012em}
+h1,h2,h3,.kartenfuss strong,.messwert strong{font-family:var(--text);letter-spacing:-.035em}
+.kopf{background:#ffffffed;border-color:#e4ece9;box-shadow:0 5px 24px #102d3510;backdrop-filter:blur(18px)}
+.marke>span{font-weight:750;letter-spacing:-.04em}.navigation a[aria-current],.navigation a:hover{background:#e8f4ef;color:#155a48}
+.titelbild{min-height:320px;border:0;border-radius:28px;background:radial-gradient(circle at 82% 18%,#4e8c7d80,transparent 34%),linear-gradient(128deg,#102b34 0%,#174b49 58%,#286c5a 100%);box-shadow:0 22px 54px #153d3b20;overflow:hidden}
+.titelbild:after{background:linear-gradient(90deg,#0d252fe8 0%,#0d252fb8 48%,transparent 100%)}
+.titelinhalt{position:relative;z-index:2;max-width:620px;color:#fff}.titelrubrik,.titelinhalt .rubrik{color:#a9e7ce}
+.titelinhalt h1{font-size:clamp(38px,6vw,66px);line-height:.98;font-weight:750;letter-spacing:-.065em}.titelinhalt h1 em{color:#a9e7ce;font-style:normal}
+.titelinhalt>p:not(.rubrik){max-width:440px;color:#e0eee9}.titelinhalt .taste.gold{background:#b8f0d0;color:#12382f;border:0;border-radius:14px;font-weight:750;box-shadow:0 8px 20px #061b182c}
+.fortschritt{padding:18px;border:1px solid #e6eeeb;border-radius:22px;background:#fff;box-shadow:0 12px 32px #1a3d3510}.fortschritt>div{min-width:0}
+.plakette{width:42px;height:42px;border-radius:14px;background:#e8f5ef;color:#246653}.messwert strong{font-size:20px;font-weight:750;color:#142d35}
+.sammlung{margin-top:42px}.abschnittskopf h2{font-size:clamp(28px,4vw,38px);font-weight:750;color:#142d35}
+.abschnittskopf .taste{border-radius:14px;min-height:46px;background:#142d35;color:#fff;border:0;font-weight:650}
+.ansichten{padding:4px;border:1px solid #e3ebe8;border-radius:14px;background:#eaf0ee}.ansichten button{border-radius:10px;min-height:38px}.ansichten button[aria-pressed=true]{background:#fff;color:#143a34;box-shadow:0 2px 8px #18352d16}
+.album-werkzeuge{gap:16px}.album-suche{min-height:50px;border:1px solid #e0e9e5;border-radius:15px;background:#fff;box-shadow:0 3px 12px #163a3010}.album-suche input{font-size:15px}
+.filterleiste{border:0;gap:20px}.filter-pill{font-weight:600}.filter-pill.aktiv::after{height:3px;background:#2c9b77}
+.sammelkarte{border:1px solid #e5ece9;border-radius:20px;background:#fff;box-shadow:0 7px 22px #193d3410;padding:10px}.sammelkarte::before{display:none}
+.sammelkarte:hover{border-color:#a7cfc0;box-shadow:0 13px 28px #193d3419;transform:translateY(-3px)}.sammelkarte.entdeckt{border-color:#b9d8cb;box-shadow:0 8px 22px #1c705014}
+.kartenkopf{color:#34715f}.kartenbild{border:0;border-radius:14px;background:#edf3f0}.kartenbild img:not(.artenillustration){border-radius:14px;padding:0}
+.kartenfuss strong{font-size:clamp(15px,2vw,19px);font-weight:720;color:#142d35}.kartenfuss small{font-size:11px;color:#7a888b}
+.kamerapanel{border:1px solid #e1eae6;border-radius:26px;background:#fff;box-shadow:0 14px 36px #193c3210}.revolut-kamerapanel{padding:16px;gap:18px}
+.kamera-intro h2{font-size:clamp(30px,4vw,40px);font-weight:760;letter-spacing:-.05em}.kamera-intro>p:last-child{color:#6e7c80}
+#sucher,#sucher.kamera-an{overflow:hidden;border:1px solid #263d42;border-radius:22px;background:#08161b;box-shadow:inset 0 0 0 1px #ffffff12}
+#sucher video,#sucher.kamera-an video{object-fit:contain;background:#08161b}.sucher-live{border:1px solid #ffffff20;border-radius:999px;background:#102d32d9;padding:7px 11px;backdrop-filter:blur(10px)}
+.kamera-visual-fuss{padding:14px 4px 4px}#status{font-size:14px;font-weight:650;color:#173c35}
+.kamera-aktionen button,.settings-detail button,.setting-buttonliste button{border:1px solid #e0e9e5;border-radius:14px;background:#f4f7f6;color:#183a35;font-size:13px;font-weight:650;transition:transform .16s ease,background .16s ease,box-shadow .16s ease}
+.kamera-aktionen #foto{background:#142d35;color:#fff;border-color:#142d35;box-shadow:0 7px 18px #142d3525}.kamera-aktionen #kamera{background:#e8f5ef;color:#1b614d;border-color:#d6eae0}.kamera-aktionen #los{background:#f2f5f4}
+.kamerasteuerung{padding:18px;border-radius:20px;background:#f7faf9}.settings-kopf h3{font-size:20px;font-weight:750}.settings-status{border-radius:999px;background:#e8f4ef;color:#276650;padding:7px 10px}
+.setting-eintrag,.settings-akkordeon{border-color:#e2ebe7;border-radius:16px;background:#fff}.settings-akkordeon summary{font-weight:650}.setting-toggle{border-radius:14px}.setting-toggle input:checked+.toggle-ui{background:#208a69}#zoomfeld button{border-radius:12px}
+.betriebsmodus{gap:10px}.betriebsmodus button{border:1px solid #e2ebe7;border-radius:17px;background:#fff;box-shadow:0 4px 14px #183d3410}.betriebsmodus button[aria-pressed=true]{border-color:#66ad91;background:#eaf6f0;box-shadow:inset 0 0 0 1px #66ad91}
+.betriebsmodus-hinweis{padding:12px 14px;border:1px solid #e3ebe7;border-radius:14px;background:#f8fbfa;color:#506268}
+.profilbereich{border:1px solid #e3ebe8;border-radius:22px;background:#fff;box-shadow:0 9px 26px #173a3010;padding:22px}.profilbereich-kopf h2{font-size:25px;font-weight:750;color:#142d35}
+.profil-einstellkarte,.hilfeeintrag{border-radius:16px}.hilfeeintrag{border:1px solid #e4ece8;background:#fbfdfc;padding:14px}
+.tabbar{border:1px solid #e2eae7;border-radius:24px;background:#ffffffed;box-shadow:0 12px 40px #173a3020;backdrop-filter:blur(18px)}
+.tabbar .tabbar-eintrag.aktiv{border-radius:14px;background:#eaf5f0;color:#1c624f}.tabbar-plus{border-radius:17px;background:#142d35;color:#fff;box-shadow:0 6px 16px #142d3533}
+button,.taste,a{-webkit-tap-highlight-color:transparent}button:active,.taste:active,.profil-einstellkarte:active,.nabu-linkraster a:active{transform:scale(.975)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #6884ff;outline-offset:3px}
+.artenwelt-suche{display:grid;gap:10px;margin:18px 0 24px;padding:18px;border:1px solid #e1eae6;border-radius:22px;background:linear-gradient(145deg,#fff,#f2f8f5);box-shadow:0 8px 22px #183d3410}
+.artenwelt-suche h3{margin:2px 0;font-size:21px;font-weight:750;letter-spacing:-.04em}.artenwelt-suche p:not(.rubrik){margin:0;color:#6b7b7c;font-size:13px}
+.artenwelt-suche label{font-size:12px;font-weight:700;color:#34564c}.artenwelt-suche input{width:100%;min-height:48px;padding:12px 14px;border:1px solid #dfe9e4;border-radius:14px;background:#fff;font:inherit}
+.artenwelt-ergebnisse{display:grid;gap:8px}.artenwelt-treffer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 12px;border:1px solid #e5ede9;border-radius:14px;background:#fff}
+.artenwelt-treffer>div{display:grid;gap:3px;min-width:0}.artenwelt-treffer strong{font-size:14px}.artenwelt-treffer small{color:#77858a;font-size:11px;overflow-wrap:anywhere}
+.artenwelt-treffer button{flex:0 0 auto;min-height:40px;padding:8px 12px;border:0;border-radius:12px;background:#e7f4ed;color:#1c624f;font-weight:700;font-size:12px}.artenwelt-treffer button:disabled{background:#f1f4f2;color:#7a8984}
+.nabu-linkraster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.nabu-linkraster a{display:grid;align-content:start;gap:7px;min-height:132px;padding:15px;border:1px solid #e4ece8;border-radius:17px;background:#fbfdfc;color:#17352f;text-decoration:none;transition:transform .16s ease,box-shadow .16s ease}
+.nabu-linkraster a:hover{transform:translateY(-2px);box-shadow:0 8px 20px #173a3010}.nabu-linkraster a>span{font-size:21px}.nabu-linkraster strong{font-size:14px}.nabu-linkraster small{font-size:11px;line-height:1.45;color:#728187}
+.artfoto-bereich{display:grid;gap:12px;margin:18px 0;padding:17px;border:1px solid #e3ebe7;border-radius:20px;background:#f7faf8}.artfoto-kopf{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.artfoto-kopf h3{margin:0;font-size:18px;font-weight:750}.artfoto-kopf span,.artfoto-laden{font-size:11px;color:#728187}.artfoto-raster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.artfoto-kachel{display:grid;gap:5px;min-width:0;padding:7px;border:1px solid #e2eae6;border-radius:14px;background:#fff;color:#203a34;text-decoration:none}
+.artfoto-kachel img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:9px;background:#e8efeb}.artfoto-kachel strong{font-size:10px;line-height:1.35;overflow-wrap:anywhere}.artfoto-kachel small{font-size:10px;color:#60746c}
+.autozoom-toggle{margin-top:10px;padding:10px 12px;border:1px solid #e3ebe7;border-radius:14px;background:#f8fbf9}
+@media(max-width:620px){.rahmen{width:calc(100% - 24px)}.titelbild{min-height:300px;border-radius:23px}.fortschritt{border-radius:18px;padding:14px}.sammelkarte{border-radius:17px;padding:8px}.kamerapanel{border-radius:22px}.revolut-kamerapanel{padding:9px}#sucher,#sucher.kamera-an{aspect-ratio:4/3}#sucher video,#sucher.kamera-an video{object-fit:contain}.kamera-aktionen button{min-height:54px;border-radius:15px}.profilbereich{padding:16px;border-radius:19px}.nabu-linkraster{grid-template-columns:1fr}.nabu-linkraster a{min-height:0}.artenwelt-suche{padding:14px;border-radius:18px}.artenwelt-treffer{align-items:flex-start;flex-direction:column}.artenwelt-treffer button{width:100%}.artfoto-kopf{align-items:flex-start;flex-direction:column}}
+@media(prefers-reduced-motion:reduce){button:active,.taste:active{transform:none}}

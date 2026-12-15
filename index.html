@@ -12,7 +12,7 @@
 <meta property="og:description" content="Entdecke Gartenvögel, halte schöne Aufnahmen fest und sammle deine Beobachtungen im eigenen Vogelbuch.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Vogelbuch">
-<meta name="theme-color" content="#1F3A2E">
+<meta name="theme-color" content="#142D35">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="./manifest.json">
@@ -20,10 +20,10 @@
 <link rel="icon" href="./img/feder.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./album.css?v=28">
 <link rel="stylesheet" href="./familie.css?v=5">
-<link rel="stylesheet" href="./design.css?v=13">
+<link rel="stylesheet" href="./design.css?v=14">
 </head>
 <body>
 <svg class="symbole" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
@@ -101,6 +101,12 @@
         <button class="filter-pill" type="button" data-album-filter="Wald" aria-pressed="false">Wald</button>
       </div>
     </div>
+    <section class="artenwelt-suche" aria-labelledby="artenweltTitel">
+      <div><p class="rubrik">Weltweite Arten</p><h3 id="artenweltTitel">Noch einen Vogel entdecken?</h3><p>Suche nach Arten weltweit und ergänze dein Sammelbuch. Die automatische Bilderkennung bleibt auf die Klassen ihres lokalen Modells begrenzt.</p></div>
+      <label for="artenweltEingabe">Art oder wissenschaftlichen Namen suchen</label>
+      <input id="artenweltEingabe" type="search" placeholder="z. B. Eisvogel oder Alcedo atthis" autocomplete="off">
+      <div id="artenweltErgebnisse" class="artenwelt-ergebnisse" aria-live="polite" hidden></div>
+    </section>
     <p id="neu" class="meldung" role="status"></p>
     <div id="sammelbuch" class="buch">
       <div class="buchleiste">
@@ -166,7 +172,8 @@
           <div class="setting-inhalt">
             <label for="fokusmodus">Fokus</label>
             <select id="fokusmodus"><option value="vogel">Automatisch am Vogel</option><option value="tippen">Fokuspunkt durch Tippen setzen</option></select>
-            <p id="fokushinweis" class="kameratipp" role="status">Tippe auf das Livebild, um den Fokuspunkt zu setzen. Die automatische Vogelerkennung bleibt aktiv.</p>
+            <p id="fokushinweis" class="kameratipp" role="status">Der Fokus folgt dem Vogel automatisch. Bei Bedarf kannst du einen Punkt im Sucher antippen.</p>
+            <label class="setting-toggle autozoom-toggle"><span><strong>Automatisch auf den Vogel zoomen</strong><small>Nur so weit, dass der Vogel vollständig im Bild bleibt</small></span><input type="checkbox" id="autoZoom" checked><span class="toggle-ui" aria-hidden="true"></span></label>
             <p class="kameraqualitaet">Für klare Bilder: Linse sauber halten, Kamera fest montieren und den Futterplatz gut beleuchten.</p>
             <div class="reihe" id="zoomfeld" hidden></div>
           </div>
@@ -262,6 +269,19 @@
       <ul class="fundortliste" id="fundortliste"></ul>
       <p class="datenschutz-hinweis">Ein Standort wird nur gespeichert, wenn du ihn beim Eintragen hinzufügst. Die Position wird grob gerundet und nicht an einen Kartendienst gesendet.</p>
     </section>
+    <section class="profilbereich nabu-wissen" aria-labelledby="nabuTitel">
+      <div class="profilbereich-kopf"><div><p class="rubrik">Wissen & Vogelschutz</p><h2 id="nabuTitel">Gute Hilfe für Gartenvögel</h2><p>Verlässliche NABU-Tipps zum Bestimmen, Füttern und Schützen – direkt aus den Originalquellen.</p></div></div>
+      <div class="nabu-linkraster">
+        <a href="https://www.nabu.de/natur-und-artenwissen/voegel/vogelportraets" target="_blank" rel="noopener noreferrer"><span>🪶</span><strong>314 Vogelporträts</strong><small>Aussehen, Lebensraum, Zugverhalten und Gefährdung vergleichen.</small></a>
+        <a href="https://www.nabu.de/natur-und-artenwissen/voegel/vogelportraets/unsere-haeufigsten-gartenvoegel-im-portraet" target="_blank" rel="noopener noreferrer"><span>🌿</span><strong>40 Gartenvögel</strong><small>Die häufigsten Gäste mit Fotos und Vogelstimmen kennenlernen.</small></a>
+        <a href="https://www.nabu.de/aktiv-werden/tieren-helfen/tipps-zur-vogelfuetterung" target="_blank" rel="noopener noreferrer"><span>🥣</span><strong>Richtig füttern</strong><small>Saison, Futterarten, Hygiene und sichere Futterspender.</small></a>
+        <a href="https://www.nabu.de/aktiv-werden/tieren-helfen/so-machst-du-glasscheiben-vogelsicher" target="_blank" rel="noopener noreferrer"><span>🪟</span><strong>Fenster vogelsicher</strong><small>Spiegelungen und transparente Glasflächen entschärfen.</small></a>
+        <a href="https://www.nabu.de/aktiv-werden/tieren-helfen/nistkaesten-selber-bauen" target="_blank" rel="noopener noreferrer"><span>🏡</span><strong>Nistkästen</strong><small>Standort, Ausrichtung, Abstand und sichere Montage.</small></a>
+        <a href="https://www.nabu.de/aktiv-werden/tieren-helfen/nistkaesten-bauen/tipps-fuer-die-nistkasten-reinigung" target="_blank" rel="noopener noreferrer"><span>🧹</span><strong>Nistkasten pflegen</strong><small>Richtiger Zeitpunkt und schonende Reinigung.</small></a>
+        <a href="https://www.nabu.de/natur-erleben/nabu-apps/nabu-app-vogelwelt" target="_blank" rel="noopener noreferrer"><span>📚</span><strong>NABU Vogelwelt</strong><small>Bestimmungstafeln, viele Artfotos, Verwechslungen und Vergleiche.</small></a>
+      </div>
+      <p class="datenschutz-hinweis">Die Links führen zu NABU-Originalseiten. NABU-Inhalte und Fotos werden nicht kopiert oder als eigene Inhalte ausgegeben.</p>
+    </section>
     <section class="profilbereich profil-einstellungen" aria-labelledby="einstellungenTitel">
       <div class="profilbereich-kopf"><div><p class="rubrik">Alles an einem Ort</p><h2 id="einstellungenTitel">Einstellungen & Hilfe</h2><p>Mach das Vogelbuch passend für dich und deine Familie.</p></div></div>
       <div class="profil-kurzwege">
@@ -274,7 +294,7 @@
         <details class="hilfeeintrag"><summary><span aria-hidden="true">🧰</span><span><strong>Sicherung & Gerätewechsel</strong><small>Fotos und Beobachtungen mitnehmen</small></span></summary><p>Die Sicherung enthält deine Einstellungen, Beobachtungen, Notizen, Lerndaten und Archivfotos. Speichere sie regelmäßig an einem sicheren Ort. Auf dem neuen Gerät kannst du sie hier wieder laden; vorhandene Einträge werden ergänzt.</p><div class="reihe"><button class="haupt" id="raus" type="button">Sicherung speichern</button><label class="taste" for="rein">Sicherung laden</label><input id="rein" type="file" accept="application/json,.json" hidden></div><p id="sicherungsstand" role="status"></p></details>
         <details class="hilfeeintrag"><summary><span aria-hidden="true">📶</span><span><strong>Die Kamera startet nicht?</strong><small>Die häufigsten Lösungen</small></span></summary><ul><li>Öffne das Vogelbuch über die GitHub-Pages-Adresse mit „https“.</li><li>Erlaube den Kamerazugriff in den Einstellungen deines Browsers.</li><li>Lass die Seite geöffnet, während die Kamera beobachtet.</li><li>Bei wenig Licht helfen eine feste Halterung und eine helle Futterstelle.</li></ul></details>
         <details class="hilfeeintrag"><summary><span aria-hidden="true">🔎</span><span><strong>Wie funktioniert die Bestimmung?</strong><small>Tipps für gute Erkennung</small></span></summary><p>Gib dem Modell beim ersten Start einen Moment zum Laden. Eine ruhige Kamera, genügend Licht und ein gut sichtbarer Vogel helfen. Prüfe unsichere Vorschläge im Archiv und korrigiere sie dort – so bleibt deine Sammlung verlässlich.</p></details>
-        <details class="hilfeeintrag"><summary><span aria-hidden="true">🪶</span><span><strong>Was füttere ich am besten?</strong><small>Gut für Vögel und den Garten</small></span></summary><p>Passendes Körner- und Fettfutter, frisches Wasser und heimische Sträucher helfen vielen Gartenvögeln. Bitte kein Brot und keine gesalzenen Speisen anbieten. Reinige Futterstelle und Wasserschale regelmäßig.</p></details>
+        <details class="hilfeeintrag"><summary><span aria-hidden="true">🪶</span><span><strong>Was füttere ich am besten?</strong><small>Gut für Vögel und den Garten</small></span></summary><p>Winterfütterung ist laut NABU vor allem von November bis Februar bei Frost und Schnee sinnvoll. Sommerfütterung ist umstritten und braucht besondere Sorgfalt: Von April bis Juli kein Fettfutter und keine großen, fettreichen Samen anbieten. Futter- und Wasserstellen regelmäßig reinigen. Bei kranken oder toten Vögeln die Fütterung sofort einstellen und erst im nächsten Winter wieder aufnehmen.</p><a href="https://www.nabu.de/aktiv-werden/tieren-helfen/tipps-zur-vogelfuetterung" target="_blank" rel="noopener noreferrer">NABU-Fütterungstipps lesen ↗</a></details>
       </div>
       <p class="datenschutz-hinweis">Deine Fotos, Notizen und Beobachtungen bleiben in diesem Browser. Für ein anderes Gerät brauchst du eine Sicherung.</p>
     </section>
@@ -334,7 +354,7 @@
   <p class="rubrik"><span></span> Meilensteine</p><h2 id="abzeichentitel">Deine Abzeichen</h2>
   <ul id="abzeichen"></ul>
 </dialog>
-<script src="./album.js?v=42"></script>
+<script src="./album.js?v=43"></script>
 <script src="./vogeldetektor.js?v=3"></script>
 <script>
 const $=s=>document.querySelector(s);
@@ -344,15 +364,16 @@ const MIN_SCHAERFE=18;
 let vogelModell=null,vogelModellLade=null,besuch=null,letzteVogelSichtung=0,vogelTreffer=0,letzteVogelKonfidenz=0,letzteTrefferZeit=0,letzteArtenProbe=0,artenProbeLaeuft=false;
 let dbBereitAufloesen;const dbBereit=new Promise(resolve=>dbBereitAufloesen=resolve);
 async function speichereFoto(id,blob){await dbBereit;if(!db)throw new Error('Der Fotospeicher ist nicht verfügbar');return new Promise((ok,nein)=>{let tx;try{tx=db.transaction('f','readwrite');tx.objectStore('f').put(blob,id)}catch(e){nein(e);return}tx.oncomplete=()=>ok(true);tx.onerror=tx.onabort=()=>nein(tx.error||new Error('Speichern fehlgeschlagen'))})}
-async function fotoKomprimieren(blob,maxKante=5120,qualität=.95){
+async function fotoKomprimieren(blob,maxKante=8192,qualität=.98){
   if(!blob.type.startsWith('image/'))return blob;
   let bild;
   try{bild=await createImageBitmap(blob)}catch{return blob}
   try{
-    if(Math.max(bild.width,bild.height)<=maxKante&&blob.size<8000000&&(blob.type==='image/jpeg'||blob.type==='image/webp'))return blob;
+    if(Math.max(bild.width,bild.height)<=maxKante&&/image\/(?:jpeg|webp|png)/i.test(blob.type))return blob;
     const faktor=Math.min(1,maxKante/Math.max(bild.width,bild.height)),canvas=document.createElement('canvas');
     canvas.width=Math.round(bild.width*faktor);canvas.height=Math.round(bild.height*faktor);
-    canvas.getContext('2d').drawImage(bild,0,0,canvas.width,canvas.height);
+    const context=canvas.getContext('2d');if(!context)throw new Error('Bildverarbeitung nicht verfügbar');
+    context.drawImage(bild,0,0,canvas.width,canvas.height);
     const kleiner=await new Promise((ok,nein)=>canvas.toBlob(b=>b?ok(b):nein(new Error('Foto konnte nicht verkleinert werden')),'image/jpeg',qualität));
     canvas.width=canvas.height=0;return kleiner.size<blob.size?kleiner:blob;
   }finally{bild.close()}
@@ -382,10 +403,10 @@ function fingerMerken(name,hash){
 video.onresize=()=>{vorher=null};
 
 let stand={};try{stand=JSON.parse(localStorage.getItem('vk'))||{}}catch(e){}
-if(stand.stromsparmodus)$('#stromsparmodus').checked=true;
+if(stand.stromsparmodus)$('#stromsparmodus').checked=true;if(typeof stand.autoZoom==='boolean')$('#autoZoom').checked=stand.autoZoom;
 if(stand.empf)$('#empf').value=stand.empf;$('#serienfotos').checked=false;if(typeof stand.serienfotos==='boolean')$('#serienfotos').checked=stand.serienfotos;if(stand.fotoAnzahl)$('#fotoAnzahl').value=stand.fotoAnzahl;if(stand.sonnenmodus&&stand.sonnenOrt)$('#sonnenmodus').checked=true;if([3,5,8,12].includes(+stand.fotoAbstand))$('#fotoAbstand').value=stand.fotoAbstand;
 if([5,10,15,30].includes(+stand.pause))$('#pause').value=stand.pause;
-const merken=()=>{try{localStorage.setItem('vk',JSON.stringify({empf:$('#empf').value,serienfotos:$('#serienfotos').checked,stromsparmodus:$('#stromsparmodus').checked,fotoAnzahl:$('#fotoAnzahl').value,fotoAbstand:$('#fotoAbstand').value,pause:$('#pause').value,zoom:stand.zoom,belichtung:$('#belichtung').value,sonnenmodus:$('#sonnenmodus').checked,sonnenOrt:stand.sonnenOrt||null,futterBereich:stand.futterBereich||null,futterReferenz:stand.futterReferenz||null,futterWarnung:!!stand.futterWarnung,betriebsmodus}))}catch(e){}};
+const merken=()=>{try{localStorage.setItem('vk',JSON.stringify({empf:$('#empf').value,serienfotos:$('#serienfotos').checked,stromsparmodus:$('#stromsparmodus').checked,fotoAnzahl:$('#fotoAnzahl').value,fotoAbstand:$('#fotoAbstand').value,pause:$('#pause').value,zoom:stand.zoom,autoZoom:$('#autoZoom').checked,belichtung:$('#belichtung').value,sonnenmodus:$('#sonnenmodus').checked,sonnenOrt:stand.sonnenOrt||null,futterBereich:stand.futterBereich||null,futterReferenz:stand.futterReferenz||null,futterWarnung:!!stand.futterWarnung,betriebsmodus}))}catch(e){}};
 let betriebsmodus=stand.betriebsmodus==='vogelhaus'?'vogelhaus':'unterwegs';
 function aktualisiereBetriebsmodus(){
   const haus=betriebsmodus==='vogelhaus';
@@ -459,7 +480,7 @@ async function starteKamera(){
   try{
     video.srcObject?.getTracks().forEach(t=>t.stop());
     if(!navigator.mediaDevices?.getUserMedia)throw new Error('Kamera-API nicht verfügbar');
-    video.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:2560,max:3840},height:{ideal:1440,max:2160},frameRate:{ideal:24,max:30}},audio:false});
+    video.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:3840,max:4096},height:{ideal:2160,max:2160},frameRate:{ideal:30,max:30},resizeMode:{ideal:'none'}},audio:false});
     await video.play();$('#sucher').classList.add('kamera-an');vorher=null;
     const spur=video.srcObject.getVideoTracks()[0];
     fotoaufnahme=null;fotoAufloesung=null;
@@ -477,8 +498,9 @@ async function starteKamera(){
     if(k){const feld=$('#zoomfeld');feld.textContent='';feld.hidden=false;
       for(const f of [1,2,3,5].filter(f=>f<=k.max)){
         const b=document.createElement('button');b.textContent=f+'× Zoom';
-        b.onclick=()=>{stand.zoom=f;vorher=null;spur.applyConstraints({advanced:[{zoom:f}]}).catch(()=>{});for(const x of feld.children)x.className=x===b?'haupt':'';merken()};
-        feld.append(b);if(f===(+stand.zoom||1))b.onclick()}}
+        b.onclick=()=>{$('#autoZoom').checked=false;stand.zoom=f;vorher=null;spur.applyConstraints({advanced:[{zoom:f}]}).catch(()=>{});for(const x of feld.children)x.className=x===b?'haupt':'';merken()};
+        feld.append(b);if(!$('#autoZoom').checked&&f===(+stand.zoom||1))b.onclick()}}
+    $('#autoZoom').onchange=()=>{if($('#autoZoom').checked){stand.zoom=k?.min||1;vorher=null;if(k)spur.applyConstraints({advanced:[{zoom:k.min}]}).catch(()=>{});for(const x of $('#zoomfeld').children)x.className=''}merken()};
     $('#los').disabled=false;$('#foto').disabled=false;$('#los').textContent=$('#betaErkennung').checked?'Überwachung starten':'Live-Erkennung starten (Beta)';$('#kamera').textContent='Kamera ausschalten';$('#kamera').disabled=false;
     const einstellung=spur.getSettings?.()||{},bildbreite=fotoAufloesung?.imageWidth?.max||einstellung.width,bildhoehe=fotoAufloesung?.imageHeight?.max||einstellung.height;
     const bildmass=bildbreite&&bildhoehe?' · '+bildbreite+' × '+bildhoehe:'';
@@ -688,13 +710,16 @@ $('#fokusmodus').addEventListener('change',()=>{
   $('#fokushinweis').textContent=$('#fokusmodus').value==='tippen'?'Tippe auf das Livebild, um den Fokuspunkt zu setzen.':'Der Fokus folgt automatisch dem erkannten Vogel.';
 });
 async function optimiereZoom(feld){
-  const spur=video.srcObject?.getVideoTracks?.()[0],jetzt=Date.now();if(!spur||jetzt-letzteZoomAnpassung<1500)return;
+  const spur=video.srcObject?.getVideoTracks?.()[0],jetzt=Date.now();if(!spur||jetzt-letzteZoomAnpassung<1500||!$('#autoZoom').checked)return;
   const k=spur.getCapabilities?.().zoom;if(!k||!Number.isFinite(k.max)||k.max<=k.min)return;
-  const cx=feld.x+feld.w/2,cy=feld.y+feld.h/2;
-  if(Math.abs(cx-.5)>.22||Math.abs(cy-.5)>.22)return;
-  const aktuell=spur.getSettings?.().zoom||stand.zoom||k.min||1,ratio=Math.min(.55/Math.max(feld.w,.02),.48/Math.max(feld.h,.02));
-  const ziel=Math.max(k.min,Math.min(k.max,aktuell*Math.max(.75,Math.min(1.35,ratio))));
-  if(Math.abs(ziel-aktuell)<(k.step||.1))return;
+  const cx=feld.x+feld.w/2,cy=feld.y+feld.h/2,rand=.07;
+  // Browser-Zoom bleibt mittig: nur so weit zoomen, dass auch Randvögel im Sucher bleiben.
+  const sicherX=(.5-rand)/(Math.abs(cx-.5)+feld.w/2),sicherY=(.5-rand)/(Math.abs(cy-.5)+feld.h/2);
+  const sicher=Math.max(1,Math.min(sicherX,sicherY));
+  const aktuell=spur.getSettings?.().zoom||k.min||1;
+  const motiv=Math.min(.55/Math.max(feld.w,.02),.48/Math.max(feld.h,.02),1.35,sicher);
+  const ziel=Math.max(k.min,Math.min(k.max,aktuell*motiv));
+  if(ziel-aktuell<(k.step||.1))return;
   letzteZoomAnpassung=jetzt;
   try{await spur.applyConstraints({advanced:[{zoom:ziel}]});stand.zoom=ziel;merken()}catch{}
 }
@@ -796,23 +821,24 @@ async function pruefeLiveVogel(){
       letzteVogelSichtung=Date.now();letzteVogelKonfidenz=vogel.score||0;
       vogelTreffer=Date.now()-letzteTrefferZeit<5000?Math.min(3,vogelTreffer+1):1;letzteTrefferZeit=Date.now();
       if(vogel.score>=.5||vogelTreffer>=2){
-        rahmen.style.left=(video.offsetLeft+box.x*video.clientWidth)+'px';
-        rahmen.style.top=(video.offsetTop+box.y*video.clientHeight)+'px';
-        rahmen.style.width=(box.w*video.clientWidth)+'px';
-        rahmen.style.height=(box.h*video.clientHeight)+'px';
+        const skala=Math.min(video.clientWidth/video.videoWidth,video.clientHeight/video.videoHeight),sichtBreite=video.videoWidth*skala,sichtHoehe=video.videoHeight*skala,randX=(video.clientWidth-sichtBreite)/2,randY=(video.clientHeight-sichtHoehe)/2;
+        rahmen.style.left=(video.offsetLeft+randX+box.x*sichtBreite)+'px';
+        rahmen.style.top=(video.offsetTop+randY+box.y*sichtHoehe)+'px';
+        rahmen.style.width=(box.w*sichtBreite)+'px';
+        rahmen.style.height=(box.h*sichtHoehe)+'px';
         const flaeche=box.w*box.h,seiten=box.w/Math.max(box.h,.001),groesseGut=box.w>=.035&&box.h>=.035&&flaeche>=.002&&flaeche<=(vogel.artenFallback?1:.82)&&seiten>=.18&&seiten<=5&&vogelImZielbereich(box);
         if(!groesseGut){vogelTreffer=0;letzteVogelKonfidenz=0;rahmen.hidden=true;anzeige.hidden=true;}
         else{
           rahmen.hidden=false;anzeige.hidden=false;
           // Bewegung wird gemeldet; scharfe Bildqualität entscheidet weiterhin über das Speichern.
-          fokussiereVogel(box);if(!vogel.artenFallback)optimiereZoom(box);optimiereBelichtung(box);
+          fokussiereVogel(box);if(!vogel.artenFallback&&$('#autoZoom').checked)optimiereZoom(box);optimiereBelichtung(box);
           if(!besuch)starteBesuch();
         }
       }else{vogelTreffer=0;rahmen.hidden=true;anzeige.hidden=true;}
       aktualisiereFotoTaste();
     }else{
       if(Date.now()-letzteTrefferZeit>5000){vogelTreffer=0;letzteVogelKonfidenz=0;}
-      if(Date.now()-letzteVogelSichtung>2600)box=null;
+      if(Date.now()-letzteVogelSichtung>2600){box=null;if($('#autoZoom').checked&&Date.now()-letzteZoomAnpassung>3500){const spur=video.srcObject?.getVideoTracks?.()[0],zoom=spur?.getCapabilities?.().zoom;if(zoom&&Number(stand.zoom)>zoom.min+(zoom.step||.1)){spur.applyConstraints({advanced:[{zoom:zoom.min}]}).then(()=>{stand.zoom=zoom.min;merken()}).catch(()=>{})}}}
       anzeige.hidden=true;rahmen.hidden=true;aktualisiereFotoTaste();
     }
   }catch(e){
@@ -853,10 +879,10 @@ async function nehmeBesuchsbild(){
     }
     for(const frame of burst){
       if(besuch!==sitzung)break;
-      const schaerfe=await schaerfeFoto(frame.blob,frame.feld);
+      const qualitaet=await bewerteFoto(frame.blob,frame.feld),schaerfe=qualitaet.schaerfe;
       if(schaerfe<MIN_SCHAERFE)continue;
       const kiBlob=await fotoAusschnitt(frame.blob,frame.feld).catch(()=>null);
-      sitzung.serie.push({...frame,schaerfe,kiBlob});
+      sitzung.serie.push({...frame,...qualitaet,kiBlob});
       scharfeNeue++;
       aktualisiereBesuchFortschritt();
     }
@@ -888,19 +914,23 @@ function videokoordinaten(W,H){
   if(fotoFormat>videoFormat){const sx=videoFormat/fotoFormat;return{ox:(1-sx)/2,oy:0,sx,sy:1}}
   return{ox:0,oy:0,sx:1,sy:1};
 }
-async function schaerfeFoto(blob,feld){
+async function bewerteFoto(blob,feld){
   try{
     const bitmap=await createImageBitmap(blob),canvas=document.createElement('canvas');canvas.width=320;canvas.height=240;
     const map=videokoordinaten(bitmap.width,bitmap.height);
     let sx=(map.ox+z.x*map.sx)*bitmap.width,sy=(map.oy+z.y*map.sy)*bitmap.height,sw=z.w*map.sx*bitmap.width,sh=z.h*map.sy*bitmap.height;
     if(feld){let w=Math.max(feld.w*z.w*map.sx*bitmap.width*1.8,feld.h*z.h*map.sy*bitmap.height*2.4,Math.min(800,bitmap.width));w=Math.min(w,bitmap.width,bitmap.height*4/3);const h=w*3/4;sx=Math.min(bitmap.width-w,Math.max(0,(map.ox+(z.x+feld.x*z.w)*map.sx)*bitmap.width-w/2));sy=Math.min(bitmap.height-h,Math.max(0,(map.oy+(z.y+feld.y*z.h)*map.sy)*bitmap.height-h/2));sw=w;sh=h}
     const context=canvas.getContext('2d',{willReadFrequently:true});context.drawImage(bitmap,sx,sy,sw,sh,0,0,320,240);bitmap.close();
-    const pixels=context.getImageData(0,0,320,240).data,gray=new Float32Array(320*240);
-    for(let i=0;i<gray.length;i++)gray[i]=(pixels[4*i]+2*pixels[4*i+1]+pixels[4*i+2])/4;
+    const pixels=context.getImageData(0,0,320,240).data,gray=new Float32Array(320*240);let hell=0,clipping=0;
+    for(let i=0;i<gray.length;i++){const wert=(pixels[4*i]+2*pixels[4*i+1]+pixels[4*i+2])/4;gray[i]=wert;hell+=wert;if(wert<8||wert>247)clipping++}
     let score=0;for(let y=1;y<239;y++)for(let x=1;x<319;x++){const i=y*320+x,l=4*gray[i]-gray[i-1]-gray[i+1]-gray[i-320]-gray[i+320];score+=l*l}
-    canvas.width=canvas.height=0;return score/(320*240);
-  }catch{return schaerfe()}
+    const schaerfe=score/(320*240),mittel=hell/gray.length,ueberbelichtet=clipping/gray.length;
+    const schaerfePunkte=Math.max(0,Math.min(100,Math.sqrt(schaerfe)/Math.sqrt(90)*100));
+    const belichtung=Math.max(0,Math.min(100,100-Math.abs(mittel-122)*.55-ueberbelichtet*180));
+    return{schaerfe,belichtung,qualitaet:Math.round(schaerfePunkte*.72+belichtung*.28)};
+  }catch{return{schaerfe:0,belichtung:0,qualitaet:0}}
 }
+async function schaerfeFoto(blob,feld){return (await bewerteFoto(blob,feld)).schaerfe;}
 async function fotoAusschnitt(blob,feld){
   const quelle=await createImageBitmap(blob),W=quelle.width,H=quelle.height;
   const map=videokoordinaten(W,H);
@@ -927,14 +957,14 @@ async function knipsen(bewegung,manuell=false){
   belegt=true;aktualisiereFotoTaste();
   try{
     const original=await kameraFoto(),feld=!manuell&&box?{...box}:{x:0,y:0,w:1,h:1};
-    const schaerfe=await schaerfeFoto(original,manuell?null:feld).catch(()=>null);
+    const qualitaet=await bewerteFoto(original,manuell?null:feld),schaerfe=qualitaet.schaerfe;
     const ausschnitt=await fotoAusschnitt(original,feld).catch(()=>null),gespeichert=await fotoKomprimieren(original);
     let id=Date.now();while(meta[id]||fotos.has(id))id++;
     await speichereFoto(id,gespeichert);zeige(id,gespeichert);
     speichern();album();
     status('Foto gespeichert. Die Vogelart wird jetzt bestimmt …');
     const ergebnis=await erkennen(id,[!manuell&&ausschnitt?ausschnitt:original]);
-    if(Number.isFinite(schaerfe)){meta[id]={...meta[id],schaerfe:Math.round(schaerfe)};speichern();album()}
+    if(Number.isFinite(schaerfe)){meta[id]={...meta[id],schaerfe:Math.round(schaerfe),belichtung:Math.round(qualitaet.belichtung),qualitaet:qualitaet.qualitaet};speichern();album()}
     if(schaerfe!==null&&schaerfe<MIN_SCHAERFE)status('Foto gespeichert, wirkt aber etwas unscharf. Halte das Handy ruhiger, tippe auf den Vogel zum Fokussieren und fotografiere bei mehr Licht.');
     else if(ergebnis?.art)status('Erkannt: '+ergebnis.art+'. Das Foto liegt in deinem Album.');
     else if(ergebnis?.vorschlag)status('Möglicher Vogel: '+ergebnis.vorschlag+'. Bitte prüfe den Vorschlag im Foto.');
@@ -948,7 +978,7 @@ async function finalisiereBesuch(){
   if(!sitzung)return;
   if(sitzung.aufnahmeLaeuft){sitzung.beenden=true;return}
   besuch=null;$('#vogelLive').hidden=true;$('#vogelRahmen').hidden=true;$('#besuchFortschritt').hidden=true;
-  const serie=sitzung.serie.filter(aufnahme=>aufnahme.schaerfe>=MIN_SCHAERFE).sort((a,b)=>b.schaerfe-a.schaerfe);
+  const serie=sitzung.serie.filter(aufnahme=>aufnahme.schaerfe>=MIN_SCHAERFE).sort((a,b)=>(b.qualitaet??b.schaerfe)-(a.qualitaet??a.schaerfe));
   if(!serie.length){status('Besuch beendet. Alle Bilder waren zu unscharf und wurden verworfen.');return}
   status('Besuch beendet. Die besten Momente werden geprüft …');
   let ergebnis=null;
@@ -1311,13 +1341,14 @@ function aktualisiereArtenAuswahl(){
   const vorhanden=new Set([...auswahl.options].map(option=>option.value));
   for(const [name] of ARTEN)if(!vorhanden.has(name))auswahl.add(new Option(name,name));
 }
-async function ergaenzeReiseArt(wissenschaftlich,sicherheit=0,abstand=0){
+async function ergaenzeReiseArt(wissenschaftlich,sicherheit=0,abstand=0,verifiziert=null){
   const wissenschaft=String(wissenschaftlich||'').trim();
-  if(!wissenschaft||wissenschaft.length>120||!Number.isFinite(sicherheit)||sicherheit<38||!Number.isFinite(abstand)||abstand<8)return null;
+  if(!wissenschaft||wissenschaft.length>120||(!verifiziert&&(!Number.isFinite(sicherheit)||sicherheit<38||!Number.isFinite(abstand)||abstand<8)))return null;
   const bekannt=ARTEN.find(art=>normalisiereTaxon(art[1])===normalisiereTaxon(wissenschaft));
   if(bekannt)return bekannt[0];
-  let taxon=null;
+  let taxon=verifiziert;
   try{
+    if(!taxon){
     const url=new URL('https://api.inaturalist.org/v1/taxa');
     url.search=new URLSearchParams({q:wissenschaft,rank:'species',locale:'de',per_page:'10'}).toString();
     const antwort=await fetch(url,{headers:{Accept:'application/json'},signal:AbortSignal.timeout(7000)});
@@ -1325,10 +1356,12 @@ async function ergaenzeReiseArt(wissenschaftlich,sicherheit=0,abstand=0){
       const daten=await antwort.json();
       taxon=(daten.results||[]).find(e=>e.iconic_taxon_name==='Aves'&&e.rank==='species'&&normalisiereTaxon(e.name)===normalisiereTaxon(wissenschaft));
     }
+    }
   }catch{}
   const wissenschaftName=taxon?.name||wissenschaft;
   const vorhanden=ARTEN.find(art=>normalisiereTaxon(art[1])===normalisiereTaxon(wissenschaftName));
   if(vorhanden)return vorhanden[0];
+  if(taxon&&(taxon.iconic_taxon_name!=='Aves'||taxon.rank!=='species'))return null;
   const vorgeschlagenerName=taxon?.preferred_common_name||wissenschaftName;
   const name=ARTEN.some(art=>normalisiereTaxon(art[0])===normalisiereTaxon(vorgeschlagenerName))?wissenschaftName:vorgeschlagenerName;
   const art=[name,wissenschaftName,wissenschaft,'Nicht hinterlegt','Gefieder, Schnabel und Körperform vergleichen','Unterwegs · Fundort in deiner Sichtung','Nicht hinterlegt','Automatisch ergänzte Art. Bestimmung durch das lokale Vogelmodell; deutscher Name über iNaturalist, falls exakt verfügbar.'];
@@ -1340,6 +1373,36 @@ async function ergaenzeReiseArt(wissenschaftlich,sicherheit=0,abstand=0){
 }
 
 let bekannt=null;try{bekannt=JSON.parse(localStorage.getItem('vg'))}catch(e){}
+
+const artenweltEingabe=$('#artenweltEingabe'),artenweltErgebnisse=$('#artenweltErgebnisse');
+let artenweltTimer=0,artenweltAnfrage=0;
+artenweltEingabe.addEventListener('input',()=>{
+  clearTimeout(artenweltTimer);
+  const suchtext=artenweltEingabe.value.trim(),lauf=++artenweltAnfrage;
+  if(suchtext.length<3){artenweltErgebnisse.hidden=true;artenweltErgebnisse.replaceChildren();return}
+  artenweltErgebnisse.hidden=false;artenweltErgebnisse.textContent='Suche in der weltweiten Artenliste …';
+  artenweltTimer=setTimeout(async()=>{
+    try{
+      const url=new URL('https://api.inaturalist.org/v1/taxa');
+      url.search=new URLSearchParams({q:suchtext,rank:'species',locale:'de',per_page:'20'}).toString();
+      const antwort=await fetch(url,{headers:{Accept:'application/json'},signal:AbortSignal.timeout(8000)});
+      if(!antwort.ok)throw new Error('Artenliste nicht erreichbar');
+      const daten=await antwort.json();if(lauf!==artenweltAnfrage)return;
+      const arten=(daten.results||[]).filter(t=>t.iconic_taxon_name==='Aves'&&t.rank==='species').slice(0,8);
+      if(!arten.length){artenweltErgebnisse.textContent='Keine passende Vogelart gefunden. Prüfe Schreibweise oder wissenschaftlichen Namen.';return}
+      artenweltErgebnisse.replaceChildren(...arten.map(taxon=>{
+        const zeile=document.createElement('article');zeile.className='artenwelt-treffer';
+        const namen=document.createElement('div'),haupt=document.createElement('strong'),unter=document.createElement('small');
+        haupt.textContent=taxon.preferred_common_name||taxon.name;unter.textContent=taxon.name;namen.append(haupt,unter);
+        const vorhanden=ARTEN.some(a=>normalisiereTaxon(a[1])===normalisiereTaxon(taxon.name));
+        const taste=document.createElement('button');taste.type='button';taste.textContent=vorhanden?'Schon im Buch':'Zum Sammelbuch';taste.disabled=vorhanden;
+        taste.onclick=async()=>{taste.disabled=true;taste.textContent='Wird ergänzt …';const name=await ergaenzeReiseArt(taxon.name,100,100,taxon);if(name){album();taste.textContent='Im Sammelbuch'}else{taste.disabled=false;taste.textContent='Erneut versuchen'}};
+        zeile.append(namen,taste);return zeile;
+      }));
+    }catch{if(lauf===artenweltAnfrage)artenweltErgebnisse.textContent='Die weltweite Artenliste ist gerade nicht erreichbar. Deine gespeicherte Sammlung bleibt verfügbar.'}
+  },350);
+});
+
 function melden(namen){
   if(bekannt)for(const n of namen.filter(n=>!bekannt.includes(n))){
     sammelbuch.meldung('Neue Art im Sammelalbum: '+n+'.');
@@ -1362,7 +1425,7 @@ function starteErkennung(){
   if(ladevorgang)return ladevorgang;
   $('#ki').disabled=true;$('#kitaste').textContent='Vogelerkennung lädt …';
   $('#kistand').textContent='Beim ersten Laden ist eine Internetverbindung nötig.';
-  ladevorgang=import('./vogelerkennung.js?v=10').then(({ladeVogelerkennung})=>ladeVogelerkennung(ARTEN)).then(pruefen=>{
+  ladevorgang=import('./vogelerkennung.js?v=11').then(({ladeVogelerkennung})=>ladeVogelerkennung(ARTEN)).then(pruefen=>{
     ki=pruefen;
     kette=kette.then(async()=>{for(const [id,aufnahme] of fotos)if(meta[id]?.hand&&meta[id]?.art)await ki.lernen(aufnahme.blob,meta[id].art,id)}).catch(()=>{});
     $('#kitaste').textContent='Arterkennung ist bereit';
@@ -1398,7 +1461,7 @@ function erkennen(id,bilder){
     if(!pruefbar(id))return;
     if(ergebnis?.ausserhalb&&ergebnis?.vorschlag){
       const wissenschaftlich=ergebnis.vorschlag;
-      const reiseArt=await ergaenzeReiseArt(wissenschaftlich,ergebnis.p);
+      const reiseArt=await ergaenzeReiseArt(wissenschaftlich,ergebnis.p,ergebnis.abstand);
       if(reiseArt){
         ergebnis.wissenschaftlich=wissenschaftlich;
         ergebnis.vorschlag=reiseArt;
@@ -1447,7 +1510,8 @@ function aktualisiereArtwahl(id,hinweis=''){
   else if(eintrag?.leer||eintrag?.vorschlag==='kein Vogel')text='Kein Vogel eindeutig erkannt. Du kannst selbst eine Art wählen.';
   else if(eintrag?.ausserhalb)text='Hier ist die Erkennung unsicher (Vorschlag: '+eintrag.vorschlag+', '+eintrag.p+' %). Wähle unten selbst die passende Art, dann kommt das Foto ins Album.';
   else if(eintrag?.art)text='✓ Im Album: '+eintrag.art+' (automatisch zugeordnet, '+eintrag.p+' %). Falsch? Wähle unten eine andere Art.';
-  else if(eintrag?.vorschlag)text='Die KI vermutet '+eintrag.vorschlag+' ('+eintrag.p+' %). Der Vorschlag steht oben in der Auswahlliste – stimmt das? Dann tippe auf „Ja, in mein Album“.';
+  else if(eintrag?.vorschlag)text='Die KI vermutet '+eintrag.vorschlag+' ('+eintrag.p+' Modellpunkte). Der Vorschlag steht oben in der Auswahlliste – stimmt das? Dann tippe auf „Ja, in mein Album“.';
+  const alternativen=(eintrag?.alternativen||[]).filter(a=>a.name!==eintrag?.vorschlag).slice(0,2);if(alternativen.length)text+=' Weitere Modelltreffer: '+alternativen.map(a=>a.name).join(' · ')+'.';
   $('#fotostand').textContent=text;
 }
 
