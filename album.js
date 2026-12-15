@@ -137,9 +137,7 @@ const sammelbuch = (() => {
       while (meta[zeit] || fotos.has(zeit)) zeit++;
       const datei = $('#sichtungsfoto')?.files?.[0] || null;
       const ort = $('#sichtungsort')?.value.trim() || '';
-      const latText = $('#sichtungsLat')?.value, lonText = $('#sichtungsLon')?.value;
-      const lat = latText ? Number(latText) : NaN, lon = lonText ? Number(lonText) : NaN;
-      meta[zeit] = { art: name, hand: true, ohne: true, ort, ...(Number.isFinite(lat) && Number.isFinite(lon) ? { lat, lon } : {}) };
+      meta[zeit] = { art: name, hand: true, ohne: true, ort };
       speichern();
       if (datei) window.dispatchEvent(new CustomEvent('vogelbuch:foto-feldnotiz', { detail: { id: zeit, datei } }));
       seite = bogen;
