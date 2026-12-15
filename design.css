@@ -728,3 +728,19 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .autozoom-toggle{margin-top:10px;padding:10px 12px;border:1px solid #e3ebe7;border-radius:14px;background:#f8fbf9}
 @media(max-width:620px){.rahmen{width:calc(100% - 24px)}.titelbild{min-height:300px;border-radius:23px}.fortschritt{border-radius:18px;padding:14px}.sammelkarte{border-radius:17px;padding:8px}.kamerapanel{border-radius:22px}.revolut-kamerapanel{padding:9px}#sucher,#sucher.kamera-an{aspect-ratio:4/3}#sucher video,#sucher.kamera-an video{object-fit:contain}.kamera-aktionen button{min-height:54px;border-radius:15px}.profilbereich{padding:16px;border-radius:19px}.nabu-linkraster{grid-template-columns:1fr}.nabu-linkraster a{min-height:0}.artenwelt-suche{padding:14px;border-radius:18px}.artenwelt-treffer{align-items:flex-start;flex-direction:column}.artenwelt-treffer button{width:100%}.artfoto-kopf{align-items:flex-start;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){button:active,.taste:active{transform:none}}
+
+.akustik-screen{margin-top:22px;padding:22px;border:1px solid #e1eae6;border-radius:24px;background:#fff;box-shadow:0 12px 30px #193c3210}
+.akustik-screen .archiv-kopf{margin-bottom:16px}
+.akustik-screen h2{margin:0;font-size:clamp(25px,3vw,34px);font-weight:760;letter-spacing:-.05em;color:#142d35}
+.akustik-screen .archiv-kopf p:not(.rubrik){max-width:660px;color:#6e7c80;line-height:1.55}
+.akustik-inhalt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.akustik-karte{display:flex;align-items:flex-start;gap:15px;min-width:0;padding:18px;border:1px solid #e3ebe7;border-radius:19px;background:linear-gradient(145deg,#fff,#f4f8f6)}
+.akustik-symbol{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;border-radius:14px;background:#e6f4ed;color:#21664f;font-size:24px;font-weight:750}
+.akustik-karte .rubrik{margin:0 0 4px;color:#43816d;font-size:10px;font-weight:750;letter-spacing:.08em;text-transform:uppercase}
+.akustik-karte h3{margin:0 0 7px;font-size:19px;font-weight:760;letter-spacing:-.04em;color:#142d35}
+.akustik-karte p:not(.rubrik){margin:0 0 14px;color:#66777a;font-size:13px;line-height:1.55}
+.akustik-links{display:flex;flex-wrap:wrap;gap:8px}
+.akustik-karte .taste{display:inline-flex;align-items:center;justify-content:center;min-height:43px;padding:9px 13px;border:1px solid #dfe9e4;border-radius:12px;background:#fff;color:#183a35;text-decoration:none;font-size:12px;font-weight:700}
+.akustik-karte .taste.haupt{border-color:#142d35;background:#142d35;color:#fff}
+.akustik-hinweis{margin:13px 2px 0;color:#778589;font-size:11px;line-height:1.55}
+@media(max-width:620px){.akustik-screen{padding:15px;border-radius:20px}.akustik-inhalt{grid-template-columns:1fr}.akustik-karte{padding:15px;gap:12px}.akustik-karte .taste{min-height:46px}}
