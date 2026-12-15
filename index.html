@@ -376,8 +376,8 @@
   <p class="rubrik"><span></span> Meilensteine</p><h2 id="abzeichentitel">Deine Abzeichen</h2>
   <ul id="abzeichen"></ul>
 </dialog>
-<script src="./album.js?v=45"></script>
-<script src="./vogeldetektor.js?v=3"></script>
+<script src="./album.js?v=46"></script>
+<script src="./vogeldetektor.js?v=4"></script>
 <script>
 const $=s=>document.querySelector(s);
 const video=$('video'),status=t=>$('#status').textContent=t;
@@ -786,7 +786,7 @@ async function pruefeLiveVogel(){
   if(livePruefungLaeuft||!aktiv||!vogelModell||!video.videoWidth)return;
   livePruefungLaeuft=true;
   try{
-    const funde=await vogelModell.detect(video,8,.20);
+    const funde=await vogelModell.detect(video,12,.12);
     let vogel=funde.filter(f=>f.class==='bird'&&f.score>=.20).sort((a,b)=>b.score-a.score)[0];
     const anzeige=$('#vogelLive'),rahmen=$('#vogelRahmen');
     if(!vogel&&ki&&Date.now()-letzteArtenProbe>4500&&!artenProbeLaeuft){
@@ -811,7 +811,7 @@ async function pruefeLiveVogel(){
         rahmen.style.top=(video.offsetTop+randY+box.y*sichtHoehe)+'px';
         rahmen.style.width=(box.w*sichtBreite)+'px';
         rahmen.style.height=(box.h*sichtHoehe)+'px';
-        const flaeche=box.w*box.h,seiten=box.w/Math.max(box.h,.001),groesseGut=box.w>=.035&&box.h>=.035&&flaeche>=.002&&flaeche<=(vogel.artenFallback?1:.82)&&seiten>=.18&&seiten<=5&&vogelImZielbereich(box);
+        const flaeche=box.w*box.h,seiten=box.w/Math.max(box.h,.001),groesseGut=box.w>=.012&&box.h>=.012&&flaeche>=.0003&&flaeche<=(vogel.artenFallback?1:.82)&&seiten>=.12&&seiten<=7&&vogelImZielbereich(box);
         if(!groesseGut){vogelTreffer=0;letzteVogelKonfidenz=0;rahmen.hidden=true;anzeige.hidden=true;}
         else{
           rahmen.hidden=false;anzeige.hidden=false;
@@ -861,7 +861,7 @@ async function nehmeBesuchsbild(){
     const ruheBis=Date.now()+1400;
     while(Date.now()<kameraWackeltBis&&Date.now()<ruheBis)await new Promise(resolve=>setTimeout(resolve,100));
     if(Date.now()<kameraWackeltBis){sitzung.letzteAufnahme=Date.now();status('Kamera stabilisiert sich – ich warte auf einen ruhigen Moment.');return}
-    await new Promise(resolve=>setTimeout(resolve,650));
+    await new Promise(resolve=>setTimeout(resolve,900));
     const burst=[];
     for(let i=0;i<5&&sitzung.serie.length+burst.length<+$('#fotoAnzahl').value;i++){
       if(!vogelAufnahmeBereit()||besuch!==sitzung||Date.now()<kameraWackeltBis)break;
@@ -947,7 +947,7 @@ async function knipsen(bewegung,manuell=false){
   if(belegt||!video.videoWidth||(!manuell&&!vogelAufnahmeBereit())){status(manuell?'Die Kamera ist noch nicht aufnahmebereit.':'Ich löse nur aus, wenn ein Vogel sicher im Bild erkannt ist.');return}
   belegt=true;aktualisiereFotoTaste();
   try{
-    if(manuell&&box){await fokussiereVogel(box);await new Promise(resolve=>setTimeout(resolve,350))}
+    if(manuell&&box){await fokussiereVogel(box);await new Promise(resolve=>setTimeout(resolve,700))}
     const original=await kameraFoto(),feld=!manuell&&box?{...box}:{x:0,y:0,w:1,h:1};
     const qualitaet=await bewerteFoto(original,manuell?null:feld),schaerfe=qualitaet.schaerfe;
     const ausschnitt=await fotoAusschnitt(original,feld).catch(()=>null),gespeichert=await fotoKomprimieren(original);
@@ -1419,7 +1419,7 @@ function starteErkennung(){
   if(ladevorgang)return ladevorgang;
   $('#ki').disabled=true;$('#kitaste').textContent='Vogelerkennung lädt …';
   $('#kistand').textContent='Beim ersten Laden ist eine Internetverbindung nötig.';
-  ladevorgang=import('./vogelerkennung.js?v=13').then(({ladeVogelerkennung})=>ladeVogelerkennung(ARTEN.map(([deutsch,wissenschaftlich,englisch])=>[deutsch,wissenschaftlich,englisch]))).then(pruefen=>{
+  ladevorgang=import('./vogelerkennung.js?v=14').then(({ladeVogelerkennung})=>ladeVogelerkennung(ARTEN.map(([deutsch,wissenschaftlich,englisch])=>[deutsch,wissenschaftlich,englisch]))).then(pruefen=>{
     ki=pruefen;
     kette=kette.then(async()=>{for(const [id,aufnahme] of fotos)if(meta[id]?.hand&&meta[id]?.art)await ki.lernen(aufnahme.blob,meta[id].art,id)}).catch(()=>{});
     $('#kitaste').textContent='Arterkennung ist bereit';
