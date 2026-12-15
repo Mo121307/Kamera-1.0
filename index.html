@@ -1712,7 +1712,7 @@ try{
 }catch(e){dbBereitAufloesen()}
 
 // Sicherungsdateien sind mit dem Format der Einzeldatei kompatibel: vk, vm, vg, vt, vk-ntfy, vn* und Fotos.
-const merkschluessel=k=>/^(vm|vg|vt|vk|vk-ntfy|vogelbuch-live-beta|vogelbuch-eigene-arten|vogelbuch-art-pngs|vogelbuch-art-pngs-v2|vogelbuch-foto-fingerprints)$/.test(k)||k.startsWith('vn');
+const merkschluessel=k=>/^(vm|vg|vt|vk|vk-ntfy|vogelbuch-live-beta|vogelbuch-eigene-arten|vogelbuch-art-pngs|vogelbuch-foto-fingerprints|vogelbuch-art-pngs-v2)$/.test(k)||k.startsWith('vn');
 $('#raus').onclick=async()=>{
   const taste=$('#raus');taste.disabled=true;$('#sicherungsstand').textContent='Sicherung wird erstellt …';
   try{
