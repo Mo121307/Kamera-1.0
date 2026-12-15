@@ -78,11 +78,11 @@ assert.match(html, /indexedDB\.open\('vogel',1\)/);
 assert.match(html, /createObjectStore\('f'\)/);
 assert.match(html, /vogelbuch-live-beta/);
 assert.match(html, /id="installApp"/);
-assert.ok(worker.includes('vogelbuch-shell-v15'));
+assert.ok(worker.includes('vogelbuch-shell-v16'));
 assert.match(html,/modusVogelhaus/,'Vogelhausmodus muss auswählbar sein');
 assert.match(html,/Vogelhausmodus pausiert möglicherweise/,'Hintergrundbetrieb muss ehrlich als eingeschränkt angezeigt werden');
 assert.ok(worker.includes('vogelerkennung.js?v=12'));
-assert.ok(worker.includes('album.js?v=43') && worker.includes('design.css?v=17'));
+assert.ok(worker.includes('album.js?v=44') && worker.includes('design.css?v=18'));
 assert.ok(worker.includes('vogelbuch-runtime-v1'));
 assert.ok(worker.includes('onnxruntime-web@1.20.1/dist/'));
 assert.ok(worker.includes('app-icon-512.png'));
@@ -98,4 +98,13 @@ assert.match(html, /id="vogelstimmen"/, 'Akustische Bestimmung muss erreichbar s
 assert.match(html, /birdnet-live\/id6776168518/, 'BirdNET Live muss auf iOS verlinkt sein');
 assert.match(html, /de\.tu_chemnitz\.mi\.kahst\.birdnet_live/, 'BirdNET Live muss auf Android verlinkt sein');
 assert.match(html, /birdnet\.cornell\.edu\/demo/, 'Browserbasierte Tonerkennung muss verlinkt sein');
-assert.ok(worker.includes('vogelbuch-shell-v15'));
+assert.ok(worker.includes('vogelbuch-shell-v16'));
+
+assert.match(album, /vogelbuchErzeugeArtPNG/, 'Neue Arten müssen eine eigene PNG-Karte erhalten');
+assert.match(album, /image\/png/, 'Artenkarten müssen als PNG erzeugt werden');
+assert.match(album, /ROTE_LISTE\[art\[0\]\]/, 'Rote-Liste-Arten müssen im Sammelbuch markiert werden');
+assert.match(html, /id="fundortGPS"/, 'GPS-Fundorte benötigen eine ausdrückliche Freigabe');
+assert.match(html, /async function erfasseFundort/, 'Standortdaten müssen optional und grob gerundet gespeichert werden');
+assert.match(html, /id="roteFundortpunkte"/, 'Gefährdete Arten brauchen eine eigene Kartenebene');
+assert.match(html, /id="roteFundortliste"/, 'Rote-Liste-Sichtungen müssen separat auffindbar sein');
+assert.match(html, /Rote-Liste-Achtsamkeit/, 'Vogelschutz-Beobachtungen müssen belohnt werden');
