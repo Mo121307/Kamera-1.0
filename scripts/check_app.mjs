@@ -97,13 +97,13 @@ assert.match(html, /id="speicherSchutz"/, 'Speicherschutz-Status muss sichtbar s
 assert.match(html, /createObjectStore\('f'\)/);
 assert.match(html, /vogelbuch-live-beta/);
 assert.match(html, /id="installApp"/);
-assert.ok(worker.includes('vogelbuch-shell-v22'));
+assert.ok(worker.includes('vogelbuch-shell-v23'));
 assert.match(html,/modusVogelhaus/,'Vogelhausmodus muss auswählbar sein');
 assert.match(html,/Vogelhausmodus pausiert möglicherweise/,'Hintergrundbetrieb muss ehrlich als eingeschränkt angezeigt werden');
 assert.ok(worker.includes('vogelerkennung.js?v=14'));
-assert.ok(worker.includes('album.js?v=49') && worker.includes('design.css?v=21'));
+assert.ok(worker.includes('album.js?v=50') && worker.includes('design.css?v=21'));
 assert.match(html, /design\.css\?v=21/);
-assert.match(html, /album\.js\?v=49/);
+assert.match(html, /album\.js\?v=50/);
 assert.ok(worker.includes('vogelbuch-runtime-v1'));
 assert.ok(worker.includes('onnxruntime-web@1.20.1/dist/'));
 assert.ok(worker.includes('app-icon-512.png'));
