@@ -64,6 +64,7 @@ assert.match(html, /i<5&&sitzung\.serie\.length\+burst\.length/, 'Automatische S
 assert.match(html, /width:\{ideal:3840,max:4096\}/, 'Kamera soll 4K-Stream bevorzugen');
 assert.match(html, /setTimeout\(resolve,900\)/, 'Die Kamera soll vor der Aufnahme Fokus und Belichtung stabilisieren');
 assert.match(html, /flaeche>=\.0003/, 'Kleine Vögel müssen als Motiv zugelassen werden');
+assert.match(html, /detect\\\(video,12,.12\\\)/, 'Die Live-Erkennung muss auch sehr kleine Vögel prüfen');
 assert.match(html, /autoZoom/,'Automatischer Zoom muss bedienbar sein');
 assert.match(html, /bewerteFoto\(frame\.blob,frame\.feld\)/,'Serienbilder müssen Schärfe und Belichtung bewerten');
 assert.match(html, /setTimeout\(resolve,420\)/,'Automatische Serienbilder brauchen Zeit für Fokus und Belichtung');
