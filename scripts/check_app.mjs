@@ -53,7 +53,9 @@ assert.ok(recognition.includes('for(const y of startY)for(const x of startX)'), 
 assert.ok(!recognition.includes('besteKat') && !recognition.includes('zuArt'), 'Unbekannte Arten dürfen nicht durch ähnliche Katalogarten ersetzt werden');
 assert.match(html, /ergebnis\.art=reiseArt/, 'Neue erkannte Arten müssen direkt ins Album übernommen werden');
 assert.match(html, /abstand<8/, 'Neue Arten benötigen einen ausreichenden Konfidenzabstand');
-assert.ok(recognition.includes('abstand: Math.round((sicherheit-zweitwert)*100)'), 'Modell muss den Abstand zum Zweitvorschlag ausgeben');
+assert.ok(recognition.includes('abstand: Math.round((top.gewichtet - zweitwert) * 100)'), 'Regional gewichteter Abstand muss in die Rangfolge einfließen');
+assert.ok(recognition.includes('besterVogelwert') && recognition.includes('mittel[hintergrund]'), 'Hintergrundklasse muss weiterhin sicher erkannt werden');
+assert.ok(recognition.includes('if (englisch) katalog.set') && recognition.includes("vorschlag: gelernt || direkt || 'Unbekannte Vogelart'"), 'Modellvorschläge müssen deutsche Artnamen verwenden');
 assert.match(html, /i<5&&sitzung\.serie\.length\+burst\.length/, 'Automatische Serien müssen fünf schnelle Momente vergleichen');
 assert.match(html, /width:\{ideal:3840,max:4096\}/, 'Kamera soll 4K-Stream bevorzugen');
 assert.match(html, /autoZoom/,'Automatischer Zoom muss bedienbar sein');
