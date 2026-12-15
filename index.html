@@ -23,7 +23,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./album.css?v=28">
 <link rel="stylesheet" href="./familie.css?v=5">
-<link rel="stylesheet" href="./design.css?v=18">
+<link rel="stylesheet" href="./design.css?v=19">
 </head>
 <body>
 <svg class="symbole" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
@@ -181,8 +181,7 @@
         <details class="settings-akkordeon">
           <summary><span class="setting-icon" aria-hidden="true"><svg class="icon"><use href="#i-unten"/></svg></span><span class="setting-summary-text"><strong>Licht & Energie</strong><small>Sonnenzeiten und Stromverbrauch</small></span></summary>
           <div class="settings-detail">
-            <label class="setting-toggle"><span><strong>Sonnenaufgang / Sonnenuntergang</strong><small>Automatisch starten und stoppen</small></span><input type="checkbox" id="sonnenmodus"><span class="toggle-ui" aria-hidden="true"></span></label>
-            <p id="sonnenstatus" class="kameratipp" aria-live="polite">Optional: Standort wird nur zur lokalen Sonnenzeitberechnung verwendet und gerundet auf diesem Gerät gespeichert. Die Seite muss geöffnet bleiben.</p>
+            <p class="kameratipp">Die Belichtung wird – soweit von der Kamera unterstützt – automatisch geregelt. Es wird kein Gerätestandort benötigt.</p>
             <div class="setting-statuszeile"><span class="setting-icon" aria-hidden="true">⌁</span><div><strong>Energie & Akkustand</strong><p id="energieStatus" aria-live="polite">Akkustand prüfen wird geladen …</p></div></div>
             <label class="setting-toggle"><span><strong>Stromsparmodus</strong><small>KI seltener prüfen, Akku schonen</small></span><input type="checkbox" id="stromsparmodus"><span class="toggle-ui" aria-hidden="true"></span></label>
             <p class="setting-hinweis">Bei Wärme die Kamera ausschalten. Der Browser kann die Gerätetemperatur nicht zuverlässig auslesen.</p>
@@ -287,12 +286,11 @@
       <div class="profilbereich-kopf"><div><p class="rubrik">Draußen unterwegs</p><h2 id="fundortTitel">Deine Fundorte</h2></div><span class="lokalhinweis">Nur auf diesem Gerät</span></div>
       <div class="ortkarte" id="fundortkarte">
         <svg viewBox="0 0 640 250" role="img" aria-label="Schematische Karte deiner Fundorte"><path class="kartenweg" d="M-20 174 C75 124 105 205 198 151 S328 69 393 125 518 192 665 85"/><path class="kartenweg fein" d="M20 36 C132 95 153 38 237 78 S355 188 435 168 543 56 654 126"/><path class="kartenweg fein" d="M83 250 C125 191 117 153 155 102 S249 32 291 -10"/><path class="kartenweg fein" d="M473 264 C447 201 492 162 481 115 S523 44 575 -10"/><g id="fundortpunkte"></g><g id="roteFundortpunkte"></g></svg>
-        <div class="kartenkompass" aria-hidden="true">N</div><p id="fundortleer">Trage bei einem Fund einen Ort ein oder ergänze deinen ungefähren Standort.</p>
+        <div class="kartenkompass" aria-hidden="true">N</div><p id="fundortleer">Trage einen Beobachtungsort freiwillig in deiner Feldnotiz ein.</p>
       </div>
       <ul class="fundortliste" id="fundortliste"></ul>
       <ul class="fundortliste rote-fundortliste" id="roteFundortliste" aria-label="Beobachtungen gefährdeter Vogelarten"></ul>
-      <label class="fundort-gps setting-toggle"><span><strong>Fundorte auf der Karte markieren</strong><small>Einmalige Freigabe; neue Sichtungen werden auf etwa 100 m gerundet gespeichert.</small></span><input type="checkbox" id="fundortGPS"><span class="toggle-ui" aria-hidden="true"></span></label>
-      <p class="datenschutz-hinweis">Standortdaten bleiben auf diesem Gerät. Die Karte ist eine schematische Übersicht, keine Navigation. Gefährdete Vögel bitte nur aus Abstand und ohne Störung beobachten.</p>
+      <p class="datenschutz-hinweis">Orte werden nur eingetragen, wenn du sie selbst notierst. Die Karte ist eine schematische Übersicht, keine Navigation. Gefährdete Vögel bitte nur aus Abstand und ohne Störung beobachten.</p>
     </section>
     <section class="profilbereich nabu-wissen" aria-labelledby="nabuTitel">
       <div class="profilbereich-kopf"><div><p class="rubrik">Wissen & Vogelschutz</p><h2 id="nabuTitel">Gute Hilfe für Gartenvögel</h2><p>Verlässliche NABU-Tipps zum Bestimmen, Füttern und Schützen – direkt aus den Originalquellen.</p></div></div>
@@ -363,9 +361,8 @@
     <label for="sichtungsdatum">Datum und Uhrzeit</label>
     <input id="sichtungsdatum" type="datetime-local" required>
     <label for="sichtungsort">Ort <span class="optional">optional</span></label>
-    <div class="ort-eingabe"><input id="sichtungsort" type="text" placeholder="Park, Garten …"><button id="ortAutomatisch" type="button">Standort ergänzen</button></div>
-    <input id="sichtungsLat" type="hidden"><input id="sichtungsLon" type="hidden">
-    <p id="ortstatus" class="ortstatus" role="status">Der Standort wird nur auf Wunsch und grob gerundet gespeichert.</p>
+    <input id="sichtungsort" type="text" placeholder="Park, Garten …">
+    <p id="ortstatus" class="ortstatus" role="status">Ortsangabe freiwillig – die App fragt keinen Gerätestandort ab.</p>
     <label class="foto-ablage" for="sichtungsfoto"><svg class="icon"><use href="#i-bilder"/></svg><span id="sichtungsfotoName">Foto hinzufügen <small>JPG, PNG oder HEIC</small></span><input id="sichtungsfoto" type="file" accept="image/*" capture="environment"></label>
     <button class="haupt fund-speichern" type="submit" id="eintragen"><svg class="icon"><use href="#i-plus"/></svg>Ins Album kleben</button>
   </form>
@@ -379,7 +376,7 @@
   <p class="rubrik"><span></span> Meilensteine</p><h2 id="abzeichentitel">Deine Abzeichen</h2>
   <ul id="abzeichen"></ul>
 </dialog>
-<script src="./album.js?v=44"></script>
+<script src="./album.js?v=45"></script>
 <script src="./vogeldetektor.js?v=3"></script>
 <script>
 const $=s=>document.querySelector(s);
@@ -388,18 +385,6 @@ let z={x:0,y:0,w:1,h:1},aktiv=false,belegt=false,vorher=null,treffer=0,db,sperre
 const MIN_SCHAERFE=18;
 let vogelModell=null,vogelModellLade=null,besuch=null,letzteVogelSichtung=0,vogelTreffer=0,letzteVogelKonfidenz=0,letzteTrefferZeit=0,letzteArtenProbe=0,artenProbeLaeuft=false;
 let dbBereitAufloesen;const dbBereit=new Promise(resolve=>dbBereitAufloesen=resolve);
-const FUNDORT_GPS_KEY='vogelbuch-fundort-gps';
-const fundortGPS=$('#fundortGPS');
-fundortGPS.checked=localStorage.getItem(FUNDORT_GPS_KEY)==='1';
-fundortGPS.addEventListener('change',()=>{try{localStorage.setItem(FUNDORT_GPS_KEY,fundortGPS.checked?'1':'0')}catch{}});
-async function erfasseFundort(){
-  if(!fundortGPS.checked||!navigator.geolocation)return {};
-  return new Promise(resolve=>navigator.geolocation.getCurrentPosition(
-    p=>resolve({lat:Number(p.coords.latitude.toFixed(3)),lon:Number(p.coords.longitude.toFixed(3))}),
-    ()=>resolve({}),
-    {enableHighAccuracy:false,maximumAge:60000,timeout:6000}
-  ));
-}
 async function speichereFoto(id,blob){await dbBereit;if(!db)throw new Error('Der Fotospeicher ist nicht verfügbar');return new Promise((ok,nein)=>{let tx;try{tx=db.transaction('f','readwrite');tx.objectStore('f').put(blob,id)}catch(e){nein(e);return}tx.oncomplete=()=>ok(true);tx.onerror=tx.onabort=()=>nein(tx.error||new Error('Speichern fehlgeschlagen'))})}
 async function fotoKomprimieren(blob,maxKante=8192,qualität=.98){
   if(!blob.type.startsWith('image/'))return blob;
@@ -441,9 +426,9 @@ video.onresize=()=>{vorher=null};
 
 let stand={};try{stand=JSON.parse(localStorage.getItem('vk'))||{}}catch(e){}
 if(stand.stromsparmodus)$('#stromsparmodus').checked=true;if(typeof stand.autoZoom==='boolean')$('#autoZoom').checked=stand.autoZoom;
-if(stand.empf)$('#empf').value=stand.empf;$('#serienfotos').checked=false;if(typeof stand.serienfotos==='boolean')$('#serienfotos').checked=stand.serienfotos;if(stand.fotoAnzahl)$('#fotoAnzahl').value=stand.fotoAnzahl;if(stand.sonnenmodus&&stand.sonnenOrt)$('#sonnenmodus').checked=true;if([3,5,8,12].includes(+stand.fotoAbstand))$('#fotoAbstand').value=stand.fotoAbstand;
+if(stand.empf)$('#empf').value=stand.empf;$('#serienfotos').checked=false;if(typeof stand.serienfotos==='boolean')$('#serienfotos').checked=stand.serienfotos;if(stand.fotoAnzahl)$('#fotoAnzahl').value=stand.fotoAnzahl;if([3,5,8,12].includes(+stand.fotoAbstand))$('#fotoAbstand').value=stand.fotoAbstand;
 if([5,10,15,30].includes(+stand.pause))$('#pause').value=stand.pause;
-const merken=()=>{try{localStorage.setItem('vk',JSON.stringify({empf:$('#empf').value,serienfotos:$('#serienfotos').checked,stromsparmodus:$('#stromsparmodus').checked,fotoAnzahl:$('#fotoAnzahl').value,fotoAbstand:$('#fotoAbstand').value,pause:$('#pause').value,zoom:stand.zoom,autoZoom:$('#autoZoom').checked,belichtung:$('#belichtung').value,sonnenmodus:$('#sonnenmodus').checked,sonnenOrt:stand.sonnenOrt||null,futterBereich:stand.futterBereich||null,futterReferenz:stand.futterReferenz||null,futterWarnung:!!stand.futterWarnung,betriebsmodus}))}catch(e){}};
+const merken=()=>{try{localStorage.setItem('vk',JSON.stringify({empf:$('#empf').value,serienfotos:$('#serienfotos').checked,stromsparmodus:$('#stromsparmodus').checked,fotoAnzahl:$('#fotoAnzahl').value,fotoAbstand:$('#fotoAbstand').value,pause:$('#pause').value,zoom:stand.zoom,autoZoom:$('#autoZoom').checked,belichtung:$('#belichtung').value,futterBereich:stand.futterBereich||null,futterReferenz:stand.futterReferenz||null,futterWarnung:!!stand.futterWarnung,betriebsmodus}))}catch(e){}};
 let betriebsmodus=stand.betriebsmodus==='vogelhaus'?'vogelhaus':'unterwegs';
 function aktualisiereBetriebsmodus(){
   const haus=betriebsmodus==='vogelhaus';
@@ -513,7 +498,7 @@ function vogelImZielbereich(feld){
 }
 function aktualisiereFotoTaste(){if($('#foto'))$('#foto').disabled=!kameraErwuenscht||!video.videoWidth||belegt}
 async function starteKamera(){
-  if(laedt||document.hidden)return;laedt=true;kameraErwuenscht=true;stand.sonnenManuellAus=false;merken();void beobachteSensoren();
+  if(laedt||document.hidden)return;laedt=true;kameraErwuenscht=true;merken();void beobachteSensoren();
   try{
     video.srcObject?.getTracks().forEach(t=>t.stop());
     if(!navigator.mediaDevices?.getUserMedia)throw new Error('Kamera-API nicht verfügbar');
@@ -546,11 +531,10 @@ async function starteKamera(){
     navigator.storage?.persist?.();
     if($('#betaErkennung').checked)starteUeberwachung();
     if(stand.futterBereich)zeigeFutterRahmen();
-  }catch(e){video.srcObject?.getTracks?.().forEach(t=>t.stop());video.srcObject=null;$('#sucher').classList.remove('kamera-an');kameraErwuenscht=false;if($('#sonnenmodus').checked){stand.sonnenManuellAus=true;merken()}status('Kamera nicht verfügbar. Öffne die Seite über HTTPS oder localhost und erlaube den Kamerazugriff.');$('#kamera').textContent='Kamera einschalten';$('#kamera').disabled=false;$('#los').disabled=true;$('#foto').disabled=true;entferneStabilitaetssensoren()}
+  }catch(e){video.srcObject?.getTracks?.().forEach(t=>t.stop());video.srcObject=null;$('#sucher').classList.remove('kamera-an');kameraErwuenscht=false;status('Kamera nicht verfügbar. Öffne die Seite über HTTPS oder localhost und erlaube den Kamerazugriff.');$('#kamera').textContent='Kamera einschalten';$('#kamera').disabled=false;$('#los').disabled=true;$('#foto').disabled=true;entferneStabilitaetssensoren()}
   laedt=false;
 }
 function schalteKameraAus(manuell=false){
-  if(manuell&&$('#sonnenmodus').checked){stand.sonnenManuellAus=true;merken()}
   kameraErwuenscht=false;stoppeUeberwachung('Kamera ausgeschaltet.');
   const stream=video.srcObject;stream?.getTracks?.().forEach(t=>{t.onended=null;t.stop()});
   video.pause();video.srcObject=null;$('#sucher').classList.remove('kamera-an');
@@ -563,41 +547,6 @@ $('#sparen').onclick=()=>$('#dunkel').style.display='grid';
 $('#dunkel').onclick=()=>$('#dunkel').style.display='none';
 $('#dunkel').hidden=false;
 
-function berechneSonnenzeit(datum,lat,lon,aufgang){
-  const jahr=datum.getFullYear(),monat=datum.getMonth(),tag=datum.getDate();
-  const n=Math.floor((Date.UTC(jahr,monat,tag)-Date.UTC(jahr,0,0))/86400000),lng=lon/15,zeit=n+((aufgang?6:18)-lng)/24;
-  const M=0.9856*zeit-3.289,L=(M+1.916*Math.sin(M*Math.PI/180)+0.020*Math.sin(2*M*Math.PI/180)+282.634+360)%360;
-  let RA=Math.atan(0.91764*Math.tan(L*Math.PI/180))*180/Math.PI;
-  RA=(RA+(Math.floor(L/90)*90-Math.floor(RA/90)*90))/15;
-  const sinDec=0.39782*Math.sin(L*Math.PI/180),cosDec=Math.cos(Math.asin(sinDec));
-  const cosH=(Math.cos(90.833*Math.PI/180)-sinDec*Math.sin(lat*Math.PI/180))/(cosDec*Math.cos(lat*Math.PI/180));
-  if(cosH>1||cosH< -1)return null;
-  let H=(aufgang?360-Math.acos(cosH)*180/Math.PI:Math.acos(cosH)*180/Math.PI)/15;
-  const utc=(H+RA-0.06571*zeit-6.622-lng);
-  return new Date(Date.UTC(jahr,monat,tag)+utc*3600000);
-}
-function pruefeSonnenmodus(){
-  const ort=stand.sonnenOrt;if(!$('#sonnenmodus').checked||!ort)return;
-  const jetzt=new Date(),auf=berechneSonnenzeit(jetzt,ort.lat,ort.lon,true),unter=berechneSonnenzeit(jetzt,ort.lat,ort.lon,false);
-  if(!auf||!unter){$('#sonnenstatus').textContent='Sonnenaufgang/-untergang für diesen Breitengrad nicht berechenbar.';return}
-  const formatter=new Intl.DateTimeFormat('de-DE',{hour:'2-digit',minute:'2-digit'});
-  $('#sonnenstatus').textContent='Lokal berechnet · heute Sonnenaufgang '+formatter.format(auf)+', Sonnenuntergang '+formatter.format(unter)+'. Seite geöffnet lassen.';
-  const tag=jetzt>=auf&&jetzt<unter;
-  if(tag&&!kameraErwuenscht&&!laedt&&!stand.sonnenManuellAus){status('Sonnenaufgang: Kamera startet automatisch.');starteKamera()}
-  else if(!tag){if(kameraErwuenscht){status('Sonnenuntergang: Kamera wird ausgeschaltet.');schalteKameraAus()}if(stand.sonnenManuellAus){stand.sonnenManuellAus=false;merken()}}
-}
-function aendereSonnenmodus(){
-  const toggle=$('#sonnenmodus');
-  if(!toggle.checked){stand.sonnenmodus=false;stand.sonnenOrt=null;stand.sonnenManuellAus=false;merken();$('#sonnenstatus').textContent='Automatischer Sonnenzeitplan ausgeschaltet.';return}
-  if(!navigator.geolocation){toggle.checked=false;status('Dieser Browser stellt keinen Standort für die Sonnenzeit bereit.');return}
-  $('#sonnenstatus').textContent='Bitte erlaube den Standort einmalig. Die gerundeten Koordinaten bleiben auf diesem Gerät.';
-  navigator.geolocation.getCurrentPosition(position=>{
-    stand.sonnenOrt={lat:Number(position.coords.latitude.toFixed(2)),lon:Number(position.coords.longitude.toFixed(2))};stand.sonnenmodus=true;merken();pruefeSonnenmodus();
-  },()=>{toggle.checked=false;stand.sonnenmodus=false;stand.sonnenOrt=null;merken();$('#sonnenstatus').textContent='Kein Standortzugriff. Erlaube den Standort für diese Seite in den Browser-Einstellungen und aktiviere den Schalter erneut. Sonnenzeitplan ausgeschaltet.';},{enableHighAccuracy:false,maximumAge:86400000,timeout:15000});
-}
-$('#sonnenmodus').addEventListener('change',aendereSonnenmodus);
-if($('#sonnenmodus').checked&&!stand.sonnenOrt){$('#sonnenmodus').checked=false;stand.sonnenmodus=false;}
-setInterval(pruefeSonnenmodus,60000);if($('#sonnenmodus').checked)setTimeout(pruefeSonnenmodus,1200);
 function beobachteAkku(){
   const ausgabe=$('#energieStatus');
   if(!navigator.getBattery){ausgabe.textContent='Akkustand kann dieser Browser nicht auslesen. Kamera und Album funktionieren trotzdem.';return}
@@ -754,9 +703,9 @@ async function optimiereZoom(feld){
   const sicherX=(.5-rand)/(Math.abs(cx-.5)+feld.w/2),sicherY=(.5-rand)/(Math.abs(cy-.5)+feld.h/2);
   const sicher=Math.max(1,Math.min(sicherX,sicherY));
   const aktuell=spur.getSettings?.().zoom||k.min||1;
-  const motiv=Math.min(.55/Math.max(feld.w,.02),.48/Math.max(feld.h,.02),1.35,sicher);
-  const ziel=Math.max(k.min,Math.min(k.max,aktuell*motiv));
-  if(ziel-aktuell<(k.step||.1))return;
+  const motiv=Math.min(.62/Math.max(feld.w,.02),.58/Math.max(feld.h,.02),3,sicher);
+  const ziel=Math.max(k.min,Math.min(k.max,(k.min||1)*motiv));
+  if(Math.abs(ziel-aktuell)<(k.step||.1))return;
   letzteZoomAnpassung=jetzt;
   try{await spur.applyConstraints({advanced:[{zoom:ziel}]});stand.zoom=ziel;merken()}catch{}
 }
@@ -778,7 +727,6 @@ async function optimiereBelichtung(feld){
 }
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){sperre?.release?.();sperre=null;if(betriebsmodus==='vogelhaus')$('#betriebsmodusHinweis').textContent='Vogelhausmodus pausiert möglicherweise: Der Browser begrenzt Kamera und KI im Hintergrund. Bitte Seite geöffnet und sichtbar lassen.';return}
-  pruefeSonnenmodus();
   if(!kameraErwuenscht)return;
   const spur=video.srcObject?.getVideoTracks?.()[0];
   if(!spur||spur.readyState!=='live'){if(aktiv)stoppeUeberwachung('Kameraverbindung wird wiederhergestellt …');starteKamera();return}
@@ -868,7 +816,9 @@ async function pruefeLiveVogel(){
         else{
           rahmen.hidden=false;anzeige.hidden=false;
           // Bewegung wird gemeldet; scharfe Bildqualität entscheidet weiterhin über das Speichern.
-          fokussiereVogel(box);if(!vogel.artenFallback&&$('#autoZoom').checked)optimiereZoom(box);optimiereBelichtung(box);
+          await fokussiereVogel(box);
+          if(!vogel.artenFallback&&$('#autoZoom').checked)await optimiereZoom(box);
+          await optimiereBelichtung(box);
           if(!besuch)starteBesuch();
         }
       }else{vogelTreffer=0;rahmen.hidden=true;anzeige.hidden=true;}
@@ -908,15 +858,15 @@ async function nehmeBesuchsbild(){
   try{
     const ersteBox={...box};
     await fokussiereVogel(ersteBox);
-    const ruheBis=Date.now()+1100;
+    const ruheBis=Date.now()+1400;
     while(Date.now()<kameraWackeltBis&&Date.now()<ruheBis)await new Promise(resolve=>setTimeout(resolve,100));
     if(Date.now()<kameraWackeltBis){sitzung.letzteAufnahme=Date.now();status('Kamera stabilisiert sich – ich warte auf einen ruhigen Moment.');return}
-    await new Promise(resolve=>setTimeout(resolve,450));
+    await new Promise(resolve=>setTimeout(resolve,650));
     const burst=[];
     for(let i=0;i<5&&sitzung.serie.length+burst.length<+$('#fotoAnzahl').value;i++){
       if(!vogelAufnahmeBereit()||besuch!==sitzung||Date.now()<kameraWackeltBis)break;
       burst.push({blob:await kameraFoto(),feld:box?{...box}:ersteBox,zeit:Date.now()});
-      if(i<4)await new Promise(resolve=>setTimeout(resolve,240));
+      if(i<4)await new Promise(resolve=>setTimeout(resolve,420));
     }
     for(const frame of burst){
       if(besuch!==sitzung)break;
@@ -968,7 +918,7 @@ async function bewerteFoto(blob,feld){
     const schaerfe=score/(320*240),mittel=hell/gray.length,ueberbelichtet=clipping/gray.length;
     const schaerfePunkte=Math.max(0,Math.min(100,Math.sqrt(schaerfe)/Math.sqrt(90)*100));
     const belichtung=Math.max(0,Math.min(100,100-Math.abs(mittel-122)*.55-ueberbelichtet*180));
-    return{schaerfe,belichtung,qualitaet:Math.round(schaerfePunkte*.8+belichtung*.2)};
+    return{schaerfe,belichtung,qualitaet:Math.round(schaerfePunkte*.72+belichtung*.28)};
   }catch{return{schaerfe:0,belichtung:0,qualitaet:0}}
 }
 async function schaerfeFoto(blob,feld){return (await bewerteFoto(blob,feld)).schaerfe;}
@@ -997,6 +947,7 @@ async function knipsen(bewegung,manuell=false){
   if(belegt||!video.videoWidth||(!manuell&&!vogelAufnahmeBereit())){status(manuell?'Die Kamera ist noch nicht aufnahmebereit.':'Ich löse nur aus, wenn ein Vogel sicher im Bild erkannt ist.');return}
   belegt=true;aktualisiereFotoTaste();
   try{
+    if(manuell&&box){await fokussiereVogel(box);await new Promise(resolve=>setTimeout(resolve,350))}
     const original=await kameraFoto(),feld=!manuell&&box?{...box}:{x:0,y:0,w:1,h:1};
     const qualitaet=await bewerteFoto(original,manuell?null:feld),schaerfe=qualitaet.schaerfe;
     const ausschnitt=await fotoAusschnitt(original,feld).catch(()=>null),gespeichert=await fotoKomprimieren(original);
@@ -1005,8 +956,7 @@ async function knipsen(bewegung,manuell=false){
     speichern();album();
     status('Foto gespeichert. Die Vogelart wird jetzt bestimmt …');
     const ergebnis=await erkennen(id,[!manuell&&ausschnitt?ausschnitt:original]);
-    const fundort=await erfasseFundort();
-    if(Number.isFinite(schaerfe)||Object.keys(fundort).length){meta[id]={...meta[id],...fundort,schaerfe:Math.round(schaerfe||0),belichtung:Math.round(qualitaet.belichtung),qualitaet:qualitaet.qualitaet};speichern();album()}
+    if(Number.isFinite(schaerfe)){meta[id]={...meta[id],schaerfe:Math.round(schaerfe||0),belichtung:Math.round(qualitaet.belichtung),qualitaet:qualitaet.qualitaet};speichern();album()}
     if(schaerfe!==null&&schaerfe<MIN_SCHAERFE)status('Foto gespeichert, wirkt aber etwas unscharf. Halte das Handy ruhiger, tippe auf den Vogel zum Fokussieren und fotografiere bei mehr Licht.');
     else if(ergebnis?.art)status('Erkannt: '+ergebnis.art+'. Das Foto liegt in deinem Album.');
     else if(ergebnis?.vorschlag)status('Möglicher Vogel: '+ergebnis.vorschlag+'. Bitte prüfe den Vorschlag im Foto.');
@@ -1034,7 +984,6 @@ async function finalisiereBesuch(){
     if(reiseArt){ergebnis.wissenschaftlich=wissenschaftlich;ergebnis.vorschlag=reiseArt;ergebnis.art=reiseArt;ergebnis.ausserhalb=false;ergebnis.neu=true}
   }
   const artName=ergebnis?.art&&ARTEN.some(([name])=>name===ergebnis.art)?ergebnis.art:'';
-  const fundort=artName?await erfasseFundort():{};
   const hash=await fotoFingerprint(serie[0].blob);
   if(doppelt(artName,hash)){
     status('Eine nahezu identische Aufnahme dieser Art wurde in der eingestellten Pause bereits gespeichert.');
@@ -1054,7 +1003,7 @@ async function finalisiereBesuch(){
         catch(zweiterFehler){throw new Error(zweiterFehler?.name==='QuotaExceededError'?'Der Gerätespeicher ist voll. Bitte lösche alte Aufnahmen oder exportiere sie.':'Der Browser konnte das Foto nicht speichern.')}
       }
       zeige(id,blob);ids.push(id);
-      if(ergebnis)meta[id]={...ergebnis,...fundort,art:artName,schaerfe:Math.round(aufnahme.schaerfe||0),besuchId:startId};
+      if(ergebnis)meta[id]={...ergebnis,art:artName,schaerfe:Math.round(aufnahme.schaerfe||0),besuchId:startId};
     }
   }catch(fehler){
     if(ids.length){speichern();album();status(ids.length+' Momentaufnahme(n) wurden gespeichert; weitere Bilder konnten nicht gesichert werden.')}
@@ -1066,8 +1015,7 @@ async function finalisiereBesuch(){
   if(!ergebnis&&ids.length){
     erkennen(ids[0],serie.map(e=>e.kiBlob||e.blob)).then(async result=>{
       if(result){
-        const fundort=await erfasseFundort();
-        for(const id of ids)if(fotos.has(id)&&!meta[id]?.hand)meta[id]={...result,...fundort,besuchId:startId};
+        for(const id of ids)if(fotos.has(id)&&!meta[id]?.hand)meta[id]={...result,besuchId:startId};
         speichern();album();
         status(result.art?result.art+' wurde erkannt und ins Sammelbuch einsortiert.': 'Die Art ist noch unsicher. Die Fotos bleiben im Archiv und können manuell zugeordnet werden.');
       }
@@ -1471,7 +1419,7 @@ function starteErkennung(){
   if(ladevorgang)return ladevorgang;
   $('#ki').disabled=true;$('#kitaste').textContent='Vogelerkennung lädt …';
   $('#kistand').textContent='Beim ersten Laden ist eine Internetverbindung nötig.';
-  ladevorgang=import('./vogelerkennung.js?v=12').then(({ladeVogelerkennung})=>ladeVogelerkennung(ARTEN.map(([deutsch,wissenschaftlich,englisch])=>[deutsch,wissenschaftlich,englisch]))).then(pruefen=>{
+  ladevorgang=import('./vogelerkennung.js?v=13').then(({ladeVogelerkennung})=>ladeVogelerkennung(ARTEN.map(([deutsch,wissenschaftlich,englisch])=>[deutsch,wissenschaftlich,englisch]))).then(pruefen=>{
     ki=pruefen;
     kette=kette.then(async()=>{for(const [id,aufnahme] of fotos)if(meta[id]?.hand&&meta[id]?.art)await ki.lernen(aufnahme.blob,meta[id].art,id)}).catch(()=>{});
     $('#kitaste').textContent='Arterkennung ist bereit';
@@ -1717,11 +1665,6 @@ $('#sichtungssuche').addEventListener('input',()=>{
   const match=[...$('#gesehen').options].find((option,index)=>index>0&&option.text.toLocaleLowerCase('de').startsWith(query));if(match)$('#gesehen').value=match.value;
 });
 $('#sichtungsfoto').addEventListener('change',()=>{const file=$('#sichtungsfoto').files?.[0];$('#sichtungsfotoName').innerHTML=file?`${file.name} <small>Wird beim Eintragen gespeichert</small>`:'Foto hinzufügen <small>JPG, PNG oder HEIC</small>'});
-$('#ortAutomatisch').addEventListener('click',()=>{
-  const output=$('#ortstatus');if(!navigator.geolocation){output.textContent='Standort ist in diesem Browser nicht verfügbar.';return}
-  output.textContent='Ungefährer Standort wird ermittelt …';
-  navigator.geolocation.getCurrentPosition(position=>{const lat=Math.round(position.coords.latitude*100)/100,lon=Math.round(position.coords.longitude*100)/100;$('#sichtungsLat').value=lat;$('#sichtungsLon').value=lon;if(!$('#sichtungsort').value.trim())$('#sichtungsort').value=`Standort (${lat.toFixed(2)}, ${lon.toFixed(2)})`;output.textContent='Ungefährer Standort ergänzt und nur lokal gespeichert.'},()=>{output.textContent='Standort nicht verfügbar. Du kannst den Ort einfach eintippen.'},{enableHighAccuracy:false,timeout:10000,maximumAge:300000});
-});
 window.addEventListener('vogelbuch:cover-pin', event => {
   const {id, art, pinned} = event.detail || {};
   const eintrag = meta[id];
