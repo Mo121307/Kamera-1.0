@@ -962,7 +962,7 @@ dialog button{border-radius:12px}
   .sammlung{padding:0 4px}
 }
 @media(max-width:800px){
-  .rahmen{width:min(100% - 32px,680px)}
+  .rahmen{width:min(calc(100% - 32px),680px)}
   .kamerapanel{grid-template-columns:1fr}
   .nabu-linkraster{grid-template-columns:repeat(2,minmax(0,1fr))}
   .hilfekarten{grid-template-columns:1fr}
