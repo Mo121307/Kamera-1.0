@@ -28,7 +28,38 @@
       await script('https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js');
       await window.tf.ready();
       try { await window.tf.setBackend('webgl'); } catch (e) {}
-      return window.cocoSsd.load({base:'mobilenet_v2'});
+      const model = await window.cocoSsd.load({base:'mobilenet_v2'});
+      return {
+        async detect(image, maxNum = 8, minScore = .2) {
+          const width = image.videoWidth || image.naturalWidth || image.width;
+          const height = image.videoHeight || image.naturalHeight || image.height;
+          const whole = await model.detect(image, maxNum, minScore);
+          const bird = whole.filter(item => item.class === 'bird').sort((a,b) => b.score-a.score)[0];
+          if (bird && bird.bbox[2] * bird.bbox[3] / (width * height) >= .015) return whole;
+          const tileW = width * .68, tileH = height * .68;
+          const canvas = document.createElement('canvas');
+          canvas.width = 768; canvas.height = Math.round(768 * tileH / tileW);
+          const context = canvas.getContext('2d');
+          if (!context) return whole;
+          const results = [...whole];
+          for (const y of [0, height - tileH]) for (const x of [0, width - tileW]) {
+            context.clearRect(0, 0, canvas.width, canvas.height);
+            context.drawImage(image, x, y, tileW, tileH, 0, 0, canvas.width, canvas.height);
+            const found = await model.detect(canvas, maxNum, minScore);
+            for (const item of found) {
+              const [bx, by, bw, bh] = item.bbox;
+              results.push({...item, bbox:[
+                x + bx * tileW / canvas.width,
+                y + by * tileH / canvas.height,
+                bw * tileW / canvas.width,
+                bh * tileH / canvas.height
+              ]});
+            }
+          }
+          canvas.width = canvas.height = 0;
+          return results;
+        }
+      };
     })().catch(fehler => { promise = null; throw fehler; });
     return promise;
   };
