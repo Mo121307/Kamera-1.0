@@ -84,7 +84,7 @@ assert.match(html, /artenweltEingabe/,'Weltweite Arten müssen suchbar sein');
 assert.match(html, /nabu-wissen/,'NABU-Hilfen müssen sichtbar sein');
 assert.match(html, /aktualisiereArtenAuswahl\(\)/, 'Neue Arten müssen sofort in der Artenauswahl erscheinen');
 assert.match(album, /if \(katalogGroesse !== ARTEN\.length\) baueKatalog\(\)/, 'Reisearten müssen im Sammelbuch erscheinen');
-assert.match(html, /bewerteFoto\(original,manuell\?null:feld\)/, 'Manuelle Fotos müssen auf Schärfe und Belichtung geprüft werden');
+assert.match(html, /const original=beste\.blob,qualitaet=beste,schaerfe=qualitaet\.schaerfe/, 'Die ausgewählte Aufnahme muss mit ihrer Schärfe- und Belichtungsbewertung gespeichert werden');
 assert.equal(manifest.display, 'standalone');
 assert.ok(manifest.icons.some(icon => icon.sizes === '192x192'));
 assert.ok(manifest.icons.some(icon => icon.sizes === '512x512'));
