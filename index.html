@@ -948,13 +948,19 @@ async function knipsen(bewegung,manuell=false){
   belegt=true;aktualisiereFotoTaste();
   try{
     if(manuell&&box){await fokussiereVogel(box);await new Promise(resolve=>setTimeout(resolve,700))}
-    const original=await kameraFoto(),feld=!manuell&&box?{...box}:{x:0,y:0,w:1,h:1};
-    const qualitaet=await bewerteFoto(original,manuell?null:feld),schaerfe=qualitaet.schaerfe;
+    const feld=box?{...box}:{x:0,y:0,w:1,h:1},kandidaten=[];
+    for(let i=0;i<(manuell?3:1);i++){
+      if(i)await new Promise(resolve=>setTimeout(resolve,240));
+      const blob=await kameraFoto(),werte=await bewerteFoto(blob,feld);
+      kandidaten.push({blob,...werte});
+    }
+    const beste=kandidaten.sort((a,b)=>b.qualitaet-a.qualitaet)[0];
+    const original=beste.blob,qualitaet=beste,schaerfe=qualitaet.schaerfe;
     const ausschnitt=await fotoAusschnitt(original,feld).catch(()=>null),gespeichert=await fotoKomprimieren(original);
     let id=Date.now();while(meta[id]||fotos.has(id))id++;
     await speichereFoto(id,gespeichert);zeige(id,gespeichert);
     speichern();album();
-    status('Foto gespeichert. Die Vogelart wird jetzt bestimmt …');
+    status(manuell?'Bestes von drei Fotos ausgewählt und gespeichert. Die Vogelart wird jetzt bestimmt …':'Foto gespeichert. Die Vogelart wird jetzt bestimmt …');
     const ergebnis=await erkennen(id,[!manuell&&ausschnitt?ausschnitt:original]);
     if(Number.isFinite(schaerfe)){meta[id]={...meta[id],schaerfe:Math.round(schaerfe||0),belichtung:Math.round(qualitaet.belichtung),qualitaet:qualitaet.qualitaet};speichern();album()}
     if(schaerfe!==null&&schaerfe<MIN_SCHAERFE)status('Foto gespeichert, wirkt aber etwas unscharf. Halte das Handy ruhiger, tippe auf den Vogel zum Fokussieren und fotografiere bei mehr Licht.');
