@@ -771,8 +771,9 @@ const sammelbuch = (() => {
   }
 
   const erzeugteArtPNGs = new Map();
+  const artPNGKey = 'vogelbuch-art-pngs-v2';
   try {
-    const gespeichert = JSON.parse(localStorage.getItem('vogelbuch-art-pngs') || '{}');
+    const gespeichert = JSON.parse(localStorage.getItem(artPNGKey) || '{}');
     for (const [slug, png] of Object.entries(gespeichert)) if (typeof png === 'string' && png.startsWith('data:image/png')) erzeugteArtPNGs.set(slug, png);
   } catch {}
   async function erzeugeArtPNG(art) {
@@ -799,7 +800,7 @@ const sammelbuch = (() => {
       erzeugteArtPNGs.set(slug, png);
       try {
         const alle = Object.fromEntries(erzeugteArtPNGs);
-        localStorage.setItem('vogelbuch-art-pngs', JSON.stringify(alle));
+        localStorage.setItem(artPNGKey, JSON.stringify(alle));
       } catch {}
       return png;
     } finally { URL.revokeObjectURL(url); }
