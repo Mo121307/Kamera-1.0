@@ -1019,3 +1019,23 @@ dialog button{border-radius:12px}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* Kamera-Feinschliff: Fokus auf Aufnahmequalität statt auf Technik-Labels. */
+.kameraqualitaet {
+  margin: 12px 0 2px;
+  padding: 11px 13px;
+  border: 1px solid #DCE5D9;
+  border-left: 3px solid #64836C;
+  border-radius: 0 13px 13px 0;
+  background: #F2F6F0;
+  color: #43584A;
+  line-height: 1.5;
+}
+#status[role="status"] { min-height: 1.5em; }
+.besuchfortschritt progress { accent-color: #527A5D; }
+@media (max-width: 700px) {
+  .revolut-kamerapanel { padding: 11px; border-radius: 19px; }
+  #sucher, #sucher video { border-radius: 18px; }
+  .kamera-aktionen button { flex: 1 1 100%; }
+}
