@@ -28,12 +28,20 @@ export async function ladeVogelerkennung(arten) {
   const netz = await ort.InferenceSession.create(modell, { executionProviders: ['wasm'] });
   const normalisiere = name => name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
   const katalog = new Map();
-  for (const [deutsch, wissenschaftlich] of arten) {
+  for (const [deutsch, wissenschaftlich, englisch] of arten) {
     const taxon = normalisiere(wissenschaftlich);
     katalog.set(taxon, deutsch);
     katalog.set(taxon.split(' ').slice(0, 2).join(' '), deutsch);
+    if (englisch) katalog.set(normalisiere(englisch), deutsch);
   }
   if (katalog.has('curruca communis')) katalog.set('sylvia communis', katalog.get('curruca communis'));
+  // NRW-Gartenprofil: häufige Brutvögel erhalten einen kleinen Prioritätsvorteil.
+  // Grundlage: NWO-Brutvogelatlas und Artenliste NRW; ein Habitat-/Saisonmodell wäre präziser.
+  const nrwPrior = new Map([
+    ...['Amsel','Blaumeise','Buchfink','Haussperling','Kohlmeise','Mönchsgrasmücke','Ringeltaube','Rotkehlchen','Zaunkönig','Zilpzalp'].map(name => [name, 1.28]),
+    ...['Buntspecht','Elster','Eichelhäher','Feldsperling','Grünfink','Kleiber','Rabenkrähe','Singdrossel','Star','Stieglitz','Türkentaube'].map(name => [name, 1.14]),
+    ...['Bachstelze','Gimpel','Heckenbraunelle','Hausrotschwanz','Kernbeißer','Schwanzmeise','Sumpfmeise','Tannenmeise'].map(name => [name, 1.06])
+  ]);
   const eingabe = document.createElement('canvas');
   eingabe.width = eingabe.height = groesse;
   const kontext = eingabe.getContext('2d', { willReadFrequently: true });
@@ -78,11 +86,16 @@ export async function ladeVogelerkennung(arten) {
       const werte = await bewerten(bild);
       werte.forEach((wert, index) => { mittel[index] += wert / bilder.length; });
     }
-    let top = 0;
-    for (let index = 1; index < mittel.length; index++) if (mittel[index] > mittel[top]) top = index;
-    let zweitwert = 0;
-    mittel.forEach((wert, index) => { if (index !== top) zweitwert = Math.max(zweitwert, wert); });
-    const sicherheit = mittel[top];
+    const rang = Array.from(mittel, (wert, index) => {
+      const modellname = namen[index];
+      const taxon = normalisiere(modellname);
+      const deutsch = katalog.get(taxon) || katalog.get(taxon.split(' ').slice(0, 2).join(' '));
+      const prior = deutsch ? (nrwPrior.get(deutsch) || 1) : 0.88;
+      return { index, wert, deutsch, prior, gewichtet: wert * prior };
+    }).filter(e => e.index !== hintergrund).sort((a, b) => b.gewichtet - a.gewichtet);
+    const top = rang[0];
+    const zweitwert = rang[1]?.gewichtet || 0;
+    const sicherheit = top?.wert || 0;
     let gelernt = '';
     const norm = Math.hypot(...mittel);
     let besterAbstand = .9;
@@ -93,14 +106,26 @@ export async function ladeVogelerkennung(arten) {
       if (aehnlichkeit > besterAbstand) { besterAbstand = aehnlichkeit; gelernt = beispiel.art; }
     }
     const p = Math.round(sicherheit * 100);
-    if (top === hintergrund) return { art: '', p, leer: true, leerSicher: sicherheit >= 0.8 };
+    if (!top || top.index === hintergrund) return { art: '', p, leer: true, leerSicher: sicherheit >= 0.8 };
 
-    const rang = Array.from(mittel, (wert, index) => ({ index, wert })).filter(e => e.index !== hintergrund).sort((a, b) => b.wert - a.wert).slice(0, 3).map(e => ({ name: namen[e.index], punkte: Math.round(e.wert * 100) }));
-    const name = namen[top];
-    const taxon = normalisiere(name);
-    const direkt = katalog.get(taxon) || katalog.get(taxon.split(' ').slice(0, 2).join(' '));
-    const art = gelernt || (direkt && sicherheit >= 0.32 && sicherheit - zweitwert >= 0.08 ? direkt : '');
-    return { art, vorschlag: direkt || name, p, abstand: Math.round((sicherheit-zweitwert)*100), alternativen: rang, ausserhalb: !direkt, gelernt: !!gelernt };
+    const direkt = top.deutsch;
+    const art = gelernt || (direkt && sicherheit >= 0.32 && top.gewichtet - zweitwert >= 0.08 ? direkt : '');
+    const alternativen = rang.slice(0, 3).map(e => ({
+      name: e.deutsch || 'Unbekannte Vogelart',
+      punkte: Math.round(e.wert * 100),
+      nrw: e.prior > 1.04
+    }));
+    return {
+      art,
+      vorschlag: gelernt || direkt || 'Unbekannte Vogelart',
+      modellname: direkt ? '' : namen[top.index],
+      p,
+      abstand: Math.round((top.gewichtet - zweitwert) * 100),
+      alternativen,
+      ausserhalb: !direkt,
+      gelernt: !!gelernt,
+      nrwProfil: true
+    };
   };
 
   klassifizieren.lernen = async (blob, art, id) => {
