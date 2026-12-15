@@ -68,3 +68,9 @@ Alle 104 Vogelbilder liegen jetzt zusätzlich als WebP vor: Die Bilddaten sinken
 - Der weltweite Artenfinder nutzt die iNaturalist-Taxonomie für die manuelle Ergänzung. Das lokale Bildmodell erkennt weiterhin nur seine trainierten Klassen; unbekannte oder unsichere Vorschläge werden nicht als sichere Bestimmung ausgegeben.
 - Artendetails können freie, korrekt attribuierte Fotos aus Wikimedia Commons anzeigen. NABU-Hilfen verlinken auf die Originalquellen zu Vogelporträts, Fütterung, Fensterschutz und Nistkästen.
 - Das Design wurde mit einem klaren, touchfreundlichen Premium-System überarbeitet. Physische Kameraleistung und iPhone-Hardware müssen weiterhin auf echten Geräten geprüft werden.
+
+
+### Akustische Vogelbestimmung
+- Der Bereich **Vogelstimmen erkennen** verknüpft das Vogelbuch mit **BirdNET Live** für iPhone/iPad und Android. Die offizielle App bietet Echtzeit-Erkennung direkt auf dem Gerät, Offline-Nutzung, Datei-Analyse und einen ARU-Modus für geplante Langzeit-Aufnahmen.
+- Als installationsfreie Alternative ist die offizielle BirdNET-Browserdemo verlinkt. Sie kann über das Mikrofon aufnehmen und die Audiodaten lokal im Browser analysieren.
+- Die akustische Erkennung ist bewusst ein separates Fachwerkzeug: Das Bildmodell des Vogelbuchs wird dadurch nicht künstlich als Audio-KI ausgegeben. Bestätigte Arten lassen sich anschließend als Sichtung im Sammelalbum festhalten.
