@@ -312,14 +312,14 @@
         <button class="profil-einstellkarte" type="button" data-sichtung><span aria-hidden="true">📝</span><span><strong>Fund eintragen</strong><small>Eine Beobachtung von Hand ergänzen</small></span><svg class="icon"><use href="#i-rechts"/></svg></button>
       </div>
       <div class="hilfekarten">
-        <details class="hilfeeintrag"><summary><span aria-hidden="true">📲</span><span><strong>Vogelbuch als App installieren</strong><small>Direkt vom Startbildschirm öffnen</small></span></summary><p>Android: Öffne das Browser-Menü und wähle „App installieren“ oder „Zum Startbildschirm hinzufügen“. iPhone und iPad: Öffne diese Seite in Safari, tippe auf „Teilen“ und wähle „Zum Home-Bildschirm“. Deine lokalen Beobachtungen bleiben auf diesem Gerät.</p></details>
+        <details class="hilfeeintrag"><summary><span aria-hidden="true">📲</span><span><strong>Vogelbuch als App installieren</strong><small>Direkt vom Startbildschirm öffnen</small></span></summary><p>Android: Öffne das Browser-Menü und wähle „App installieren“ oder „Zum Startbildschirm hinzufügen“. iPhone und iPad: Öffne diese Seite in Safari, tippe auf „Teilen“ und wähle „Zum Home-Bildschirm“. Deine lokalen Beobachtungen bleiben auf diesem Gerät; dauerhafter Browser-Speicher wird nach Möglichkeit aktiviert.</p></details>
         <details class="hilfeeintrag"><summary><span aria-hidden="true">🔔</span><span><strong>Meldung auf ein anderes Gerät</strong><small>Erfahre, welche Art am Futterhaus war</small></span></summary><p>Mit einem privaten ntfy-Kanal kannst du den Artnamen an ein zweites Gerät schicken. Installiere ntfy dort, abonniere einen eigenen schwer zu erratenden Kanalnamen und trage denselben Namen hier ein. Es wird nur der erkannte Artname gesendet.</p><label for="kanal">Dein Kanalname</label><input id="kanal" aria-label="Kanalname" placeholder="Privater Kanalname"></details>
-        <details class="hilfeeintrag"><summary><span aria-hidden="true">🧰</span><span><strong>Sicherung & Gerätewechsel</strong><small>Fotos und Beobachtungen mitnehmen</small></span></summary><p>Die Sicherung enthält deine Einstellungen, Beobachtungen, Notizen, Lerndaten und Archivfotos. Speichere sie regelmäßig an einem sicheren Ort. Auf dem neuen Gerät kannst du sie hier wieder laden; vorhandene Einträge werden ergänzt.</p><div class="reihe"><button class="haupt" id="raus" type="button">Sicherung speichern</button><label class="taste" for="rein">Sicherung laden</label><input id="rein" type="file" accept="application/json,.json" hidden></div><p id="sicherungsstand" role="status"></p></details>
+        <details class="hilfeeintrag"><summary><span aria-hidden="true">🧰</span><span><strong>Sicherung & Gerätewechsel</strong><small>Fotos und Beobachtungen mitnehmen</small></span></summary><p>Die Sicherung enthält deine Einstellungen, Beobachtungen, Notizen, Lerndaten, Sammelkarten und Archivfotos. Speichere sie regelmäßig außerhalb dieses Geräts. Auf einem neuen Gerät kannst du sie hier wieder laden; vorhandene Einträge werden ergänzt.</p><div class="reihe"><button class="haupt" id="raus" type="button">Komplette Sicherung speichern</button><label class="taste" for="rein">Sicherung laden</label><input id="rein" type="file" accept="application/json,.json" hidden></div><p id="sicherungsstand" role="status"></p><p id="speicherSchutz" class="speicher-schutz" role="status" aria-live="polite">Dauerhafter Gerätespeicher wird geprüft …</p></details>
         <details class="hilfeeintrag"><summary><span aria-hidden="true">📶</span><span><strong>Die Kamera startet nicht?</strong><small>Die häufigsten Lösungen</small></span></summary><ul><li>Öffne das Vogelbuch über die GitHub-Pages-Adresse mit „https“.</li><li>Erlaube den Kamerazugriff in den Einstellungen deines Browsers.</li><li>Lass die Seite geöffnet, während die Kamera beobachtet.</li><li>Bei wenig Licht helfen eine feste Halterung und eine helle Futterstelle.</li></ul></details>
         <details class="hilfeeintrag"><summary><span aria-hidden="true">🔎</span><span><strong>Wie funktioniert die Bestimmung?</strong><small>Tipps für gute Erkennung</small></span></summary><p>Gib dem Modell beim ersten Start einen Moment zum Laden. Eine ruhige Kamera, genügend Licht und ein gut sichtbarer Vogel helfen. Prüfe unsichere Vorschläge im Archiv und korrigiere sie dort – so bleibt deine Sammlung verlässlich.</p></details>
         <details class="hilfeeintrag"><summary><span aria-hidden="true">🪶</span><span><strong>Was füttere ich am besten?</strong><small>Gut für Vögel und den Garten</small></span></summary><p>Winterfütterung ist laut NABU vor allem von November bis Februar bei Frost und Schnee sinnvoll. Sommerfütterung ist umstritten und braucht besondere Sorgfalt: Von April bis Juli kein Fettfutter und keine großen, fettreichen Samen anbieten. Futter- und Wasserstellen regelmäßig reinigen. Bei kranken oder toten Vögeln die Fütterung sofort einstellen und erst im nächsten Winter wieder aufnehmen.</p><a href="https://www.nabu.de/aktiv-werden/tieren-helfen/tipps-zur-vogelfuetterung" target="_blank" rel="noopener noreferrer">NABU-Fütterungstipps lesen ↗</a></details>
       </div>
-      <p class="datenschutz-hinweis">Deine Fotos, Notizen und Beobachtungen bleiben in diesem Browser. Für ein anderes Gerät brauchst du eine Sicherung.</p>
+      <p class="datenschutz-hinweis">Deine Fotos, Notizen, Karten und Beobachtungen bleiben in diesem Browser. Dauerhafter Speicher schützt vor automatischer Bereinigung, ersetzt aber kein extern gespeichertes Backup.</p>
     </section>
   </section>
 </main>
@@ -385,6 +385,19 @@ let z={x:0,y:0,w:1,h:1},aktiv=false,belegt=false,vorher=null,treffer=0,db,sperre
 const MIN_SCHAERFE=18;
 let vogelModell=null,vogelModellLade=null,besuch=null,letzteVogelSichtung=0,vogelTreffer=0,letzteVogelKonfidenz=0,letzteTrefferZeit=0,letzteArtenProbe=0,artenProbeLaeuft=false;
 let dbBereitAufloesen;const dbBereit=new Promise(resolve=>dbBereitAufloesen=resolve);
+async function sichereSpeicherDauerhaft(){
+  const anzeige=$('#speicherSchutz');
+  if(!navigator.storage?.persisted){anzeige.textContent='Dieser Browser bietet keinen dauerhaften Speicher. Bitte regelmäßig eine Sicherungsdatei speichern.';return}
+  try{
+    let dauerhaft=await navigator.storage.persisted();
+    if(!dauerhaft&&navigator.storage.persist)dauerhaft=await navigator.storage.persist();
+    const belegung=await navigator.storage.estimate(),mb=n=>Number.isFinite(n)?(n/1048576).toFixed(1)+' MB':'';
+    anzeige.textContent=dauerhaft
+      ?'Dauerhafter Gerätespeicher ist aktiviert. '+(mb(belegung.usage)?mb(belegung.usage)+' von '+mb(belegung.quota)+' belegt.':'')+' Browser-Bereinigung löscht diese Daten normalerweise nicht. Exportiere trotzdem regelmäßig eine Sicherung.'
+      :'Der Browser hat dauerhaften Speicher nicht freigegeben. Deine Daten bleiben lokal, können aber bei Speicherknappheit oder beim Löschen der Website-Daten entfernt werden. Bitte eine Sicherung speichern.';
+  }catch{anzeige.textContent='Speicherstatus nicht prüfbar. Bitte regelmäßig eine Sicherungsdatei speichern.'}
+}
+sichereSpeicherDauerhaft();
 async function speichereFoto(id,blob){await dbBereit;if(!db)throw new Error('Der Fotospeicher ist nicht verfügbar');return new Promise((ok,nein)=>{let tx;try{tx=db.transaction('f','readwrite');tx.objectStore('f').put(blob,id)}catch(e){nein(e);return}tx.oncomplete=()=>ok(true);tx.onerror=tx.onabort=()=>nein(tx.error||new Error('Speichern fehlgeschlagen'))})}
 async function fotoKomprimieren(blob,maxKante=8192,qualität=.98){
   if(!blob.type.startsWith('image/'))return blob;
@@ -528,7 +541,6 @@ async function starteKamera(){
     const bildmass=bildbreite&&bildhoehe?' · '+bildbreite+' × '+bildhoehe:'';
     $('#aufnahmeInfo').textContent=(fotoaufnahme?'Hochauflösende Fotoaufnahme aktiv':'Livebild-Aufnahme aktiv')+bildmass+'. Die Auflösung richtet sich nach dem Kamerastream des Browsers. Automatische Serienfotos nur mit aktivierter Live-Erkennung.';
     status('Kamera bereit. Du kannst direkt ein Foto aufnehmen. Für automatische Serienfotos aktiviere die Live-Erkennung (Beta).');
-    navigator.storage?.persist?.();
     if($('#betaErkennung').checked)starteUeberwachung();
     if(stand.futterBereich)zeigeFutterRahmen();
   }catch(e){video.srcObject?.getTracks?.().forEach(t=>t.stop());video.srcObject=null;$('#sucher').classList.remove('kamera-an');kameraErwuenscht=false;status('Kamera nicht verfügbar. Öffne die Seite über HTTPS oder localhost und erlaube den Kamerazugriff.');$('#kamera').textContent='Kamera einschalten';$('#kamera').disabled=false;$('#los').disabled=true;$('#foto').disabled=true;entferneStabilitaetssensoren()}
@@ -1698,7 +1710,7 @@ try{
 }catch(e){dbBereitAufloesen()}
 
 // Sicherungsdateien sind mit dem Format der Einzeldatei kompatibel: vk, vm, vg, vt, vk-ntfy, vn* und Fotos.
-const merkschluessel=k=>/^(vm|vg|vt|vk|vk-ntfy|vogelbuch-live-beta|vogelbuch-eigene-arten)$/.test(k)||k.startsWith('vn');
+const merkschluessel=k=>/^(vm|vg|vt|vk|vk-ntfy|vogelbuch-live-beta|vogelbuch-eigene-arten|vogelbuch-art-pngs|vogelbuch-foto-fingerprints)$/.test(k)||k.startsWith('vn');
 $('#raus').onclick=async()=>{
   const taste=$('#raus');taste.disabled=true;$('#sicherungsstand').textContent='Sicherung wird erstellt …';
   try{
