@@ -87,3 +87,9 @@ for (const file of ['album.css','design.css','familie.css']) {
   assert.equal(depth, 0, 'CSS-Klammern fehlerhaft: ' + file);
 }
 console.log('Vogelbuch-Check bestanden: 104 Arten, drei Merkmale, ' + webpCount + ' WebP-Bilder, PNG-Fallbacks, IDs, Skripte, Manifest, Offline-App und Foto-Schema.');
+
+assert.match(html, /id="vogelstimmen"/, 'Akustische Bestimmung muss erreichbar sein');
+assert.match(html, /birdnet-live\/id6776168518/, 'BirdNET Live muss auf iOS verlinkt sein');
+assert.match(html, /de\.tu_chemnitz\.mi\.kahst\.birdnet_live/, 'BirdNET Live muss auf Android verlinkt sein');
+assert.match(html, /birdnet\.cornell\.edu\/demo/, 'Browserbasierte Tonerkennung muss verlinkt sein');
+assert.ok(worker.includes('vogelbuch-shell-v12'));
