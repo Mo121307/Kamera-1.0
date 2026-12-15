@@ -377,6 +377,8 @@ const sammelbuch = (() => {
     'Nilgans':['#b09a7f','#6a7a8a','#d8c8ae','#b9754a','#6a3f26','#d98a8c'],
     'Zippammer':['#8a6a4e','#6b4e37','#d6905a','#cfd2d3','#2a2a2a','#7a7a76'],
     'Zaunammer':['#7e7448','#6a5236','#e6d27a','#e8d65a','#1d1d1d','#8b8678'],
+    'Kalifornienhäher':['#7b8585','#285f9a','#f0ece1','#2868a8','#367fbd','#282c30'],
+    'Kalifornischer Buschhäher':['#7b8585','#285f9a','#f0ece1','#2868a8','#367fbd','#282c30'],
     'Grauammer':['#a3896a','#7b6249','#e6dcc6','#d9cbb0','#5c4a38','#b99a6a'],
     'Schlagschwirl':['#8a7a5a','#6d5f44','#e9e2cf','#e1d9c3','#4a402b','#6d6054'],
     'Waldschnepfe':['#8a6a45','#5a4330','#c9b08a','#b99f7c','#3a2d20','#a89070'],
@@ -462,7 +464,7 @@ const sammelbuch = (() => {
     const watvogel=/scolopax|cinclus|gallinago|charadrius|vanellus/.test(taxon);
     const flug=/apus|hirundo|delichon/.test(taxon);
     const taube=/columba|streptopelia/.test(taxon);
-    const rabenvogel=/corvus|pica|garrulus|coloeus|nucifraga/.test(taxon);
+    const rabenvogel=/corvus|pica|garrulus|coloeus|nucifraga|aphelocoma/.test(taxon);
     const form=eule?'eule':reiher?'reiher':watvogel?'watvogel':wasser?'wasser':specht?'specht':greif?'greif':flug?'flug':taube?'taube':rabenvogel?'rabenvogel':'singvogel';
     let koerperform=eule
       ? 'M91 119 C84 102 89 78 103 64 C112 55 130 53 144 61 C159 69 168 88 164 108 C159 126 143 135 124 134 C108 133 97 128 91 119 Z'
@@ -656,6 +658,15 @@ const sammelbuch = (() => {
       fleck('M82 96 Q101 81 126 80 L139 89 Q117 90 91 108 Z',name==='Eichelhäher'?'#557e9d':'#292e2d');
       if(name==='Eichelhäher')for(let x=91;x<122;x+=7)linie(`M${x} 91 l4 7`,'#e4d8c3',1.6);
       if(name==='Elster')fleck('M104 116 Q84 128 63 145 L92 129 Z','#f8f6ec');
+    }
+    if(/Kalifornienhäher|Kalifornischer Buschhäher/i.test(name)||/aphelocoma/.test(taxon)){
+      // Kalifornienhäher: blauer Kopf, Flügel und langer blauer Schwanz, grauer Rücken, helle Kehle.
+      fleck('M119 48 Q139 34 162 47 L170 65 Q157 78 132 72 L119 61 Z','#2868a8');
+      fleck('M78 95 Q103 73 135 77 L154 92 Q127 91 95 111 Z','#285f9a');
+      fleck('M83 106 Q111 91 142 96 L151 106 Q125 113 99 118 Z','#f0ece1');
+      fleck('M77 105 Q43 119 7 151 Q48 136 84 116 Z','#285f9a');
+      fleck('M140 47 Q155 39 166 53 L165 62 Q153 57 142 61 Z','#367fbd');
+      linie('M91 96 Q112 84 134 86 M96 102 Q117 91 140 94','#d7e5ef',1.4);
     }
     if(['Rauchschwalbe','Mehlschwalbe'].includes(name)){
       fleck('M126 76 Q145 69 162 78 L159 87 Q144 82 130 87 Z','#303636');
