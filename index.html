@@ -1177,7 +1177,8 @@ const MISSIONEN=[
   ['Nisthilfe','Hänge einen passenden Nistkasten auf oder schaffe Brutplätze für Schwalben und Mauersegler.'],
   ['Heimische Sträucher','Pflanze Holunder, Schlehe oder Weißdorn. Sie tragen Beeren und beherbergen viele Insekten.'],
   ['Insektenfreundlich','Verzichte auf Gift im Garten. Insekten sind die wichtigste Nahrung für Jungvögel.'],
-  ['Mitzählen','Exportiere deine Beobachtungen und melde sie bei einer Zählaktion, zum Beispiel der Stunde der Gartenvögel.']];
+  ['Mitzählen','Exportiere deine Beobachtungen und melde sie bei einer Zählaktion, zum Beispiel der Stunde der Gartenvögel.'],
+  ['Rücksichtsvoll beobachten','Halte Abstand, vermeide Klangattrappen und nähere dich weder Nestern noch Schlafplätzen.']];
 let erledigt={};try{erledigt=JSON.parse(localStorage.getItem('vogelbuch-missionen'))||{}}catch(e){}
 function schutzAnzahl(){return MISSIONEN.filter(([titel])=>erledigt[titel]===true).length}
 function artenhilfe(){
@@ -1604,7 +1605,7 @@ function album(){
   const monate=besuche.map(b=>new Date(b[0]).getMonth());
   const roteAnzahl=gefunden.filter(a=>ROTE_NRW[a[0]]&&ROTE_NRW[a[0]]!=='Vorwarnliste').length;
   artenhilfe();
-  const schutzFortschritt=schutzAnzahl();const ab=[['Rote-Liste-Achtsamkeit',roteAnzahl>=1],['Vogelfreundlicher Anfang',schutzFortschritt>=1],['Lebensraum-Hüter',schutzFortschritt>=3],['Garten voller Rückzugsorte',schutzFortschritt>=5],['Erster Vogel',gefunden.length>=1],['10 Arten',gefunden.length>=10],['20 Arten',gefunden.length>=20],['5 Arten an einem Tag',heute>=5],['50 Besuche',besuche.length>=50],['Wintergast',monate.some(m=>m<2||m===11)],['Frühaufsteher (vor 8 Uhr)',besuche.some(b=>new Date(b[0]).getHours()<8)],...Object.keys(GRUPPEN).slice(0,-1).map(g=>[g+' komplett',ARTEN.filter(a=>gruppe(a[0])===g).every(a=>zahl(a[0]))])];
+  const schutzFortschritt=schutzAnzahl();const ab=[['Rote-Liste-Sichtung',roteAnzahl>=1],['Leiser Naturfreund',erledigt['Rücksichtsvoll beobachten']===true],['Vogelfreundlicher Anfang',schutzFortschritt>=1],['Lebensraum-Hüter',schutzFortschritt>=3],['Garten voller Rückzugsorte',schutzFortschritt>=5],['Erster Vogel',gefunden.length>=1],['10 Arten',gefunden.length>=10],['20 Arten',gefunden.length>=20],['5 Arten an einem Tag',heute>=5],['50 Besuche',besuche.length>=50],['Wintergast',monate.some(m=>m<2||m===11)],['Frühaufsteher (vor 8 Uhr)',besuche.some(b=>new Date(b[0]).getHours()<8)],...Object.keys(GRUPPEN).slice(0,-1).map(g=>[g+' komplett',ARTEN.filter(a=>gruppe(a[0])===g).every(a=>zahl(a[0]))])];
   melden(gefunden.map(a=>a[0]));
   const daten=new Map(gefunden.map(([name])=>{
     const sichtungen=da.filter(([,eintrag])=>eintrag.art===name);
@@ -1668,7 +1669,7 @@ function album(){
     const latWerte=alleKoordinaten.map(([,m])=>Number(m.lat)),lonWerte=alleKoordinaten.map(([,m])=>Number(m.lon));
     const minRL=Math.min(...latWerte),maxRL=Math.max(...latWerte),minRN=Math.min(...lonWerte),maxRN=Math.max(...lonWerte);
     roteLayer.replaceChildren(...roteFunde.map(([id,m])=>{
-      const x=36+(Number(m.lon)-minRN)/(maxRN-minRN||1)*568,y=26+(maxRL-Number(m.lat))/(maxRL-minRL||1)*198;
+      const x=maxRN===minRN?320:36+(Number(m.lon)-minRN)/(maxRN-minRN)*568,y=maxRL===minRL?125:26+(maxRL-Number(m.lat))/(maxRL-minRL)*198;
       const punkt=document.createElementNS('http://www.w3.org/2000/svg','circle');punkt.setAttribute('class','rote-kartenpunkt');punkt.setAttribute('cx',String(x));punkt.setAttribute('cy',String(y));punkt.setAttribute('r','10');
       const titel=document.createElementNS('http://www.w3.org/2000/svg','title');titel.textContent=m.art+' · '+ROTE_NRW[m.art];punkt.append(titel);return punkt;
     }));
