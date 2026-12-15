@@ -879,7 +879,7 @@ const sammelbuch = (() => {
     const jahr = typeof ERSTBESCHREIBUNG !== 'undefined' ? ERSTBESCHREIBUNG.get(art[0]) : null;
     const wissenschaft = element('span', 'marken-wissenschaft', (art[1] || '').toLocaleLowerCase('de'));
     bild.append(wissenschaft);
-    if (titelFoto) bild.append(element('span', 'marken-fotolabel', `N° ${nummer(id)} · FOTO`));
+    if (titelFoto && !/Automatisch ergänzte Art|Zusätzliche Art aus deiner Reise/.test(art[7] || '')) bild.append(element('span', 'marken-fotolabel', `N° ${nummer(id)} · FOTO`));
     bild.append(element('span', 'marken-katalog', `N° ${nummer(id)}`));
     if (eintrag?.besuche > 1) bild.append(element('span', 'wiederfund-plakette', `×${eintrag.besuche}`));
 
