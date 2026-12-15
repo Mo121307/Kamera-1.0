@@ -78,7 +78,7 @@ assert.match(html, /indexedDB\.open\('vogel',1\)/);
 assert.match(html, /createObjectStore\('f'\)/);
 assert.match(html, /vogelbuch-live-beta/);
 assert.match(html, /id="installApp"/);
-assert.ok(worker.includes('vogelbuch-shell-v16'));
+assert.ok(worker.includes('vogelbuch-shell-v17'));
 assert.match(html,/modusVogelhaus/,'Vogelhausmodus muss auswählbar sein');
 assert.match(html,/Vogelhausmodus pausiert möglicherweise/,'Hintergrundbetrieb muss ehrlich als eingeschränkt angezeigt werden');
 assert.ok(worker.includes('vogelerkennung.js?v=12'));
@@ -98,7 +98,7 @@ assert.match(html, /id="vogelstimmen"/, 'Akustische Bestimmung muss erreichbar s
 assert.match(html, /birdnet-live\/id6776168518/, 'BirdNET Live muss auf iOS verlinkt sein');
 assert.match(html, /de\.tu_chemnitz\.mi\.kahst\.birdnet_live/, 'BirdNET Live muss auf Android verlinkt sein');
 assert.match(html, /birdnet\.cornell\.edu\/demo/, 'Browserbasierte Tonerkennung muss verlinkt sein');
-assert.ok(worker.includes('vogelbuch-shell-v16'));
+assert.ok(worker.includes('vogelbuch-shell-v17'));
 
 assert.match(album, /vogelbuchErzeugeArtPNG/, 'Neue Arten müssen eine eigene PNG-Karte erhalten');
 assert.match(album, /image\/png/, 'Artenkarten müssen als PNG erzeugt werden');
