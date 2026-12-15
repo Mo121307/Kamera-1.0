@@ -74,6 +74,7 @@ assert.match(html, /for\(let i=0;i<\(manuell\?3:1\);i\+\+\)/, 'Manuelle Fotos w�
 assert.match(html, /kandidaten\.sort\(\(a,b\)=>b\.qualitaet-a\.qualitaet\)/, 'Die beste manuelle Aufnahme wird nach Schärfe und Belichtung gewählt');
 assert.match(album, /erzeugeArtPNG\(art\)\.then\(png => \{ if \(bild\.isConnected\) bild\.src = png; \}\)/, 'Jede neu ergänzte Art erhält ihre passende PNG-Karte');
 assert.match(album, /frisch-entdeckt/, 'Neue Entdeckungen erhalten einen kurzen Schimmereffekt');
+assert.doesNotMatch(album, /if \(titelFoto\) bild\.append\(element\('span', 'marken-fotolabel'/, 'Automatisch ergänzte Arten dürfen ihre Illustration nicht als Foto markieren');
 assert.match(css, /vogelkarte-glanz/, 'Entdeckungskarten erhalten einen dezenten Glanz');
 assert.match(html, /setTimeout\(resolve,420\)/,'Automatische Serienbilder brauchen Zeit für Fokus und Belichtung');
 assert.match(html, /await optimiereZoom\(box\)/, 'Der automatische Zoom muss vor der Aufnahme angewendet werden');
@@ -93,11 +94,11 @@ assert.match(html, /indexedDB\.open\('vogel',1\)/);
 assert.match(html, /createObjectStore\('f'\)/);
 assert.match(html, /vogelbuch-live-beta/);
 assert.match(html, /id="installApp"/);
-assert.ok(worker.includes('vogelbuch-shell-v20'));
+assert.ok(worker.includes('vogelbuch-shell-v21'));
 assert.match(html,/modusVogelhaus/,'Vogelhausmodus muss auswählbar sein');
 assert.match(html,/Vogelhausmodus pausiert möglicherweise/,'Hintergrundbetrieb muss ehrlich als eingeschränkt angezeigt werden');
 assert.ok(worker.includes('vogelerkennung.js?v=14'));
-assert.ok(worker.includes('album.js?v=47') && worker.includes('design.css?v=20'));
+assert.ok(worker.includes('album.js?v=48') && worker.includes('design.css?v=20'));
 assert.ok(worker.includes('vogelbuch-runtime-v1'));
 assert.ok(worker.includes('onnxruntime-web@1.20.1/dist/'));
 assert.ok(worker.includes('app-icon-512.png'));
@@ -113,7 +114,7 @@ assert.match(html, /id="vogelstimmen"/, 'Akustische Bestimmung muss erreichbar s
 assert.match(html, /birdnet-live\/id6776168518/, 'BirdNET Live muss auf iOS verlinkt sein');
 assert.match(html, /de\.tu_chemnitz\.mi\.kahst\.birdnet_live/, 'BirdNET Live muss auf Android verlinkt sein');
 assert.match(html, /birdnet\.cornell\.edu\/demo/, 'Browserbasierte Tonerkennung muss verlinkt sein');
-assert.ok(worker.includes('vogelbuch-shell-v20'));
+assert.ok(worker.includes('vogelbuch-shell-v21'));
 
 assert.match(album, /vogelbuchErzeugeArtPNG/, 'Neue Arten müssen eine eigene PNG-Karte erhalten');
 assert.match(album, /image\/png/, 'Artenkarten müssen als PNG erzeugt werden');
