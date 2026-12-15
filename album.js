@@ -813,30 +813,26 @@ const sammelbuch = (() => {
     bild.loading = 'lazy';
     bild.decoding = 'async';
     bild.fetchPriority = 'low';
-    if (eintrag?.foto) bild.src = eintrag.foto;
-    else {
-      const slug = artSlug(art[0]), basis = `./assets/${slug}`, eigenesPNG = erzeugteArtPNGs.get(slug);
+    const slug = artSlug(art[0]), basis = `./assets/${slug}`, eigenesPNG = erzeugteArtPNGs.get(slug);
+    const neuErgaenzt = /Automatisch ergänzte Art|Zusätzliche Art aus deiner Reise/.test(art[7] || '');
+    if (neuErgaenzt) {
+      const ersatz = () => { bild.remove(); if (!fenster.querySelector('.silhouette, .artenillustration')) fenster.append(vogelillustration(art)); };
       if (eigenesPNG) bild.src = eigenesPNG;
-      else {
-        bild.dataset.fallback = 'png';
-        bild.src = basis + '.webp';
-        bild.addEventListener('error', () => {
-          if (bild.dataset.fallback === 'png') {
-            bild.dataset.fallback = 'illustration';
-            bild.src = basis + '.png';
-            return;
-          }
-          if (/Automatisch ergänzte Art|Zusätzliche Art aus deiner Reise/.test(art[7] || '')) {
-            erzeugeArtPNG(art).then(png => { bild.src = png; }).catch(() => {
-              bild.remove();
-              if (!fenster.querySelector('.silhouette, .artenillustration')) fenster.append(vogelillustration(art));
-            });
-            return;
-          }
-          bild.remove();
-          if (!fenster.querySelector('.silhouette, .artenillustration')) fenster.append(vogelillustration(art));
-        });
-      }
+      else erzeugeArtPNG(art).then(png => { if (bild.isConnected) bild.src = png; }).catch(ersatz);
+    } else if (eintrag?.foto) bild.src = eintrag.foto;
+    else if (eigenesPNG) bild.src = eigenesPNG;
+    else {
+      bild.dataset.fallback = 'png';
+      bild.src = basis + '.webp';
+      bild.addEventListener('error', () => {
+        if (bild.dataset.fallback === 'png') {
+          bild.dataset.fallback = 'illustration';
+          bild.src = basis + '.png';
+          return;
+        }
+        bild.remove();
+        if (!fenster.querySelector('.silhouette, .artenillustration')) fenster.append(vogelillustration(art));
+      });
     }
     fenster.append(bild);
     return fenster;
@@ -891,6 +887,8 @@ const sammelbuch = (() => {
     fuss.append(element('strong', '', art[0]));
     if (eintrag) {
       const letzte = eintrag?.beobachtungen?.[0]?.datum || eintrag?.datum;
+      const zeitpunkt = letzte instanceof Date ? letzte.getTime() : Number(letzte);
+      if (zeitpunkt > 0 && Date.now() - zeitpunkt < 90000) taste.classList.add('frisch-entdeckt');
       fuss.append(element('small', '', letzte ? `Zuletzt ${new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'short' }).format(letzte)}` : 'Entdeckt'));
     } else {
       const ungesehen = element('small', 'karten-ungesehen', 'Noch nicht gesehen');
