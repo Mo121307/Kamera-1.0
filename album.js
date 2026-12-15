@@ -134,16 +134,19 @@ const sammelbuch = (() => {
       const eingabeDatum = $('#sichtungsdatum')?.value;
       let zeit = eingabeDatum ? new Date(eingabeDatum).getTime() : Date.now();
       if (!Number.isFinite(zeit)) zeit = Date.now();
+      if (zeit > Date.now() + 6e4) zeit = Date.now();
       while (meta[zeit] || fotos.has(zeit)) zeit++;
       const datei = $('#sichtungsfoto')?.files?.[0] || null;
       const ort = $('#sichtungsort')?.value.trim() || '';
+      const neueArt = !daten.has(name);
       meta[zeit] = { art: name, hand: true, ohne: true, ort };
       speichern();
       if (datei) window.dispatchEvent(new CustomEvent('vogelbuch:foto-feldnotiz', { detail: { id: zeit, datei } }));
       seite = bogen;
-      $('#sichtungsdialog').close();
+      schliesseDialog($('#sichtungsdialog'));
       album();
       meldung(`${name} wurde in dein Album geklebt.`);
+      if (neueArt) window.VogelFx?.feier(innerWidth / 2, innerHeight / 3, { anzahl: 28 });
       const karte = boegen[bogen].karten.find(({ art }) => art[0] === name);
       const eingetragen = $(`${ansicht === 'buch' ? '#sammelbuch' : '#album'} [data-kartennummer="${karte.id}"]`);
       eingetragen?.focus({ preventScroll: true });
@@ -166,8 +169,8 @@ const sammelbuch = (() => {
     $('#sichtungsdatum').value = jetzt.toISOString().slice(0, 16);
     $('#sichtungsfotoName').innerHTML = 'Foto hinzufügen <small>JPG, PNG oder HEIC</small>';
     $('#ortstatus').textContent = 'Der Standort wird nur auf Wunsch und grob gerundet gespeichert.';
-    $('#sichtungsdialog').showModal();
-    $('#sichtungssuche').focus();
+    zeigeDialog($('#sichtungsdialog'));
+    $('#sichtungssuche')?.focus();
   }
 
   function meldung(text) {
@@ -956,250 +959,315 @@ const sammelbuch = (() => {
     } catch { bereich.replaceChildren(element('p','artfoto-laden','Artfotos sind gerade offline. Deine eigenen Aufnahmen und das Sammelbuch funktionieren weiter.')); }
   }
 
+  const ROTE_STUFE = { 'vom Aussterben bedroht': 'rl-1', 'stark gefährdet': 'rl-2', 'gefährdet': 'rl-3', 'Vorwarnliste': 'rl-v', 'extrem selten': 'rl-x' };
+  const gezeigteKarten = new Set();
+  const zeitFormat = zeit => new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(zeit);
+  const reduzierteBewegung = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  const gezeigteArten = () => gezeigteKarten;
+  const merkeGezeigt = name => gezeigteKarten.add(name);
+  const kurzDatum = zeit => new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'short', year: 'numeric' }).format(zeit);
+  const gueltigesDatum = wert => {
+    if (wert === undefined || wert === null || wert === '') return null;
+    const zeit = wert instanceof Date ? wert : new Date(wert);
+    return Number.isFinite(zeit.getTime()) ? zeit : null;
+  };
+
+  function infokachel(titel, text, klasse = '') {
+    const kachel = element('div', `infokachel ${klasse}`.trim());
+    kachel.append(element('span', 'infokachel-titel', titel), element('p', '', text));
+    return kachel;
+  }
+
+  function kennzahl(wert, bezeichnung) {
+    const feld = element('div', 'kennzahl');
+    feld.append(element('strong', '', String(wert)), element('span', '', bezeichnung));
+    return feld;
+  }
+
   function oeffneKarte({ art, id }, abschnitt) {
     const [name, wissenschaftlich, , groesse, merkmale, lebensraum, nahrung, tipp] = art;
     const eintrag = daten.get(name);
+    const dialog = $('#kartendialog');
     const inhalt = $('#karteninhalt');
-    const label = element('p', 'rubrik', `Karte #${nummer(id)} · ${abschnitt.name}`);
-    const titel = element('h2', '', name);
-    titel.id = 'kartentitel';
+    const farben = federfarben[name] || vogelpalette(name, art);
     inhalt.className = eintrag ? 'entdeckt' : 'verdeckt';
-    inhalt.replaceChildren(label, titel);
-    const bildbereich = element('div', 'detail-bildbereich');
-    const illustration = artbild(eintrag ? { foto: null } : null, art);
-    illustration.classList.add('detailbild');
-    const tafelnBild = illustration.querySelector('img');
-    if (tafelnBild) tafelnBild.alt = `${name}, Briefmarkentafel`;
-    else { illustration.setAttribute('role', 'img'); illustration.setAttribute('aria-label', `${name}, illustrierte Briefmarkentafel`); }
-    bildbereich.append(illustration);
-    const aufnahmen = eintrag?.fotos?.length ? eintrag.fotos : eintrag?.foto ? [{url:eintrag.foto,datum:eintrag.datum}] : [];
-    if (aufnahmen.length) {
-      const foto = artbild({foto:aufnahmen[0].url}, art);
-      foto.classList.add('detailbild', 'detailfoto');
-      foto.querySelector('img').alt = `${name}, bestes gespeichertes Foto`;
-      foto.hidden = true;
-      bildbereich.append(foto);
-      const umschalter = element('div', 'detail-umschalter');
-      const illTaste = element('button', 'aktiv', 'Tafel');
-      const fotoTaste = element('button', '', aufnahmen.length > 1 ? `Fotos (${aufnahmen.length})` : 'Mein Foto');
-      illTaste.type = fotoTaste.type = 'button';
-      illTaste.setAttribute('aria-pressed', 'true');fotoTaste.setAttribute('aria-pressed', 'false');
-      const fotogalerie = element('div', 'detail-fotogalerie');
-      fotogalerie.hidden = true;
-      const fotoinfo = element('p','detail-foto-info');
-      const bild = foto.querySelector('img');
-      let aktiveAufnahme = 0;
-      const titelbildTaste = element('button', 'detail-titelbild', 'Dieses Foto als Titelbild wählen');
-      titelbildTaste.type = 'button';
-      const zeigeTitelbildStatus = aufnahme => {
-        const gepinnt = Boolean(aufnahme?.coverPinned);
-        titelbildTaste.textContent = gepinnt ? 'Titelbild ausgewählt · lösen' : 'Dieses Foto als Titelbild wählen';
-        titelbildTaste.setAttribute('aria-pressed', String(gepinnt));
-        titelbildTaste.hidden = !aufnahme?.id || foto.hidden;
-      };
-      titelbildTaste.addEventListener('click', () => {
-        const aufnahme = aufnahmen[aktiveAufnahme];
-        if (!aufnahme?.id) return;
-        const gepinnt = !aufnahme.coverPinned;
-        aufnahmen.forEach(fotoEintrag => { fotoEintrag.coverPinned = false; });
-        aufnahme.coverPinned = gepinnt;
-        window.dispatchEvent(new CustomEvent('vogelbuch:cover-pin', { detail: { id: aufnahme.id, art: name, pinned: gepinnt } }));
-        zeigeTitelbildStatus(aufnahme);
-      });
-      const zeigeFotoInfo = aufnahme => {
-        const zeit = aufnahme.datum instanceof Date ? aufnahme.datum : new Date(aufnahme.datum || aufnahme.id || Date.now());
-        const datum = Number.isFinite(zeit.getTime()) ? new Intl.DateTimeFormat('de-DE',{year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(zeit) : 'Aufnahmezeit unbekannt';
-        const details = [datum];
-        if (aufnahme.p) details.push(`Bestimmung: ${Math.round(aufnahme.p)} %`);
-        fotoinfo.textContent = details.join(' · ');
-      };
-      zeigeFotoInfo(aufnahmen[0]);
-      aufnahmen.forEach((aufnahme, index) => {
-        const taste = element('button', `detail-fotoauswahl${index === 0 ? ' aktiv' : ''}`);
-        taste.type = 'button';
-        taste.setAttribute('aria-label', `${index === 0 ? 'Bestes Foto' : `Foto ${index + 1}`} von ${name} ansehen`);
-        taste.setAttribute('aria-pressed', String(index === 0));
-        const mini = element('img');mini.src = aufnahme.url;mini.alt = '';
-        const zeitpunkt = aufnahme.datum ? new Date(aufnahme.datum) : null;
-        const zeitText = zeitpunkt && Number.isFinite(zeitpunkt.getTime())
-          ? new Intl.DateTimeFormat('de-DE', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).format(zeitpunkt)
-          : '';
-        taste.append(mini, element('span', '', (index === 0 ? 'Bestes Foto' : `Foto ${index + 1}`) + (zeitText ? ` · ${zeitText}` : '')));
-        taste.addEventListener('click', () => {
-          bild.src = aufnahme.url;
-          aktiveAufnahme = index;
-          bild.alt = `${name}, ${index === 0 ? 'bestes Foto' : `Foto ${index + 1}`}`;
-          zeigeFotoInfo(aufnahme);
-          zeigeTitelbildStatus(aufnahme);
-          fotogalerie.querySelectorAll('button').forEach((knopf, nummer) => {
-            const aktiv = nummer === index;knopf.classList.toggle('aktiv', aktiv);knopf.setAttribute('aria-pressed', String(aktiv));
-          });
-        });
-        fotogalerie.append(taste);
-      });
-      const vergleichTaste = element('button', '', 'Vergleich');vergleichTaste.type = 'button';
-      vergleichTaste.onclick = () => { bildbereich.dataset.vergleich = 'ja';illustration.hidden = false;foto.hidden = false;fotogalerie.hidden = aufnahmen.length < 2;illTaste.classList.remove('aktiv');fotoTaste.classList.remove('aktiv');vergleichTaste.classList.add('aktiv');zeigeTitelbildStatus(aufnahmen[aktiveAufnahme]) };
-      illTaste.onclick = () => { delete bildbereich.dataset.vergleich;vergleichTaste.classList.remove('aktiv'); illustration.hidden = false;foto.hidden = true;fotogalerie.hidden = true;illTaste.classList.add('aktiv');fotoTaste.classList.remove('aktiv');illTaste.setAttribute('aria-pressed','true');fotoTaste.setAttribute('aria-pressed','false');zeigeTitelbildStatus(aufnahmen[aktiveAufnahme]) };
-      fotoTaste.onclick = () => { delete bildbereich.dataset.vergleich;vergleichTaste.classList.remove('aktiv'); illustration.hidden = true;foto.hidden = false;fotogalerie.hidden = aufnahmen.length < 2;fotoTaste.classList.add('aktiv');illTaste.classList.remove('aktiv');fotoTaste.setAttribute('aria-pressed','true');illTaste.setAttribute('aria-pressed','false');zeigeTitelbildStatus(aufnahmen[aktiveAufnahme]) };
-      umschalter.append(illTaste, fotoTaste, vergleichTaste);
-      fotoTaste.onclick(); // zuerst das eigene Foto zeigen
-      bildbereich.append(umschalter);
-      if (aufnahmen.length > 1) bildbereich.append(fotogalerie);
-      bildbereich.append(titelbildTaste, fotoinfo);
-    }
-    inhalt.append(bildbereich);
-    const artfotoBereich=element('section','artfoto-bereich');
-    void ladeArtfotos(wissenschaftlich,artfotoBereich);
-    inhalt.append(artfotoBereich);
-    const postkarte = element('section', 'postkarte');
-    postkarte.setAttribute('aria-label', `Feldpostkarte ${name}`);
-    const postkarteDrehung = element('div', 'postkarte-drehung');
-    const postkarteVorn = element('div', 'postkarte-seite postkarte-vorn');
-    const postkarteHinten = element('div', 'postkarte-seite postkarte-hinten');
-    postkarteVorn.setAttribute('aria-hidden', 'false');
-    postkarteHinten.setAttribute('aria-hidden', 'true');
-    postkarteHinten.inert = true;
-    const stempel = element('span', 'postkartenstempel', `#${nummer(id)}`);
-    const erstjahr = typeof ERSTBESCHREIBUNG !== 'undefined' ? ERSTBESCHREIBUNG.get(name) : null;
-    postkarteVorn.append(element('span', 'postkartenrubrik', 'Feldpostkarte · Vogelbuch'), element('strong', 'postkartentitel', name));
-    if (erstjahr) postkarteVorn.append(element('span', 'postkartenjahr', `Erstbeschreibung ${erstjahr}`));
-    postkarteVorn.append(stempel);
-    const beobachtungen = eintrag?.beobachtungen || [];
-    const ersterFund = beobachtungen[beobachtungen.length - 1];
-    const fundDatum = ersterFund?.datum || eintrag?.datum;
-    const rueckDatum = fundDatum ? new Intl.DateTimeFormat('de-DE',{year:'numeric',month:'long',day:'numeric'}).format(new Date(fundDatum)) : 'Noch nicht gesehen';
-    const rueckOrt = ersterFund?.ort || eintrag?.ort || 'Ort nicht hinterlegt';
-    const rueckLinks = element('div', 'postkarten-ruecklinks');
-    const notizText = (() => { try { return localStorage.getItem(`vn${name}`) || 'Noch keine Feldnotiz.'; } catch { return 'Feldnotiz nicht verfügbar.'; } })();
-    rueckLinks.append(element('span', 'postkartenrubrik', 'Feldnotiz'), element('p', 'postkarten-notiz', notizText));
-    const trennlinie = element('span', 'postkarten-trennlinie');
-    trennlinie.setAttribute('aria-hidden', 'true');
-    const rueckRechts = element('div', 'postkarten-rueckrechts');
-    const marke = element('div', 'postkarten-miniatur');
-    const miniBild = element('img');
-    miniBild.alt = '';
-    miniBild.loading = 'lazy';
-    miniBild.decoding = 'async';
-    const miniBasis = `./assets/${artSlug(name)}`;
-    miniBild.dataset.fallback = 'png';
-    miniBild.src = miniBasis + '.webp';
-    miniBild.addEventListener('error', () => {
-      if (miniBild.dataset.fallback === 'png') {
-        miniBild.dataset.fallback = 'illustration';
-        miniBild.src = miniBasis + '.png';
-        return;
-      }
-      miniBild.remove();
-      marke.append(vogelillustration(art));
+    inhalt.style.setProperty('--vogel-a', farben[0]);
+    inhalt.style.setProperty('--vogel-b', farben[2]);
+    inhalt.style.setProperty('--vogel-akzent', farben[4]);
+    inhalt.replaceChildren();
+
+    const griff = element('span', 'sheet-griff');
+    griff.setAttribute('aria-hidden', 'true');
+
+    // ---- Medienbühne (Silhouette als Rückfall, darüber Tafel und eigenes Foto)
+    const aufnahmen = (eintrag?.fotos?.length ? eintrag.fotos : eintrag?.foto ? [{ url: eintrag.foto, datum: eintrag.datum }] : []).map(aufnahme => ({ ...aufnahme }));
+    const buehne = element('div', 'medienbuehne');
+    const silhouette = artbild(null, art);
+    silhouette.classList.add('buehne-silhouette');
+    const tafel = element('img', 'buehne-tafel');
+    tafel.alt = `${name}, Tafel`;
+    tafel.addEventListener('load', () => tafel.classList.add('bereit'));
+    tafel.addEventListener('error', () => tafel.remove());
+    tafel.src = `./assets/${artSlug(name)}.png`;
+    const foto = element('img', 'buehne-foto');
+    foto.alt = `${name}, mein Foto`;
+    buehne.append(silhouette, tafel);
+    if (aufnahmen.length) buehne.append(foto);
+    const kartenmarke = element('span', 'buehne-chip buehne-chip-links', `Karte #${nummer(id)}`);
+    const statusmarke = element('span', `buehne-chip buehne-chip-rechts${eintrag ? ' ok' : ''}`, eintrag ? 'Entdeckt' : 'Noch unentdeckt');
+    buehne.append(kartenmarke, statusmarke);
+
+    // ---- Umschalter „Mein Foto“ ↔ „Tafel“
+    const segment = element('div', 'segment');
+    segment.setAttribute('role', 'group');
+    segment.setAttribute('aria-label', 'Bildansicht');
+    const fotoTaste = element('button', '', 'Mein Foto');
+    const tafelTaste = element('button', '', 'Tafel');
+    fotoTaste.type = tafelTaste.type = 'button';
+    fotoTaste.disabled = !aufnahmen.length;
+    segment.append(fotoTaste, tafelTaste);
+    const setzeBuehne = ansichtName => {
+      buehne.dataset.ansicht = ansichtName;
+      fotoTaste.setAttribute('aria-pressed', String(ansichtName === 'foto'));
+      tafelTaste.setAttribute('aria-pressed', String(ansichtName === 'tafel'));
+    };
+    fotoTaste.addEventListener('click', () => setzeBuehne('foto'));
+    tafelTaste.addEventListener('click', () => setzeBuehne('tafel'));
+
+    // ---- Fotoauswahl, Aufnahmezeit, Titelbild-Pin
+    let aktiv = 0;
+    const fotoinfo = element('p', 'foto-zeit');
+    const galerie = element('div', 'fotoleiste');
+    const pinTaste = element('button', 'sekundaer');
+    pinTaste.type = 'button';
+    const zeigeAufnahme = index => {
+      const aufnahme = aufnahmen[index];
+      if (!aufnahme) return;
+      aktiv = index;
+      foto.src = aufnahme.url;
+      const zeit = gueltigesDatum(aufnahme.datum || aufnahme.id);
+      const teile = [zeit ? zeitFormat(zeit) : 'Aufnahmezeit unbekannt'];
+      if (aufnahme.p) teile.push(`Bestimmung: ${Math.round(aufnahme.p)} %`);
+      fotoinfo.textContent = teile.join(' · ');
+      galerie.querySelectorAll('button').forEach((knopf, nr) => { knopf.setAttribute('aria-pressed', String(nr === index)); knopf.classList.toggle('aktiv', nr === index); });
+      const gepinnt = Boolean(aufnahme.coverPinned);
+      pinTaste.textContent = gepinnt ? 'Titelbild lösen' : 'Als Titelbild';
+      pinTaste.setAttribute('aria-pressed', String(gepinnt));
+    };
+    aufnahmen.forEach((aufnahme, index) => {
+      if (aufnahmen.length < 2) return;
+      const knopf = element('button', 'fotoknopf');
+      knopf.type = 'button';
+      knopf.setAttribute('aria-label', `Foto ${index + 1} von ${name} ansehen`);
+      const mini = element('img');
+      mini.src = aufnahme.url;
+      mini.alt = '';
+      knopf.append(mini);
+      knopf.addEventListener('click', () => { zeigeAufnahme(index); setzeBuehne('foto'); });
+      galerie.append(knopf);
     });
-    marke.append(miniBild);
-    const tagesstempel = element('span', 'postkarten-tagesstempel', `${rueckDatum} · ${rueckOrt}`);
-    rueckRechts.append(marke, tagesstempel);
-    const merkmalListe = element('ul', 'postkarten-merkmale');
-    for (const merkmal of merkmale.split(/,\s*/).map(wert => wert.trim()).filter(Boolean).slice(0, 3)) merkmalListe.append(element('li', '', merkmal));
-    rueckRechts.append(merkmalListe);
-    postkarteHinten.replaceChildren(rueckLinks, trennlinie, rueckRechts);
-    const umdrehen = element('button', 'postkarte-umdrehen', 'Karte umdrehen');
-    umdrehen.type = 'button';
-    umdrehen.setAttribute('aria-pressed', 'false');
-    umdrehen.addEventListener('click', () => {
-      const gedreht = !postkarteDrehung.classList.contains('gedreht');
-      postkarteDrehung.classList.toggle('gedreht', gedreht);
-      postkarteVorn.inert = gedreht;
-      postkarteVorn.setAttribute('aria-hidden', String(gedreht));
-      postkarteHinten.inert = !gedreht;
-      postkarteHinten.setAttribute('aria-hidden', String(!gedreht));
-      umdrehen.setAttribute('aria-pressed', String(gedreht));
-      umdrehen.textContent = gedreht ? 'Vorderseite zeigen' : 'Karte umdrehen';
+    pinTaste.addEventListener('click', () => {
+      const aufnahme = aufnahmen[aktiv];
+      if (!aufnahme?.id) return;
+      const neu = !aufnahme.coverPinned;
+      aufnahmen.forEach(eintragFoto => { eintragFoto.coverPinned = false; });
+      aufnahme.coverPinned = neu;
+      window.dispatchEvent(new CustomEvent('vogelbuch:cover-pin', { detail: { id: aufnahme.id, art: name, pinned: neu } }));
+      zeigeAufnahme(aktiv);
     });
-    postkarteDrehung.append(postkarteVorn, postkarteHinten);
-    postkarte.append(postkarteDrehung);
-    inhalt.append(postkarte, umdrehen);
-    const kennzeichen=element('p','wissenschaftlich',wissenschaftlich);
-    const fakten=element('div','detail-fakten');
-    for(const [schluessel,wert] of [['Größe',groesse],['Lebensraum',lebensraum],['Nahrung',nahrung]]){
-      const kachel=element('article','faktenkachel');kachel.append(element('span','',schluessel),element('strong','',wert));fakten.append(kachel);
+    if (aufnahmen.length) zeigeAufnahme(0);
+    pinTaste.hidden = !aufnahmen.some(aufnahme => aufnahme.id);
+    galerie.hidden = aufnahmen.length < 2;
+
+    // ---- Entdeckermoment: beim ersten Fund blendet das Foto in 200 ms über die Silhouette
+    const ersterFund = aufnahmen.length > 0 && !gezeigteArten().has(name);
+    if (ersterFund && !reduzierteBewegung()) {
+      setzeBuehne('start');
+      requestAnimationFrame(() => requestAnimationFrame(() => setzeBuehne('foto')));
+    } else {
+      setzeBuehne(aufnahmen.length ? 'foto' : 'tafel');
     }
-    const wissen=element('div','artenwissen');
-    const merkmal=element('article','artenwissen-kachel');merkmal.append(element('span','wissen-zeichen','👀'),element('div','',undefined));
-    merkmal.lastChild.append(element('strong','','Woran du ihn erkennst'),element('p','',merkmale));
-    const tippKachel=element('article','artenwissen-kachel');tippKachel.append(element('span','wissen-zeichen','🌱'),element('div','',undefined));
-    tippKachel.lastChild.append(element('strong','','So kannst du helfen'),element('p','',tipp));
-    wissen.append(merkmal,tippKachel);
+    if (aufnahmen.length) merkeGezeigt(name);
+
+    // ---- Kopf mit Name, wissenschaftlichem Namen und Chips
+    const kopf = element('header', 'karten-kopf');
+    const titel = element('h2', 'artenname', name);
+    titel.id = 'kartentitel';
+    kopf.append(element('p', 'rubrik', abschnitt.name), titel, element('p', 'wissenschaftlich', wissenschaftlich));
+    const chips = element('ul', 'chipreihe');
+    if (groesse) chips.append(element('li', '', groesse));
     if (ROTE_LISTE[name]) {
-      const rote = element('article', 'artenwissen-kachel'); rote.append(element('span', 'wissen-zeichen', '🚩'), element('div', '', undefined));
-      rote.lastChild.append(element('strong', '', ROTE_LISTE[name] === 'Vorwarnliste' ? 'Vorwarnliste in NRW' : `Rote Liste NRW: ${ROTE_LISTE[name]}`), element('p', '', 'Einstufung der Brutvögel Nordrhein-Westfalens (Rote Liste 2021). Deine Beobachtungen helfen bei Zählungen. Fundorte seltener Arten bitte nicht öffentlich posten.'));
-      wissen.append(rote);
+      chips.append(element('li', ROTE_STUFE[ROTE_LISTE[name]] || '', ROTE_LISTE[name] === 'Vorwarnliste' ? 'Vorwarnliste NRW' : `Rote Liste NRW: ${ROTE_LISTE[name]}`));
     }
-    inhalt.append(kennzeichen,fakten,wissen);
-    const aktionen = element('div', 'detail-aktionen');
-    const fundTaste = element('button', 'haupt', eintrag ? 'Weiteren Fund eintragen' : 'Fund eintragen');
-    fundTaste.type = 'button';
-    fundTaste.prepend(icon('plus'));
-    fundTaste.addEventListener('click', () => { schliesseDialog($('#kartendialog')); sichtungsdialogOeffnen(); $('#gesehen').value = name; });
-    aktionen.append(fundTaste);
-    inhalt.append(aktionen);
+    if (chips.children.length) kopf.append(chips);
+
+    inhalt.append(griff, buehne, segment, fotoinfo, galerie, kopf);
+
+    // ---- Kennzahlen (nur bei entdeckten Arten)
+    const beobachtungen = Array.isArray(eintrag?.beobachtungen) ? eintrag.beobachtungen : [];
     if (eintrag) {
-      const anzahl=element('p','fundort-detail',`Schon ${eintrag.besuche}× in deinem Album`);
-      const verlauf=element('section','detail-verlauf');
-      verlauf.append(element('h3','','Deine Beobachtungen'));
-      const fundliste=element('ol','fundliste');
-      const beobachtungen=Array.isArray(eintrag.beobachtungen)?eintrag.beobachtungen:[];
-      for(const fund of beobachtungen.slice(0,8)){
-        const zeile=element('li','besuch');
-        const vorschau=element('span','besuch-vorschau');
-        if(fund.vorschau){const bild=element('img');bild.src=fund.vorschau;bild.alt='';vorschau.append(bild)}
-        const text=element('span','besuch-text');
-        const zeit=fund.datum instanceof Date?fund.datum:new Date(fund.datum);
-        const lesbar=Number.isFinite(zeit.getTime())?new Intl.DateTimeFormat('de-DE',{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(zeit):'Datum unbekannt';
-        text.append(element('strong','',lesbar),element('span','',fund.ort||'Ort nicht angegeben'),element('small','',fund.fotos?`${fund.fotos} ${fund.fotos===1?'Foto':'Fotos'}`:'Ohne Foto'));
-        zeile.append(vorschau,text);
-        fundliste.append(zeile);
+      const zuletzt = gueltigesDatum(beobachtungen[0]?.datum || eintrag.datum);
+      const zahlen = element('div', 'kennzahlen');
+      zahlen.append(
+        kennzahl(eintrag.besuche ?? (beobachtungen.length || 1), 'Besuche'),
+        kennzahl(aufnahmen.length, aufnahmen.length === 1 ? 'Foto' : 'Fotos'),
+        kennzahl(zuletzt ? kurzDatum(zuletzt) : '–', 'Zuletzt')
+      );
+      inhalt.append(zahlen);
+    }
+
+    // ---- Aktionen
+    const aktionen = element('div', 'detail-aktionen');
+    const eintragen = element('button', 'haupt', eintrag ? 'Weiteren Fund eintragen' : 'Fund eintragen');
+    eintragen.type = 'button';
+    eintragen.prepend(icon('plus'));
+    eintragen.addEventListener('click', () => { schliesseDialog(dialog); sichtungsdialogOeffnen(); $('#gesehen').value = name; });
+    const teilen = element('button', 'sekundaer', 'Als Karte teilen');
+    teilen.type = 'button';
+    teilen.hidden = !window.Feldpostkarte;
+    teilen.addEventListener('click', async () => {
+      const aufnahme = aufnahmen[aktiv];
+      const bild = aufnahme?.url || (tafel.isConnected && tafel.classList.contains('bereit') ? tafel.src : '');
+      teilen.disabled = true;
+      try {
+        const ergebnis = await window.Feldpostkarte.teilen({
+          name, wissenschaftlich, bild, modus: aufnahme?.url ? 'foto' : 'tafel',
+          datum: aufnahme ? gueltigesDatum(aufnahme.datum || aufnahme.id) : null,
+          ort: beobachtungen[0]?.ort || '', farbe: farben[0], akzent: farben[4], entdeckt: Boolean(eintrag)
+        });
+        if (ergebnis === 'gespeichert') meldung(`Karte von ${name} gespeichert.`);
+      } catch (fehler) {
+        console.error('Karte teilen', fehler);
+        meldung('Die Karte konnte nicht erstellt werden.');
       }
-      if(fundliste.childElementCount)verlauf.append(fundliste);
-      if(beobachtungen.length>8)verlauf.append(element('p','fundort-detail',`und ${beobachtungen.length-8} ältere Beobachtungen`));
-      if(beobachtungen.length)inhalt.append(verlauf);
+      teilen.disabled = false;
+    });
+    aktionen.append(eintragen, teilen, pinTaste);
+    inhalt.append(aktionen);
+
+    // ---- Bestimmungsmerkmale (3) und Infokacheln
+    const merkmalBereich = element('section', 'detail-merkmale');
+    const merkmalListe = element('ul', 'merkmalliste');
+    for (const merkmal of String(merkmale || '').split(/,\s*/).filter(Boolean).slice(0, 3)) merkmalListe.append(element('li', '', merkmal));
+    merkmalBereich.append(element('h3', '', 'Woran du ihn erkennst'), merkmalListe);
+    inhalt.append(merkmalBereich);
+
+    const kacheln = element('div', 'kacheln');
+    if (lebensraum) kacheln.append(infokachel('Lebensraum', lebensraum));
+    if (nahrung) kacheln.append(infokachel('Futter', nahrung));
+    if (tipp) kacheln.append(infokachel('Tipp zum Anlocken', tipp, 'breit'));
+    if (kacheln.children.length) inhalt.append(kacheln);
+
+    // ---- Besuche und Notiz
+    if (eintrag) {
+      if (beobachtungen.length) {
+        const verlauf = element('section', 'detail-verlauf');
+        verlauf.append(element('h3', '', `Deine Besuche (${eintrag.besuche ?? beobachtungen.length})`));
+        const fundliste = element('ol', 'besuchliste');
+        for (const fund of beobachtungen.slice(0, 8)) {
+          const zeile = element('li', 'besuch');
+          if (fund.visitClusterId) zeile.dataset.visitClusterId = fund.visitClusterId;
+          const vorschau = element('span', 'besuch-vorschau');
+          if (fund.vorschau) { const bild = element('img'); bild.src = fund.vorschau; bild.alt = ''; vorschau.append(bild); }
+          const zeit = gueltigesDatum(fund.datum);
+          const text = element('span', 'besuch-text');
+          text.append(element('strong', '', zeit ? zeitFormat(zeit) : 'Datum unbekannt'));
+          text.append(element('span', '', fund.ort || 'Ort nicht angegeben'));
+          if (fund.fotos) text.append(element('small', '', `${fund.fotos} ${fund.fotos === 1 ? 'Foto' : 'Fotos'}`));
+          zeile.append(vorschau, text);
+          fundliste.append(zeile);
+        }
+        verlauf.append(fundliste);
+        if (beobachtungen.length > 8) verlauf.append(element('p', 'fundort-detail', `und ${beobachtungen.length - 8} ältere Besuche`));
+        inhalt.append(verlauf);
+      }
       const notizen = element('div', 'detail-notizen');
       const notizlabel = element('label', 'notizlabel', 'Deine Notiz');
       notizlabel.htmlFor = 'kartennotiz';
       const notiz = element('textarea');
       notiz.id = 'kartennotiz';
       notiz.rows = 3;
-      try { notiz.value = localStorage.getItem(`vn${name}`) || ''; } catch {}
-      notiz.addEventListener('change', () => { try { localStorage.setItem(`vn${name}`, notiz.value); } catch {} });
+      try { notiz.value = localStorage.getItem(`vn${name}`) || ''; } catch { /* Speicher gesperrt */ }
+      notiz.addEventListener('change', () => { try { localStorage.setItem(`vn${name}`, notiz.value); } catch { /* Speicher gesperrt */ } });
       notizen.append(notizlabel, notiz);
-      inhalt.append(anzahl,notizen);
-      if (eintrag.ort) inhalt.append(element('p', 'fundort-detail', `Zuletzt gesehen: ${eintrag.ort}`));
-    } else {
-      inhalt.append(element('p', 'detail-hinweis', `Vielleicht entdeckst du ihn bald bei dir. Halte die Augen offen und ergänze deinen Fund, wenn du ihn siehst.`));
+      inhalt.append(notizen);
     }
-    const gesang=element('div','gesangspieler');
-    const abspielen=element('button','gesang-link');abspielen.type='button';abspielen.setAttribute('aria-label',`Gesang von ${name} abspielen`);
-    const playIcon=icon('abspielen','gesang-playicon');abspielen.append(playIcon,element('span','','Gesang anhören'),element('span','gesang-status','Suche Aufnahme …'));
-    const credit=element('a','gesang-credit','Aufnahme ansehen');credit.hidden=true;credit.target='_blank';credit.rel='noopener noreferrer';
-    const alternative=element('a','gesang-alternative','Weitere Aufnahmen öffnen');alternative.href=`https://xeno-canto.org/species/${encodeURIComponent(wissenschaftlich.replace(/ /g,'-'))}`;alternative.target='_blank';alternative.rel='noopener noreferrer';
-    const audioplayer=document.createElement('audio');audioplayer.preload='none';let audioUrl='',audioSuche;
-    const sucheGesang=()=>{
-      if(audioSuche)return audioSuche;
-      if(typeof fetch!=='function'||typeof URLSearchParams!=='function'){abspielen.disabled=false;abspielen.querySelector('.gesang-status').textContent='Gesangssuche auf diesem Gerät nicht verfügbar';return Promise.resolve('')}
-      const parameter=new URLSearchParams({action:'query',generator:'search',gsrsearch:`filetype:audio "${wissenschaftlich}" bird song`,gsrnamespace:'6',gsrlimit:'8',prop:'imageinfo',iiprop:'url|mime|extmetadata',format:'json',origin:'*'});
-      audioSuche=fetch(`https://commons.wikimedia.org/w/api.php?${parameter}`).then(r=>{if(!r.ok)throw Error();return r.json()}).then(data=>{
-        const page=Object.values(data.query?.pages||{}).find(p=>p.imageinfo?.[0]?.mime?.startsWith('audio/'));
-        if(!page)throw Error();const info=page.imageinfo[0];audioUrl=info.url;
-        const artist=info.extmetadata?.Artist?.value?.replace(/<[^>]*>/g,'')||'unbekannt';credit.href=info.descriptionurl;credit.textContent=`${page.title.replace('File:','')} · ${artist}`;credit.hidden=false;
-        abspielen.disabled=false;abspielen.querySelector('.gesang-status').textContent='Tippen zum Abspielen';return audioUrl;
-      }).catch(()=>{abspielen.disabled=false;abspielen.querySelector('.gesang-status').textContent='Keine Aufnahme gefunden';return ''});
-      abspielen.disabled=true;return audioSuche;
+
+    // ---- Gesang (Wikimedia Commons)
+    const gesang = element('div', 'gesangspieler');
+    const abspielen = element('button', 'gesang-link');
+    abspielen.type = 'button';
+    abspielen.setAttribute('aria-label', `Gesang von ${name} abspielen`);
+    const playIcon = icon('abspielen', 'gesang-playicon');
+    const statusText = element('span', 'gesang-status', 'Tippen zum Abspielen');
+    abspielen.append(playIcon, element('span', '', 'Gesang anhören'), statusText);
+    const credit = element('a', 'gesang-credit', 'Aufnahme ansehen');
+    credit.hidden = true; credit.target = '_blank'; credit.rel = 'noopener noreferrer';
+    const alternative = element('a', 'gesang-alternative', 'Weitere Aufnahmen öffnen');
+    alternative.href = `https://xeno-canto.org/species/${encodeURIComponent(wissenschaftlich.replace(/ /g, '-'))}`;
+    alternative.target = '_blank'; alternative.rel = 'noopener noreferrer';
+    const audioplayer = document.createElement('audio');
+    audioplayer.preload = 'none';
+    let audioUrl = '', audioSuche = null;
+    const setzeSpiel = (spielt, text) => {
+      playIcon.querySelector('use').setAttribute('href', spielt ? '#i-pause-audio' : '#i-abspielen');
+      statusText.textContent = text;
+      abspielen.classList.toggle('spielt', spielt);
     };
-    abspielen.onclick=async()=>{
-      if(audioplayer.paused){if(!audioUrl&&!await sucheGesang())return;if(audioplayer.src!==audioUrl)audioplayer.src=audioUrl;
-        try{await audioplayer.play();playIcon.querySelector('use').setAttribute('href','#i-pause-audio');abspielen.querySelector('.gesang-status').textContent='Wiedergabe läuft'}catch{abspielen.querySelector('.gesang-status').textContent='Tippe erneut zum Abspielen'}}
-      else{audioplayer.pause();playIcon.querySelector('use').setAttribute('href','#i-abspielen');abspielen.querySelector('.gesang-status').textContent='Pausiert'}
+    const sucheGesang = () => {
+      if (audioSuche) return audioSuche;
+      if (typeof fetch !== 'function' || typeof URLSearchParams !== 'function') {
+        statusText.textContent = 'Gesangssuche auf diesem Gerät nicht verfügbar';
+        return Promise.resolve('');
+      }
+      const parameter = new URLSearchParams({
+        action: 'query', generator: 'search', gsrsearch: `filetype:audio "${wissenschaftlich}" bird song`, gsrnamespace: '6',
+        gsrlimit: '8', prop: 'imageinfo', iiprop: 'url|mime|extmetadata', format: 'json', origin: '*'
+      });
+      audioSuche = fetch(`https://commons.wikimedia.org/w/api.php?${parameter}`)
+        .then(antwort => { if (!antwort.ok) throw new Error('Anfrage fehlgeschlagen'); return antwort.json(); })
+        .then(antwortDaten => {
+          const seite = Object.values(antwortDaten.query?.pages || {}).find(eintragSeite => eintragSeite.imageinfo?.[0]?.mime?.startsWith('audio/'));
+          if (!seite) throw new Error('Keine Aufnahme');
+          const info = seite.imageinfo[0];
+          audioUrl = info.url;
+          const kuenstler = info.extmetadata?.Artist?.value?.replace(/<[^>]*>/g, '') || 'unbekannt';
+          credit.href = info.descriptionurl;
+          credit.textContent = `${seite.title.replace('File:', '')} · ${kuenstler}`;
+          credit.hidden = false;
+          return audioUrl;
+        })
+        .catch(() => { audioSuche = null; audioUrl = ''; return ''; }); // nächster Tipp darf erneut suchen
+      return audioSuche;
     };
-    audioplayer.onended=()=>{playIcon.querySelector('use').setAttribute('href','#i-abspielen');abspielen.querySelector('.gesang-status').textContent='Erneut abspielen'};
-    gesang.append(abspielen,credit,alternative);inhalt.append(gesang);
-    $('#kartendialog').addEventListener('close',()=>audioplayer.pause(),{once:true});
-    zeigeDialog($('#kartendialog'));
+    abspielen.addEventListener('click', async () => {
+      if (!audioplayer.paused) { audioplayer.pause(); setzeSpiel(false, 'Pausiert'); return; }
+      if (!audioUrl) {
+        abspielen.disabled = true;
+        statusText.textContent = 'Suche Aufnahme …';
+        await sucheGesang();
+        abspielen.disabled = false;
+        if (!audioUrl) { if (statusText.textContent === 'Suche Aufnahme …') statusText.textContent = 'Keine Aufnahme gefunden'; return; }
+      }
+      if (audioplayer.getAttribute('src') !== audioUrl) audioplayer.src = audioUrl;
+      try { await audioplayer.play(); setzeSpiel(true, 'Wiedergabe läuft'); }
+      catch { setzeSpiel(false, 'Tippe erneut zum Abspielen'); }
+    });
+    audioplayer.addEventListener('ended', () => setzeSpiel(false, 'Erneut abspielen'));
+    gesang.append(abspielen, credit, alternative);
+    inhalt.append(gesang);
+    dialog.addEventListener('close', () => { audioplayer.pause(); audioplayer.removeAttribute('src'); }, { once: true });
+
+    if (!dialog.open) zeigeDialog(dialog);
+    dialog.scrollTop = 0;
+
+    if (ersterFund && !reduzierteBewegung() && window.VogelFx) {
+      setTimeout(() => {
+        const rechteck = buehne.getBoundingClientRect();
+        window.VogelFx.feier(rechteck.left + rechteck.width / 2, rechteck.top + rechteck.height / 2, { anzahl: 24 });
+        window.VogelFx.vibriere?.(20);
+      }, 420);
+    }
   }
 
   function oeffneArt(name) {
