@@ -1076,3 +1076,35 @@ dialog button{border-radius:12px}
 .rote-fundort-symbol { color: #A74F48; font-size: 15px; }
 .fundort-gps { margin-top: 14px; padding: 13px 15px; border: 1px solid var(--linie); border-radius: 14px; background: var(--papier); }
 .fundort-gps small { color: var(--dezent); }
+
+
+/* Premium-Oberfläche: klare Kontraste, ruhige Flächen und kleine, respektvolle Bewegungen. */
+:root { --grund:#F3F6F4; --papier:#FFFFFF; --tinte:#18251F; --wald:#174B3D; --moos:#688477; --dezent:#65736B; --linie:#E1E9E4; --gold:#D8BD78; --gold-dunkel:#80652E; --terracotta:#A9684D; }
+html, body { background:var(--grund); }
+body { background:radial-gradient(ellipse at 92% 0%, #E4EEE8 0, transparent 34%), var(--grund); color:var(--tinte); }
+.kopfzeile { border-color:#E2EAE5; background:rgba(255,255,255,.86); box-shadow:0 5px 24px #172b2210; backdrop-filter:blur(18px); }
+.titelbild { border:1px solid #29483D; box-shadow:0 22px 60px #102d221c; }
+.titelbild:after { background:linear-gradient(90deg, rgba(10,31,25,.88), rgba(10,31,25,.48) 56%, rgba(10,31,25,.08)); }
+.profilbereich, .werkstatt, .kamerasteuerung, .revolut-kamerapanel { border:1px solid #E3EBE6; box-shadow:0 12px 34px #1A35270D, 0 2px 6px #1A352708; }
+.profilbereich, .werkstatt, .kamerasteuerung { border-radius:24px; }
+.haupt, .kamera-aktionen #kamera { background:linear-gradient(135deg,#174B3D,#236451); box-shadow:0 7px 18px #174B3D26; transition:transform .18s ease, box-shadow .18s ease, filter .18s ease; }
+.haupt:hover, .kamera-aktionen #kamera:hover { box-shadow:0 10px 24px #174B3D35; filter:saturate(1.08); transform:translateY(-1px); }
+.haupt:active, button:active { transform:scale(.985); }
+.kamera-aktionen #foto { background:linear-gradient(135deg,#C17B4C,#A95F3E); box-shadow:0 6px 16px #A95F3E25; }
+.tabbar { border-color:#E2EAE5; background:rgba(255,255,255,.94); box-shadow:0 14px 42px #1737291B; }
+.tabbar-eintrag.aktiv, .tabbar-eintrag[aria-current=page] { background:#EAF2ED; color:#174B3D; }
+.tabbar-plus { background:#D8E9A8; color:#203B2C; }
+.sammelkarte { transition:transform .22s cubic-bezier(.2,.8,.2,1), box-shadow .22s ease, border-color .22s ease; }
+.sammelkarte:hover { transform:translateY(-3px); box-shadow:0 12px 28px #1C38291C; }
+.nabu-linkraster a, .fehlende-art, .abzeichen-chip { transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+.nabu-linkraster a:hover, .fehlende-art:hover { transform:translateY(-2px); box-shadow:0 9px 22px #1C382914; }
+.kamera-visual, .kamera-visual video, #sucher { border-radius:22px; }
+.kameraqualitaet { border-color:#DCE8DF; border-left-color:#4F806A; background:linear-gradient(110deg,#EEF5F0,#F7FAF7); color:#355747; }
+.rote-plakette { border-color:#E6C9C2; background:#F8EBE8; color:#7E4038; }
+@media (prefers-reduced-motion:no-preference) {
+ .app-screen:not([hidden]) { animation:screen-arrive .28s ease both; }
+ .profilbereich, .werkstatt, .kamerasteuerung { animation:card-arrive .42s ease both; }
+ @keyframes screen-arrive { from { opacity:.72; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
+ @keyframes card-arrive { from { opacity:.88; transform:translateY(7px); } to { opacity:1; transform:translateY(0); } }
+}
+@media (prefers-reduced-motion:reduce) { .sammelkarte, .haupt, button, .nabu-linkraster a { transition:none !important; } }
