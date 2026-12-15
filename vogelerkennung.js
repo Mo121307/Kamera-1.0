@@ -50,10 +50,15 @@ export async function ladeVogelerkennung(arten) {
   async function bewerten(blob) {
     const bild = await createImageBitmap(blob);
     try {
-      const seite = Math.min(bild.width, bild.height);
-      const kante = seite * 0.72;
-      const startX = [0,(bild.width-kante)/2,bild.width-kante];
-      const startY = [0,(bild.height-kante)/2,bild.height-kante];
+      // Kleine Vögel werden in überlappenden Detailkacheln größer dargestellt.
+      const kante = Math.min(bild.width, bild.height) * 0.46;
+      const positionen = laenge => {
+        const maximum = Math.max(0, laenge - kante);
+        const anzahl = Math.max(2, Math.ceil(maximum / (kante * 0.95)) + 1);
+        return Array.from({length: anzahl}, (_, i) => maximum * i / (anzahl - 1));
+      };
+      const startX = positionen(bild.width);
+      const startY = positionen(bild.height);
       const crops = [];
       for(const y of startY)for(const x of startX)crops.push({x,y,size:kante});
       let beste=null,besteVogelWahrscheinlichkeit=-1;
