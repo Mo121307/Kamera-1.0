@@ -49,7 +49,10 @@ assert.match(html, /ergaenzeReiseArt/, 'Unbekannte Arten müssen auflösbar sein
 assert.ok(recognition.includes('const crops = []'), 'Mehrere Bildausschnitte müssen geprüft werden');
 assert.ok(recognition.includes('const alternativen = rang.slice(0, 3)'), 'Die Erkennung muss deutsche Alternativen anzeigen');
 assert.ok(recognition.includes('nrwPrior') && recognition.includes('NRW-Gartenprofil') && recognition.includes('deutschlandArten'), 'NRW-Häufigkeit muss in die Rangfolge einfließen');
-assert.ok(recognition.includes('for(const y of startY)for(const x of startX)'), 'Das gesamte Bild inklusive Ecken muss geprüft werden');
+assert.ok(recognition.includes('for(const y of startY)for(const x of startX)'), 'Überlappende Detailkacheln müssen das gesamte Bild prüfen');
+assert.ok(recognition.includes('const kante = Math.min(bild.width, bild.height) * 0.46'), 'Kleine Vögel müssen in vergrößerten Ausschnitten geprüft werden');
+assert.ok(detector.includes('const tileW = width * .68') && detector.includes('model.detect(canvas'), 'Entfernte Vögel brauchen zusätzliche Live-Detailkacheln');
+assert.match(album, /Kalifornienhäher/,'Der Kalifornienhäher braucht eine eigene passende Illustration');
 assert.ok(!recognition.includes('besteKat') && !recognition.includes('zuArt'), 'Unbekannte Arten dürfen nicht durch ähnliche Katalogarten ersetzt werden');
 assert.match(html, /ergebnis\.art=reiseArt/, 'Neue erkannte Arten müssen direkt ins Album übernommen werden');
 assert.match(html, /ergebnis\.modellname\|\|ergebnis\.vorschlag/, 'Unbekannte Arten behalten den Modellnamen für die deutsche Taxonomieauflösung');
@@ -59,7 +62,8 @@ assert.ok(recognition.includes('besterVogelwert') && recognition.includes('mitte
 assert.ok(recognition.includes('if (englisch) katalog.set') && recognition.includes("vorschlag: gelernt || direkt || 'Unbekannte Vogelart'"), 'Modellvorschläge müssen deutsche Artnamen verwenden');
 assert.match(html, /i<5&&sitzung\.serie\.length\+burst\.length/, 'Automatische Serien müssen fünf schnelle Momente vergleichen');
 assert.match(html, /width:\{ideal:3840,max:4096\}/, 'Kamera soll 4K-Stream bevorzugen');
-assert.match(html, /setTimeout\(resolve,650\)/, 'Die Kamera soll vor der Aufnahme Fokus und Belichtung stabilisieren');
+assert.match(html, /setTimeout\(resolve,900\)/, 'Die Kamera soll vor der Aufnahme Fokus und Belichtung stabilisieren');
+assert.match(html, /flaeche>=\.0003/, 'Kleine Vögel müssen als Motiv zugelassen werden');
 assert.match(html, /autoZoom/,'Automatischer Zoom muss bedienbar sein');
 assert.match(html, /bewerteFoto\(frame\.blob,frame\.feld\)/,'Serienbilder müssen Schärfe und Belichtung bewerten');
 assert.match(html, /setTimeout\(resolve,420\)/,'Automatische Serienbilder brauchen Zeit für Fokus und Belichtung');
@@ -80,11 +84,11 @@ assert.match(html, /indexedDB\.open\('vogel',1\)/);
 assert.match(html, /createObjectStore\('f'\)/);
 assert.match(html, /vogelbuch-live-beta/);
 assert.match(html, /id="installApp"/);
-assert.ok(worker.includes('vogelbuch-shell-v18'));
+assert.ok(worker.includes('vogelbuch-shell-v19'));
 assert.match(html,/modusVogelhaus/,'Vogelhausmodus muss auswählbar sein');
 assert.match(html,/Vogelhausmodus pausiert möglicherweise/,'Hintergrundbetrieb muss ehrlich als eingeschränkt angezeigt werden');
-assert.ok(worker.includes('vogelerkennung.js?v=13'));
-assert.ok(worker.includes('album.js?v=45') && worker.includes('design.css?v=19'));
+assert.ok(worker.includes('vogelerkennung.js?v=14'));
+assert.ok(worker.includes('album.js?v=46') && worker.includes('design.css?v=19'));
 assert.ok(worker.includes('vogelbuch-runtime-v1'));
 assert.ok(worker.includes('onnxruntime-web@1.20.1/dist/'));
 assert.ok(worker.includes('app-icon-512.png'));
@@ -100,7 +104,7 @@ assert.match(html, /id="vogelstimmen"/, 'Akustische Bestimmung muss erreichbar s
 assert.match(html, /birdnet-live\/id6776168518/, 'BirdNET Live muss auf iOS verlinkt sein');
 assert.match(html, /de\.tu_chemnitz\.mi\.kahst\.birdnet_live/, 'BirdNET Live muss auf Android verlinkt sein');
 assert.match(html, /birdnet\.cornell\.edu\/demo/, 'Browserbasierte Tonerkennung muss verlinkt sein');
-assert.ok(worker.includes('vogelbuch-shell-v18'));
+assert.ok(worker.includes('vogelbuch-shell-v19'));
 
 assert.match(album, /vogelbuchErzeugeArtPNG/, 'Neue Arten müssen eine eigene PNG-Karte erhalten');
 assert.match(album, /image\/png/, 'Artenkarten müssen als PNG erzeugt werden');
