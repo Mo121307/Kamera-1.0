@@ -119,7 +119,7 @@ assert.match(html, /id="vogelstimmen"/, 'Akustische Bestimmung muss erreichbar s
 assert.match(html, /birdnet-live\/id6776168518/, 'BirdNET Live muss auf iOS verlinkt sein');
 assert.match(html, /de\.tu_chemnitz\.mi\.kahst\.birdnet_live/, 'BirdNET Live muss auf Android verlinkt sein');
 assert.match(html, /birdnet\.cornell\.edu\/demo/, 'Browserbasierte Tonerkennung muss verlinkt sein');
-assert.ok(worker.includes('vogelbuch-shell-v21'));
+assert.ok(worker.includes('vogelbuch-shell-v23'));
 
 assert.match(album, /vogelbuchErzeugeArtPNG/, 'Neue Arten müssen eine eigene PNG-Karte erhalten');
 assert.match(album, /image\/png/, 'Artenkarten müssen als PNG erzeugt werden');
