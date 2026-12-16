@@ -54,6 +54,8 @@ assert.ok(recognition.includes('for(const y of startY)for(const x of startX)'), 
 assert.ok(recognition.includes('const kante = Math.min(bild.width, bild.height) * 0.46'), 'Kleine Vögel müssen in vergrößerten Ausschnitten geprüft werden');
 assert.ok(detector.includes('const tileW = width * .68') && detector.includes('model.detect(canvas'), 'Entfernte Vögel brauchen zusätzliche Live-Detailkacheln');
 assert.match(album, /Kalifornienhäher/,'Der Kalifornienhäher braucht eine eigene passende Illustration');
+assert.match(album, /motiv-kolibri/,'Kolibris brauchen eine eigene anatomische Illustration');
+assert.match(album, /M163 62 L237 48 L165 68 Z/,'Kolibris brauchen einen langen, schmalen Schnabel');
 assert.ok(!recognition.includes('besteKat') && !recognition.includes('zuArt'), 'Unbekannte Arten dürfen nicht durch ähnliche Katalogarten ersetzt werden');
 assert.match(html, /ergebnis\.art=reiseArt/, 'Neue erkannte Arten müssen direkt ins Album übernommen werden');
 assert.match(html, /ergebnis\.modellname\|\|ergebnis\.vorschlag/, 'Unbekannte Arten behalten den Modellnamen für die deutsche Taxonomieauflösung');
@@ -99,13 +101,13 @@ assert.match(html, /id="speicherSchutz"/, 'Speicherschutz-Status muss sichtbar s
 assert.match(html, /createObjectStore\('f'\)/);
 assert.match(html, /vogelbuch-auto-capture-v2/);
 assert.match(html, /id="installApp"/);
-assert.ok(worker.includes('vogelbuch-shell-v26'));
+assert.ok(worker.includes('vogelbuch-shell-v27'));
 assert.match(html,/modusVogelhaus/,'Vogelhausmodus muss auswählbar sein');
 assert.match(html,/Vogelhausmodus pausiert möglicherweise/,'Hintergrundbetrieb muss ehrlich als eingeschränkt angezeigt werden');
 assert.ok(worker.includes('vogelerkennung.js?v=16'));
-assert.ok(worker.includes('album.js?v=51') && worker.includes('design.css?v=22'));
+assert.ok(worker.includes('album.js?v=52') && worker.includes('design.css?v=22'));
 assert.match(html, /design\.css\?v=22/);
-assert.match(html, /album\.js\?v=51/);
+assert.match(html, /album\.js\?v=52/);
 assert.ok(worker.includes('vogelbuch-runtime-v1'));
 assert.ok(worker.includes('onnxruntime-web@1.20.1/dist/'));
 assert.ok(worker.includes('app-icon-512.png'));
@@ -127,7 +129,7 @@ assert.match(html, /id="vogelstimmen"/, 'Akustische Bestimmung muss erreichbar s
 assert.match(html, /birdnet-live\/id6776168518/, 'BirdNET Live muss auf iOS verlinkt sein');
 assert.match(html, /de\.tu_chemnitz\.mi\.kahst\.birdnet_live/, 'BirdNET Live muss auf Android verlinkt sein');
 assert.match(html, /birdnet\.cornell\.edu\/demo/, 'Browserbasierte Tonerkennung muss verlinkt sein');
-assert.ok(worker.includes('vogelbuch-shell-v26'));
+assert.ok(worker.includes('vogelbuch-shell-v27'));
 
 assert.match(album, /vogelbuchErzeugeArtPNG/, 'Neue Arten müssen eine eigene PNG-Karte erhalten');
 assert.match(album, /image\/png/, 'Artenkarten müssen als PNG erzeugt werden');
