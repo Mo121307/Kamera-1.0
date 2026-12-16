@@ -117,7 +117,7 @@ console.log('Vogelbuch-Check bestanden: 104 Arten, drei Merkmale, ' + webpCount 
 
 assert.match(html, /class="profil-start"/, 'Profil braucht einen sichtbaren Kopfbereich');
 assert.match(html, /id="profilArten"/, 'Profil muss die entdeckten Arten anzeigen');
-assert.match(html, /id="iphoneFoto" type="file" accept="image\\/\\*" capture="environment"/, 'Native Kameraaufnahme in Originalqualität muss erreichbar sein');
+assert.match(html, /id="iphoneFoto" type="file" accept="image\/\*" capture="environment"/, 'Native Kameraaufnahme in Originalqualität muss erreichbar sein');
 assert.match(html, /function wechsleAppTab/, 'Profilnavigation muss zentral zwischen den App-Bildschirmen wechseln');
 assert.match(html, /vogelbuch-serienfotos-default-v2/, 'Scharfe Serienbilder werden standardmäßig gespeichert');
 assert.ok(detector.includes('[(width - tileW) / 2, (height - tileH) / 2]'), 'Live-Erkennung muss auch die Bildmitte auf kleine Vögel prüfen');
