@@ -400,3 +400,51 @@ html body #gross .reihe button { cursor: pointer; }
   html body .kamera-aktionen { grid-template-columns: 1fr; }
   html body .kamera-aktionen #foto, html body .kamera-aktionen #iphoneFotoTaste { grid-column: auto; }
 }
+
+
+/* Abzeichen: einheitliche, fertig gestaltete Sammlermedaillen – keine KI beim Freischalten. */
+html body .abzeichen-vorschau { align-items: start; gap: 14px; padding: 4px 1px 9px; }
+html body .abzeichen-chip {
+  flex: 0 0 88px; width: 88px; gap: 8px; color: #244536;
+  font: 650 10px/1.3 var(--rv-font, Inter, sans-serif);
+}
+html body .abzeichen-rund {
+  position: relative; isolation: isolate; width: 64px; height: 64px;
+  border: 1px solid #b78d43; border-radius: 50%;
+  color: #f9edca;
+  background:
+    radial-gradient(circle at 34% 26%, #fff8d8 0 2%, transparent 3%),
+    radial-gradient(circle at 50% 38%, #47785d 0 43%, #214b3a 65%, #173729 100%);
+  box-shadow: inset 0 0 0 3px #f4e4b7, inset 0 0 0 5px #9a7338,
+    0 3px 8px #183d2d25;
+  font-size: 25px;
+  text-shadow: 0 1px 2px #173729;
+}
+html body .abzeichen-rund::before {
+  position: absolute; z-index: -1; inset: 7px; border: 1px solid #e6ca8b;
+  border-radius: 50%; content: "";
+}
+html body .abzeichen-chip strong { max-width: 88px; font: 650 10px/1.25 var(--rv-font, Inter, sans-serif); }
+html body #abzeichen { display: grid; gap: 9px; }
+html body #abzeichen > li {
+  display: grid; grid-template-columns: 48px minmax(0,1fr) auto; align-items: center;
+  gap: 11px; min-height: 66px; padding: 9px 12px; border: 1px solid #e5dfd2;
+  border-radius: 16px; background: linear-gradient(135deg,#fffdf8,#f5f0e5);
+}
+html body #abzeichen > li > .icon {
+  width: 42px; height: 42px; padding: 10px; border: 1px solid #c9ad72;
+  border-radius: 50%; color: #8d6a32; background: radial-gradient(circle,#fff8e6,#ead7a8);
+}
+html body #abzeichen > li.verdient > .icon {
+  color: #f7e9c2; border-color: #9c783c;
+  background: radial-gradient(circle at 35% 25%,#71977a,#1f503b 72%);
+}
+html body #abzeichen > li > span { color: #244536; font-weight: 700; }
+html body #abzeichen > li > small { color: #778078; font-size: 10px; }
+html body #abzeichen > li.verdient { border-color: #d7c49a; background: linear-gradient(135deg,#fffdf7,#f3ead5); }
+@media (max-width: 420px) {
+  html body .abzeichen-vorschau { gap: 10px; }
+  html body .abzeichen-chip { flex-basis: 78px; width: 78px; }
+  html body #abzeichen > li { grid-template-columns: 42px minmax(0,1fr); }
+  html body #abzeichen > li > small { grid-column: 2; }
+}
