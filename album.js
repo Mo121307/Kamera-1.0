@@ -443,7 +443,8 @@ const sammelbuch = (() => {
   function vogelpalette(name, art) {
     const taxon=art[1]||'',h=Array.from(name).reduce((sum,zeichen)=>sum+zeichen.charCodeAt(0),0)%19-9;
     let basis=34,sat=38,hell=51;
-    if(/Accipiter|Buteo|Falco|Milvus|Lanius/.test(taxon)){basis=27;sat=31;hell=40}
+    if(/Trochil|Colibri|hummingbird/i.test(taxon)){basis=156;sat=46;hell=43}
+    else if(/Accipiter|Buteo|Falco|Milvus|Lanius/.test(taxon)){basis=27;sat=31;hell=40}
     else if(/Strix|Tyto|Asio/.test(taxon)){basis=31;sat=27;hell=45}
     else if(/Anas|Anser|Branta|Alopochen|Gallinula|Fulica/.test(taxon)){basis=38;sat=22;hell=51}
     else if(/Ardea alba|Larus|Chroicocephalus/.test(taxon)){basis=45;sat=7;hell=76}
@@ -459,6 +460,7 @@ const sammelbuch = (() => {
   function vogelillustration(art) {
     const [name]=art,[koerper,fluegel,brust,kopf,akzent,schnabel]=federfarben[name]||vogelpalette(name,art);
     const taxon=(art[1]||'').toLowerCase();
+    const kolibri=/trochil|colibri|hummingbird/i.test(taxon)||/kolibri/i.test(name);
     const specht=/dryocopus|dendrocopos|dendrocoptes|dryobates|picus|jynx/.test(taxon);
     const greif=/accipiter|buteo|falco|milvus/.test(taxon);
     const eule=/strix|tyto|asio/.test(taxon);
@@ -468,7 +470,7 @@ const sammelbuch = (() => {
     const flug=/apus|hirundo|delichon/.test(taxon);
     const taube=/columba|streptopelia/.test(taxon);
     const rabenvogel=/corvus|pica|garrulus|coloeus|nucifraga|aphelocoma/.test(taxon);
-    const form=eule?'eule':reiher?'reiher':watvogel?'watvogel':wasser?'wasser':specht?'specht':greif?'greif':flug?'flug':taube?'taube':rabenvogel?'rabenvogel':'singvogel';
+    const form=kolibri?'kolibri':eule?'eule':reiher?'reiher':watvogel?'watvogel':wasser?'wasser':specht?'specht':greif?'greif':flug?'flug':taube?'taube':rabenvogel?'rabenvogel':'singvogel';
     let koerperform=eule
       ? 'M91 119 C84 102 89 78 103 64 C112 55 130 53 144 61 C159 69 168 88 164 108 C159 126 143 135 124 134 C108 133 97 128 91 119 Z'
       : reiher||watvogel
@@ -486,6 +488,7 @@ const sammelbuch = (() => {
               : flug
                 ? 'M75 99 C87 83 106 76 126 78 C144 80 157 90 161 101 C148 111 132 116 115 115 C98 114 84 108 75 99 Z'
               : 'M67 98 C71 83 83 68 101 62 C119 54 143 58 157 73 C164 80 167 88 168 94 C176 94 184 96 190 99 L170 105 C162 120 143 128 119 128 C96 128 77 119 67 106 C64 103 64 101 67 98 Z';
+    if(kolibri)koerperform='M91 111 C94 93 106 81 121 79 C137 77 149 88 151 104 C152 119 140 130 123 131 C106 131 94 123 91 111 Z';
     const koerperformen={
       'Rotkehlchen':'M79 105 C77 87 91 69 111 65 C132 60 151 72 157 91 C163 111 148 128 127 131 C105 134 84 124 79 105 Z',
       'Zaunkönig':'M93 111 C88 96 96 79 110 74 C124 69 140 77 145 93 C150 107 141 121 127 124 C112 127 98 121 93 111 Z',
@@ -523,6 +526,7 @@ const sammelbuch = (() => {
             : rabenvogel
               ? 'M68 101 C84 79 109 69 134 75 C146 79 155 88 158 99 C143 110 126 116 105 116 C89 114 76 109 68 101 Z'
               : 'M75 101 C85 88 99 78 116 75 C129 72 141 76 151 84 C146 100 132 113 113 118 C97 117 83 111 75 101 Z';
+    if(kolibri)fluegelpfad='M108 103 C98 79 81 57 56 39 C77 70 88 94 108 112 C98 105 85 101 68 99 C84 113 99 119 116 116 C131 115 147 99 165 73 C143 86 126 97 113 106 Z';
     const fluegelArten={
       'Buntspecht':'M85 105 C91 83 108 70 129 70 C144 73 152 85 154 98 C140 109 124 116 105 119 C95 116 88 112 85 105 Z',
       'Kleinspecht':'M88 104 C95 84 109 74 127 74 C141 77 149 88 151 100 C138 109 124 114 108 117 C98 114 91 110 88 104 Z',
@@ -553,6 +557,7 @@ const sammelbuch = (() => {
           : taube
             ? 'M121 67 C121 51 134 42 149 43 C164 44 173 55 170 69 C168 80 161 86 151 87 C137 85 127 78 121 67 Z'
             : 'M125 69 C127 56 137 47 149 47 C161 47 169 57 168 68 C168 75 165 81 161 85 C147 85 135 79 125 69 Z';
+    if(kolibri)kopfpfad='M122 70 C122 55 133 45 147 46 C160 47 168 57 166 70 C164 82 155 88 143 86 C132 84 124 78 122 70 Z';
     const kopfformen={
       'Eisvogel':'M117 66 C117 48 131 38 148 38 C166 39 177 52 174 68 C172 83 161 90 147 89 C130 87 119 80 117 66 Z',
       'Kernbeißer':'M119 67 C120 49 134 39 151 42 C168 44 175 57 171 72 C168 84 158 89 146 86 C132 83 122 77 119 67 Z',
@@ -701,7 +706,8 @@ const sammelbuch = (() => {
       add('ellipse',{cx:'159',cy:'65',rx:'10',ry:'14',fill:'none',stroke:brust,'stroke-width':'3'});
       add('circle',{cx:'142',cy:'64',r:'2',fill:'#292923'});add('circle',{cx:'160',cy:'64',r:'2',fill:'#292923'});
     }
-    if((reiher||watvogel)&&name!=='Wasseramsel')fleck('M164 64 Q195 66 221 74 L164 71 Z',schnabel);
+    if(kolibri)fleck('M163 62 L237 48 L165 68 Z',schnabel);
+    else if((reiher||watvogel)&&name!=='Wasseramsel')fleck('M164 64 Q195 66 221 74 L164 71 Z',schnabel);
     else if(name==='Wasseramsel')fleck('M166 64 Q177 62 184 68 L183 72 Q175 70 166 72 Z',schnabel);
     else if(eule)fleck('M169 62 L180 68 L169 74 L165 68 Z',schnabel);
     else if(name==='Eisvogel'||name==='Gartenbaumläufer')fleck('M169 63 L226 76 L168 80 Z',schnabel);
@@ -848,6 +854,7 @@ const sammelbuch = (() => {
 
   function vogelForm(art){
     const taxon=(art[1]||'').toLowerCase();
+    if(/trochil|colibri|hummingbird/i.test(taxon)||/kolibri/i.test(art[0]))return 'motiv-kolibri';
     if(/strix|tyto|asio/.test(taxon))return 'motiv-eule';
     if(/ardea|egretta/.test(taxon))return 'motiv-reiher';
     if(/scolopax|cinclus|gallinago|charadrius|vanellus/.test(taxon))return 'motiv-watvogel';
