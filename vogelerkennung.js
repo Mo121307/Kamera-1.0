@@ -54,6 +54,7 @@ export async function ladeVogelerkennung(arten) {
   const kontext = eingabe.getContext('2d', { willReadFrequently: true });
 
   async function bewerten(blob) {
+    try{regionProfil=JSON.parse(localStorage.getItem('vogelbuch-regionprofil-v1')||'null')}catch{regionProfil=null}
     const bild = await createImageBitmap(blob);
     try {
       // Kleine Vögel werden in überlappenden Detailkacheln größer dargestellt.
