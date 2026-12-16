@@ -111,7 +111,7 @@ export async function ladeVogelerkennung(arten) {
       const region=regionProfil?.region;
       const regional=region==='nrw'?(nrwPrior.get(deutsch)||1):(region==='de'&&deutschlandArten.has(deutsch)?1.02:1);
       const saison=saisonPrior.get(deutsch);
-      const saisonFaktor=saison&&['de','nrw','west','uk'].includes(region)&&saison.monate.includes(monat)?saison.faktor:1;
+      const saisonFaktor=saison&&['de','nrw','west','uk','iberia'].includes(region)&&saison.monate.includes(monat)?saison.faktor:1;
       const prior=deutsch?regional*saisonFaktor:.96;
       return { index, wert, deutsch, prior, gewichtet: wert * prior };
     }).filter(e => e.index !== hintergrund).sort((a, b) => b.gewichtet - a.gewichtet);
