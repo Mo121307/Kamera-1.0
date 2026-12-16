@@ -434,6 +434,25 @@ async function fotoKomprimieren(blob,maxKante=8192,qualität=.98){
     canvas.width=canvas.height=0;return kleiner.size<blob.size?kleiner:blob;
   }finally{bild.close()}
 }
+async function fotoOptimieren(blob){
+  const bild=await createImageBitmap(blob),canvas=document.createElement('canvas');
+  try{
+    canvas.width=bild.width;canvas.height=bild.height;
+    const context=canvas.getContext('2d',{willReadFrequently:true});
+    if(!context)throw new Error('Bildbearbeitung nicht verfügbar');
+    context.drawImage(bild,0,0);
+    const frame=context.getImageData(0,0,canvas.width,canvas.height),pixel=frame.data;
+    let hell=0;for(let i=0;i<pixel.length;i+=4)hell+=pixel[i]*.2126+pixel[i+1]*.7152+pixel[i+2]*.0722;
+    hell/=Math.max(1,pixel.length/4);
+    const belichtung=Math.max(.92,Math.min(1.12,Math.pow(118/Math.max(1,hell),.28))),kontrast=1.045,mitte=122;
+    for(let i=0;i<pixel.length;i+=4){
+      const l=pixel[i]*.2126+pixel[i+1]*.7152+pixel[i+2]*.0722;
+      for(let c=0;c<3;c++)pixel[i+c]=Math.max(0,Math.min(255,((l+(pixel[i+c]-l)*1.035-mitte)*kontrast+mitte)*belichtung));
+    }
+    context.putImageData(frame,0,0);
+    return await new Promise((ok,nein)=>canvas.toBlob(b=>b?ok(b):nein(new Error('Optimiertes Bild konnte nicht erstellt werden')),'image/jpeg',.97));
+  }finally{bild.close();canvas.width=canvas.height=0}
+}
 const fotos=new Map();
 const fingerprintKey='vogelbuch-foto-fingerprints';
 let fingerprints=[];try{fingerprints=JSON.parse(localStorage.getItem(fingerprintKey))||[]}catch{}
@@ -1602,6 +1621,21 @@ fotoart.onchange=()=>{
   if(!fotos.has(offen))return;
   meta[offen]={...meta[offen],art:fotoart.value,hand:true};
   speichern();if(fotoart.value&&ki?.lernen){const id=offen,blob=fotos.get(id)?.blob;kette=kette.then(()=>blob&&ki.lernen(blob,fotoart.value,id)).catch(()=>{})}album();aktualisiereArtwahl(offen);
+};
+$('#bildOptimieren').onclick=async()=>{
+  const id=offen,aufnahme=fotos.get(id),taste=$('#bildOptimieren');
+  if(!aufnahme?.blob||taste.disabled)return;
+  taste.disabled=true;taste.textContent='Optimiere …';
+  try{
+    const optimiert=await fotoOptimieren(aufnahme.blob);
+    let neu=Date.now();while(meta[neu]||fotos.has(neu))neu++;
+    await speichereFoto(neu,optimiert);
+    meta[neu]={...meta[id],bearbeitet:true,bearbeitetVon:id,zeitBearbeitung:Date.now()};
+    speichern();zeige(neu,optimiert);album();
+    $('#fotostand').textContent='Optimierte Variante gespeichert. Das Original bleibt unverändert. Tonwerte werden angepasst; verlorene Details lassen sich nicht zurückholen.';
+    taste.textContent='Optimierte Variante gespeichert';
+  }catch{taste.textContent='Optimierung nicht möglich'}
+  finally{taste.disabled=false;setTimeout(()=>{if(taste.isConnected)taste.textContent='Foto optimieren'},2200)}
 };
 $('#vorschlagtaste').onclick=()=>fotoart.onchange();
 $('#albumtaste').onclick=()=>{const n=meta[offen]?.art;if(!n)return;zu();document.querySelector('[data-app-tab="album"]')?.click();sammelbuch.oeffneArt(n)};
