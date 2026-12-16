@@ -42,7 +42,7 @@
           const context = canvas.getContext('2d');
           if (!context) return whole;
           const results = [...whole];
-          for (const y of [0, height - tileH]) for (const x of [0, width - tileW]) {
+          for (const [x, y] of [[0, 0], [width - tileW, 0], [0, height - tileH], [width - tileW, height - tileH], [(width - tileW) / 2, (height - tileH) / 2]]) {
             context.clearRect(0, 0, canvas.width, canvas.height);
             context.drawImage(image, x, y, tileW, tileH, 0, 0, canvas.width, canvas.height);
             const found = await model.detect(canvas, maxNum, minScore);
