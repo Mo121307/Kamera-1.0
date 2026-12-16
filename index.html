@@ -23,8 +23,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./album.css?v=28">
 <link rel="stylesheet" href="./familie.css?v=5">
-<link rel="stylesheet" href="./design.css?v=21">
-<link rel="stylesheet" href="./vogelbuch-revolut.css?v=1">
+<link rel="stylesheet" href="./design.css?v=22">
+<link rel="stylesheet" href="./vogelbuch-revolut.css?v=2">
 </head>
 <body>
 <svg class="symbole" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
@@ -157,8 +157,10 @@
           </div>
           <div class="kamera-aktionen">
             <button class="haupt" id="kamera" type="button">Kamera einschalten</button>
-            <button id="los" type="button" disabled>Live-Erkennung starten (Beta)</button>
+            <button id="los" type="button" disabled>Automatische Erkennung starten</button>
             <button id="foto" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-kamera"/></svg>Foto aufnehmen & bestimmen</button>
+            <button id="iphoneFotoTaste" type="button" class="iphone-foto-taste">iPhone-Foto · höchste Qualität</button>
+            <input id="iphoneFoto" type="file" accept="image/*" capture="environment" hidden>
           </div>
           <p id="aufnahmeInfo" class="kameratipp">Du kannst jederzeit manuell fotografieren. Mit aktivierter Live-Erkennung verfolgt die Kamera Vögel im gesamten Sucher und erstellt kurze Serien. Das schärfste Bild wird automatisch ausgewählt.</p>
         </div>
@@ -215,10 +217,10 @@
           </div>
         </details>
         <details class="settings-akkordeon">
-          <summary><span class="setting-icon" aria-hidden="true"><svg class="icon"><use href="#i-sichtung"/></svg></span><span class="setting-summary-text"><strong>Live-Erkennung (Beta)</strong><small>Vogelortung im ganzen Sucher · schnelle Serienfotos</small></span></summary>
+          <summary><span class="setting-icon" aria-hidden="true"><svg class="icon"><use href="#i-sichtung"/></svg></span><span class="setting-summary-text"><strong>Automatische Vogelbeobachtung</strong><small>Erkennt Vögel, fotografiert und sortiert selbstständig</small></span></summary>
           <div class="settings-detail">
-            <label class="setting-toggle"><span><strong>Automatische Erkennung einschalten</strong><small>Nur nach deiner Freigabe · benötigt mehr Akku</small></span><input type="checkbox" id="betaErkennung"><span class="toggle-ui" aria-hidden="true"></span></label>
-            <p id="betaHinweis" class="setting-hinweis" role="status">Aus. Kamera und manuelle Fotos funktionieren unabhängig davon. Bei Aktivierung laufen Ortung und Bestimmung lokal im Browser.</p>
+            <label class="setting-toggle"><span><strong>Automatisch erkennen & fotografieren</strong><small>Startet nach der Kamerafreigabe · benötigt mehr Akku</small></span><input type="checkbox" id="betaErkennung"><span class="toggle-ui" aria-hidden="true"></span></label>
+            <p id="betaHinweis" class="setting-hinweis" role="status">Automatik ist standardmäßig aktiv. Nach dem Einschalten der Kamera erkennt und fotografiert das Vogelbuch selbstständig.</p>
           </div>
         </details>
         <details class="settings-akkordeon">
@@ -269,6 +271,15 @@
 </section>
 
 <section class="app-screen" id="screen-profil" aria-label="Deine Beobachtungen" hidden>
+    <header class="profil-start">
+      <div class="profil-avatar" aria-hidden="true">🪶</div>
+      <div><p class="rubrik">DEIN VOGELBUCH</p><h1>Dein Profil</h1><p>Deine Beobachtungen, Fortschritte und Fundorte auf einen Blick.</p></div>
+    </header>
+    <div class="profil-kennzahlen" aria-label="Deine Sammelstatistik">
+      <article><strong id="profilArten">0</strong><span>Arten entdeckt</span></article>
+      <article><strong id="profilBesuche">0</strong><span>Vogelbesuche</span></article>
+      <article><strong id="profilFotos">0</strong><span>Fotos gespeichert</span></article>
+    </div>
     <section class="profilbereich" aria-labelledby="profilLetzteTitel">
       <div class="profilbereich-kopf"><div><p class="rubrik">Deine Feldnotizen</p><h2 id="profilLetzteTitel">Zuletzt gesehen</h2></div><button type="button" data-go-tab="entdecken">Neue Beobachtung <svg class="icon"><use href="#i-rechts"/></svg></button></div>
       <ul class="profil-letzte" id="profilLetzte"><li class="profil-leer">Deine ersten Beobachtungen erscheinen hier.</li></ul>
@@ -378,8 +389,8 @@
   <ul id="abzeichen"></ul>
 </dialog>
 <script src="./vogelbuch-plus.js?v=1"></script>
-<script src="./album.js?v=50"></script>
-<script src="./vogeldetektor.js?v=4"></script>
+<script src="./album.js?v=51"></script>
+<script src="./vogeldetektor.js?v=5"></script>
 <script>
 const $=s=>document.querySelector(s);
 const video=$('video'),status=t=>$('#status').textContent=t;
@@ -441,7 +452,7 @@ video.onresize=()=>{vorher=null};
 
 let stand={};try{stand=JSON.parse(localStorage.getItem('vk'))||{}}catch(e){}
 if(stand.stromsparmodus)$('#stromsparmodus').checked=true;if(typeof stand.autoZoom==='boolean')$('#autoZoom').checked=stand.autoZoom;
-if(stand.empf)$('#empf').value=stand.empf;$('#serienfotos').checked=false;if(typeof stand.serienfotos==='boolean')$('#serienfotos').checked=stand.serienfotos;if(stand.fotoAnzahl)$('#fotoAnzahl').value=stand.fotoAnzahl;if([3,5,8,12].includes(+stand.fotoAbstand))$('#fotoAbstand').value=stand.fotoAbstand;
+if(stand.empf)$('#empf').value=stand.empf;$('#serienfotos').checked=true;if(typeof stand.serienfotos==='boolean')$('#serienfotos').checked=stand.serienfotos;if(stand.fotoAnzahl)$('#fotoAnzahl').value=stand.fotoAnzahl;if([3,5,8,12].includes(+stand.fotoAbstand))$('#fotoAbstand').value=stand.fotoAbstand;
 if([5,10,15,30].includes(+stand.pause))$('#pause').value=stand.pause;
 const merken=()=>{try{localStorage.setItem('vk',JSON.stringify({empf:$('#empf').value,serienfotos:$('#serienfotos').checked,stromsparmodus:$('#stromsparmodus').checked,fotoAnzahl:$('#fotoAnzahl').value,fotoAbstand:$('#fotoAbstand').value,pause:$('#pause').value,zoom:stand.zoom,autoZoom:$('#autoZoom').checked,belichtung:$('#belichtung').value,futterBereich:stand.futterBereich||null,futterReferenz:stand.futterReferenz||null,futterWarnung:!!stand.futterWarnung,betriebsmodus}))}catch(e){}};
 let betriebsmodus=stand.betriebsmodus==='vogelhaus'?'vogelhaus':'unterwegs';
@@ -454,9 +465,12 @@ function aktualisiereBetriebsmodus(){
 function setzeBetriebsmodus(modus){
   betriebsmodus=modus==='vogelhaus'?'vogelhaus':'unterwegs';
   if(betriebsmodus==='vogelhaus'){
-    $('#fotoAnzahl').value='8';$('#fotoAbstand').value='3';$('#serienfotos').checked=true;
-    if(!$('#betaErkennung').checked){$('#betaErkennung').checked=true;$('#betaErkennung').dispatchEvent(new Event('change'))}
-  }else{ $('#serienfotos').checked=false;if($('#betaErkennung').checked){$('#betaErkennung').checked=false;$('#betaErkennung').dispatchEvent(new Event('change'))} }
+    $('#fotoAnzahl').value='8';$('#fotoAbstand').value='3';
+  }else{
+    $('#fotoAnzahl').value='5';$('#fotoAbstand').value='5';
+  }
+  $('#serienfotos').checked=true;
+  if(!$('#betaErkennung').checked){$('#betaErkennung').checked=true;$('#betaErkennung').dispatchEvent(new Event('change'))}
   merken();aktualisiereBetriebsmodus();
   if(betriebsmodus==='vogelhaus'&&kameraErwuenscht&&!aktiv)starteUeberwachung();
 }
@@ -538,7 +552,7 @@ async function starteKamera(){
         b.onclick=()=>{$('#autoZoom').checked=false;stand.zoom=f;vorher=null;spur.applyConstraints({advanced:[{zoom:f}]}).catch(()=>{});for(const x of feld.children)x.className=x===b?'haupt':'';merken()};
         feld.append(b);if(!$('#autoZoom').checked&&f===(+stand.zoom||1))b.onclick()}}
     $('#autoZoom').onchange=()=>{if($('#autoZoom').checked){stand.zoom=k?.min||1;vorher=null;if(k)spur.applyConstraints({advanced:[{zoom:k.min}]}).catch(()=>{});for(const x of $('#zoomfeld').children)x.className=''}merken()};
-    $('#los').disabled=false;$('#foto').disabled=false;$('#los').textContent=$('#betaErkennung').checked?'Überwachung starten':'Live-Erkennung starten (Beta)';$('#kamera').textContent='Kamera ausschalten';$('#kamera').disabled=false;
+    $('#los').disabled=false;$('#foto').disabled=false;$('#los').textContent=$('#betaErkennung').checked?'Automatische Erkennung stoppen':'Automatische Erkennung starten';$('#kamera').textContent='Kamera ausschalten';$('#kamera').disabled=false;
     const einstellung=spur.getSettings?.()||{},bildbreite=fotoAufloesung?.imageWidth?.max||einstellung.width,bildhoehe=fotoAufloesung?.imageHeight?.max||einstellung.height;
     const bildmass=bildbreite&&bildhoehe?' · '+bildbreite+' × '+bildhoehe:'';
     $('#aufnahmeInfo').textContent=(fotoaufnahme?'Hochauflösende Fotoaufnahme aktiv':'Livebild-Aufnahme aktiv')+bildmass+'. Die Auflösung richtet sich nach dem Kamerastream des Browsers. Automatische Serienfotos nur mit aktivierter Live-Erkennung.';
@@ -639,7 +653,7 @@ setInterval(()=>{
 function starteUeberwachung(){
   if(aktiv||!$('#betaErkennung').checked||!kameraErwuenscht||!video.videoWidth)return;
   aktiv=true;vorher=null;treffer=0;letzteVogelSichtung=Date.now();vogelTreffer=0;box=null;
-  $('#los').textContent='Überwachung stoppen';$('#los').disabled=false;aktualisiereFotoTaste();
+  $('#los').textContent='Automatische Erkennung stoppen';$('#los').disabled=false;aktualisiereFotoTaste();
   naechsteArtprobe=Date.now()+1200;wachhalten();archivPruefen=true;
   status('Läuft. Die lokale Vogelerkennung wird geladen.');
   starteErkennung().then(bereit=>{if(bereit)pruefeArchiv()});
@@ -647,19 +661,19 @@ function starteUeberwachung(){
 }
 function stoppeUeberwachung(text='Gestoppt.'){
   aktiv=false;vorher=null;treffer=0;vogelTreffer=0;box=null;
-  $('#los').textContent=$('#betaErkennung').checked?'Überwachung starten':'Live-Erkennung starten (Beta)';$('#los').disabled=!video.videoWidth;aktualisiereFotoTaste();
+  $('#los').textContent=$('#betaErkennung').checked?'Automatische Erkennung starten':'Automatische Erkennung starten';$('#los').disabled=!video.videoWidth;aktualisiereFotoTaste();
   if(besuch){besuch.beenden=true;if(!besuch.aufnahmeLaeuft)finalisiereBesuch()}
   sperre?.release?.();sperre=null;$('#vogelLive').hidden=true;$('#vogelRahmen').hidden=true;
   status(text);
 }
-const betaSpeicherKey='vogelbuch-live-beta';
-try{$('#betaErkennung').checked=localStorage.getItem(betaSpeicherKey)==='1'}catch{}
-if($('#betaErkennung').checked)$('#betaHinweis').textContent='Beta ist auf diesem Gerät aktiviert. Die automatische Ortung startet nur bei eingeschalteter Kamera.';
+const betaSpeicherKey='vogelbuch-auto-capture-v2';
+try{$('#betaErkennung').checked=localStorage.getItem(betaSpeicherKey)!=='0'}catch{$('#betaErkennung').checked=true}
+if($('#betaErkennung').checked)$('#betaHinweis').textContent='Automatik ist aktiv. Nach der Kamerafreigabe werden erkannte Vögel automatisch fotografiert und sortiert.';
 $('#betaErkennung').addEventListener('change',()=>{
   const aktivieren=$('#betaErkennung').checked;
   try{localStorage.setItem(betaSpeicherKey,aktivieren?'1':'0')}catch{}
-  $('#betaHinweis').textContent=aktivieren?'Beta aktiv. Die automatische Ortung startet nur bei eingeschalteter Kamera. Du kannst jederzeit wieder auf manuelle Fotos umstellen.':'Aus. Kamera und manuelle Fotos funktionieren weiterhin.';
-  $('#los').textContent=aktivieren?'Überwachung starten':'Live-Erkennung starten (Beta)';
+  $('#betaHinweis').textContent=aktivieren?'Automatik aktiv. Nach der Kamerafreigabe werden erkannte Vögel automatisch fotografiert und sortiert.':'Automatik pausiert. Manuelle Fotos funktionieren weiterhin.';
+  $('#los').textContent=aktivieren?'Automatische Erkennung stoppen':'Automatische Erkennung starten';
   if(!aktivieren&&aktiv)stoppeUeberwachung('Live-Erkennung ausgeschaltet. Manuelle Fotos bleiben verfügbar.');
   else if(aktivieren&&kameraErwuenscht&&!aktiv)starteUeberwachung();
 });
@@ -668,6 +682,21 @@ $('#los').onclick=()=>{
   aktiv?stoppeUeberwachung():starteUeberwachung();
 };
 $('#foto').onclick=()=>knipsen(false,true);
+$('#iphoneFotoTaste').onclick=()=>$('#iphoneFoto').click();
+$('#iphoneFoto').addEventListener('change',async event=>{
+  const original=event.target.files?.[0];if(!original)return;
+  try{
+    if(!original.type.startsWith('image/'))throw new Error('Bitte wähle ein Bild aus.');
+    let id=Date.now();while(meta[id]||fotos.has(id))id++;
+    await speichereFoto(id,original);zeige(id,original);speichern();album();
+    status('Originalfoto gespeichert. Die Vogelart wird automatisch bestimmt …');
+    const ergebnis=await erkennen(id,[original]);
+    if(ergebnis?.art)status(ergebnis.art+' erkannt und ins Sammelbuch einsortiert. Das Originalfoto bleibt erhalten.');
+    else if(ergebnis?.vorschlag)status('Möglicher Vogel: '+ergebnis.vorschlag+'. Das Originalfoto bleibt im Archiv.');
+    else status('Originalfoto gespeichert. Die Art ist noch unsicher und kann im Foto geprüft werden.');
+  }catch(fehler){status(fehler?.message||'Das Originalfoto konnte nicht gespeichert werden.')}
+  finally{event.target.value=''}
+});
 
 async function wachhalten(){try{if('wakeLock'in navigator)sperre=await navigator.wakeLock.request('screen')}catch(e){}}
 async function fokussiereVogel(feld){
@@ -1565,6 +1594,9 @@ function album(){
   const besuche=[...clusterMeta.values()].map(({zeit,art})=>[zeit,art]).sort((a,b)=>a[0]-b[0]);
   const zahl=n=>besuche.filter(b=>b[1]===n).length;
   const gefunden=ARTEN.filter(a=>zahl(a[0]));
+  $('#profilArten').textContent=String(gefunden.length);
+  $('#profilBesuche').textContent=String(besuche.length);
+  $('#profilFotos').textContent=String(da.filter(([id])=>fotos.has(+id)).length);
   const stunden={};besuche.forEach(([id])=>{const h=new Date(id).getHours();stunden[h]=(stunden[h]||0)+1});
   const top=Object.entries(stunden).sort((a,b)=>b[1]-a[1])[0];
   const woche=besuche.filter(b=>Date.now()-b[0]<6048e5).length;
@@ -1658,11 +1690,23 @@ function filterAlbum(){
   let leer=$('#albumLeer');if(!leer){leer=document.createElement('p');leer.id='albumLeer';leer.className='album-leer';$('#album').after(leer)}
   leer.hidden=sichtbar>0;leer.textContent=query?'Keine passenden Vögel gefunden.':'In diesem Filter gibt es noch keine Funde.';
 }
-document.querySelectorAll('[data-app-tab]').forEach(button=>button.addEventListener('click',()=>{
-  const tab=button.dataset.appTab;document.querySelectorAll('.app-screen').forEach(screen=>screen.hidden=screen.id!==`screen-${tab}`);
-  document.querySelectorAll('[data-app-tab]').forEach(item=>{const active=item===button;item.classList.toggle('aktiv',active);if(active)item.setAttribute('aria-current','page');else item.removeAttribute('aria-current')});
+function wechsleAppTab(tab){
+  const ziel=document.getElementById('screen-'+tab);
+  if(!ziel)return;
+  document.querySelectorAll('.app-screen').forEach(screen=>{
+    const sichtbar=screen===ziel;screen.hidden=!sichtbar;screen.setAttribute('aria-hidden',String(!sichtbar));
+  });
+  document.querySelectorAll('[data-app-tab]').forEach(item=>{
+    const active=item.dataset.appTab===tab;item.classList.toggle('aktiv',active);
+    if(active)item.setAttribute('aria-current','page');else item.removeAttribute('aria-current');
+  });
+  document.body.dataset.appTab=tab;
   window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
-}));
+}
+document.querySelector('.tabbar').addEventListener('click',event=>{
+  const button=event.target.closest('[data-app-tab]');
+  if(button)wechsleAppTab(button.dataset.appTab);
+});
 document.querySelectorAll('[data-go-tab]').forEach(button=>button.addEventListener('click',()=>document.querySelector(`[data-app-tab="${button.dataset.goTab}"]`)?.click()));
 $('#quickAdd').addEventListener('click',()=>document.querySelector('[data-sichtung]').click());
 $('#teilen').addEventListener('click',async()=>{
