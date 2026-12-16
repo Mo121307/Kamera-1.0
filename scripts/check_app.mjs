@@ -78,6 +78,7 @@ assert.doesNotMatch(album, /if \(titelFoto\) bild\.append\(element\('span', 'mar
 assert.match(css, /vogelkarte-glanz/, 'Entdeckungskarten erhalten einen dezenten Glanz');
 assert.match(html, /setTimeout\(resolve,420\)/,'Automatische Serienbilder brauchen Zeit für Fokus und Belichtung');
 assert.match(html, /await optimiereZoom\(box\)/, 'Der automatische Zoom muss vor der Aufnahme angewendet werden');
+assert.ok(html.includes('k.max/(k.min||1)'), 'Der Zoom darf den vollen vom Gerät unterstützten Bereich nutzen');
 assert.match(html, /k\.max\/\(k\.min\|\|1\)/, 'Der Zoom darf den vollen vom Gerät unterstützten Bereich nutzen');
 assert.match(html, /kameraWackeltBis/,'Automatische Aufnahmen warten auf eine ruhige Kamera');
 assert.match(html, /maxKante=8192/,'Hochauflösende Originalfotos dürfen nicht unnötig verkleinert werden');
@@ -98,10 +99,10 @@ assert.match(html, /id="speicherSchutz"/, 'Speicherschutz-Status muss sichtbar s
 assert.match(html, /createObjectStore\('f'\)/);
 assert.match(html, /vogelbuch-auto-capture-v2/);
 assert.match(html, /id="installApp"/);
-assert.ok(worker.includes('vogelbuch-shell-v25'));
+assert.ok(worker.includes('vogelbuch-shell-v26'));
 assert.match(html,/modusVogelhaus/,'Vogelhausmodus muss auswählbar sein');
 assert.match(html,/Vogelhausmodus pausiert möglicherweise/,'Hintergrundbetrieb muss ehrlich als eingeschränkt angezeigt werden');
-assert.ok(worker.includes('vogelerkennung.js?v=15'));
+assert.ok(worker.includes('vogelerkennung.js?v=16'));
 assert.ok(worker.includes('album.js?v=51') && worker.includes('design.css?v=22'));
 assert.match(html, /design\.css\?v=22/);
 assert.match(html, /album\.js\?v=51/);
@@ -126,7 +127,7 @@ assert.match(html, /id="vogelstimmen"/, 'Akustische Bestimmung muss erreichbar s
 assert.match(html, /birdnet-live\/id6776168518/, 'BirdNET Live muss auf iOS verlinkt sein');
 assert.match(html, /de\.tu_chemnitz\.mi\.kahst\.birdnet_live/, 'BirdNET Live muss auf Android verlinkt sein');
 assert.match(html, /birdnet\.cornell\.edu\/demo/, 'Browserbasierte Tonerkennung muss verlinkt sein');
-assert.ok(worker.includes('vogelbuch-shell-v25'));
+assert.ok(worker.includes('vogelbuch-shell-v26'));
 
 assert.match(album, /vogelbuchErzeugeArtPNG/, 'Neue Arten müssen eine eigene PNG-Karte erhalten');
 assert.match(album, /image\/png/, 'Artenkarten müssen als PNG erzeugt werden');
@@ -134,6 +135,7 @@ assert.match(album, /canvas\.width = 960; canvas\.height = 1200/, 'Neue Briefmar
 assert.match(album, /ROTE_LISTE\[art\[0\]\]/, 'Rote-Liste-Arten müssen im Sammelbuch markiert werden');
 assert.match(html, /navigator\.geolocation\.getCurrentPosition/, 'Standort wird nur über eine ausdrückliche Nutzeraktion abgefragt');
 assert.match(html, /id="standortProfilTaste"/, 'Standortprofil braucht eine klare Freigabe');
+assert.ok(recognition.includes('saisonPrior') && recognition.includes('regionProfil'), 'Die Bestimmung muss Region und Jahreszeit als weiche Hinweise nutzen');
 assert.match(html, /Math\.round\(coords\.latitude\*2\)\/2/, 'Standort wird vor dem Speichern grob gerundet');
 assert.match(html, /function fotoOptimieren\(blob\)/, 'Fotos müssen optional nachbearbeitet werden können');
 assert.match(html, /bearbeitetVon:id/, 'Nachbearbeitete Bilder müssen das Original behalten');
