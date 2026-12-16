@@ -1601,7 +1601,7 @@ function aktualisiereArtwahl(id,hinweis=''){
   $('#fotopruefung').disabled=wartet;
   $('#fototaste').textContent=ki?'Foto prüfen':'Vogelerkennung laden & Foto prüfen';
   let text='Noch nicht bestimmt.';
-  if(eintrag?.hand)text=eintrag.art?'✓ Im Album: '+eintrag.art+' (von dir bestimmt).':'Von dir als unbekannt markiert.';
+  if(eintrag?.hand)text=eintrag.art?'✓ Im Album: '+eintrag.art+' (von dir bestimmt). Deine Korrektur trainiert die Erkennung lokal auf diesem Gerät.':'Von dir als unbekannt markiert.';
   else if(wartet)text='Foto wartet auf Prüfung …';
   else if(hinweis)text=hinweis;
   else if(eintrag?.leer||eintrag?.vorschlag==='kein Vogel')text='Kein Vogel eindeutig erkannt. Du kannst selbst eine Art wählen.';
