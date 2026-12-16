@@ -2,7 +2,6 @@ const sammelbuch = (() => {
   const proBogen = 8;
   const svgNS = 'http://www.w3.org/2000/svg';
   let kapitel = [], boegen = [], seite = 0, ansicht = 'buch', daten = new Map();
-  let illustrationsnummer = 0;
 
   const nummer = wert => String(wert).padStart(2, '0');
   const artSlug = name => name.toLocaleLowerCase('de').replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -457,330 +456,158 @@ const sammelbuch = (() => {
     return [farbe(0,sat,hell),farbe(-8,sat,hell-11),farbe(20,sat+7,hell+24),farbe(-3,sat,hell+31),farbe(2,sat+12,hell-4),farbe(-6,13,28)];
   }
 
-  function vogelillustration(art) {
-    const [name]=art,[koerper,fluegel,brust,kopf,akzent,schnabel]=federfarben[name]||vogelpalette(name,art);
-    const taxon=(art[1]||'').toLowerCase();
-    const kolibri=/trochil|colibri|hummingbird/i.test(taxon)||/kolibri/i.test(name);
-    const specht=/dryocopus|dendrocopos|dendrocoptes|dryobates|picus|jynx/.test(taxon);
-    const greif=/accipiter|buteo|falco|milvus/.test(taxon);
-    const eule=/strix|tyto|asio/.test(taxon);
-    const reiher=/ardea|egretta/.test(taxon);
-    const wasser=/anas|anser|branta|alopochen|gallinula|fulica/.test(taxon);
-    const watvogel=/scolopax|cinclus|gallinago|charadrius|vanellus/.test(taxon);
-    const flug=/apus|hirundo|delichon/.test(taxon);
-    const taube=/columba|streptopelia/.test(taxon);
-    const rabenvogel=/corvus|pica|garrulus|coloeus|nucifraga|aphelocoma/.test(taxon);
-    const form=kolibri?'kolibri':eule?'eule':reiher?'reiher':watvogel?'watvogel':wasser?'wasser':specht?'specht':greif?'greif':flug?'flug':taube?'taube':rabenvogel?'rabenvogel':'singvogel';
-    let koerperform=eule
-      ? 'M91 119 C84 102 89 78 103 64 C112 55 130 53 144 61 C159 69 168 88 164 108 C159 126 143 135 124 134 C108 133 97 128 91 119 Z'
-      : reiher||watvogel
-        ? 'M78 112 C87 94 105 85 123 87 C141 88 153 99 155 112 C144 124 128 129 111 126 C96 124 85 120 78 112 Z'
-        : specht
-          ? 'M92 121 C84 105 85 80 100 62 C110 50 125 48 137 57 C149 67 154 84 153 105 L145 112 C139 128 125 136 110 133 C101 131 95 126 92 121 Z'
-          : greif
-        ? 'M57 102 C68 82 93 68 119 69 C143 70 160 83 169 99 C179 96 186 97 195 102 L169 109 C156 124 136 131 112 127 C88 124 68 115 57 102 Z'
-        : wasser
-          ? 'M48 104 C62 83 89 75 119 78 C145 79 166 91 175 103 L193 104 L171 112 C157 127 134 132 108 129 C81 126 60 117 48 104 Z'
-          : taube
-            ? 'M61 102 C66 82 84 64 105 60 C127 54 151 64 162 81 C169 91 169 102 164 111 C153 129 133 133 111 129 C90 127 73 117 61 102 Z'
-            : rabenvogel
-              ? 'M58 101 C67 81 88 65 111 63 C135 59 154 70 165 87 L198 94 L170 103 C159 120 140 128 116 127 C90 126 70 116 58 101 Z'
-              : flug
-                ? 'M75 99 C87 83 106 76 126 78 C144 80 157 90 161 101 C148 111 132 116 115 115 C98 114 84 108 75 99 Z'
-              : 'M67 98 C71 83 83 68 101 62 C119 54 143 58 157 73 C164 80 167 88 168 94 C176 94 184 96 190 99 L170 105 C162 120 143 128 119 128 C96 128 77 119 67 106 C64 103 64 101 67 98 Z';
-    if(kolibri)koerperform='M91 111 C94 93 106 81 121 79 C137 77 149 88 151 104 C152 119 140 130 123 131 C106 131 94 123 91 111 Z';
-    const koerperformen={
-      'Rotkehlchen':'M79 105 C77 87 91 69 111 65 C132 60 151 72 157 91 C163 111 148 128 127 131 C105 134 84 124 79 105 Z',
-      'Zaunkönig':'M93 111 C88 96 96 79 110 74 C124 69 140 77 145 93 C150 107 141 121 127 124 C112 127 98 121 93 111 Z',
-      'Schwanzmeise':'M89 107 C86 92 96 78 111 74 C127 70 143 78 148 92 C152 106 142 118 127 121 C111 123 94 117 89 107 Z',
-      'Bachstelze':'M75 105 C82 87 102 77 122 80 C141 83 151 95 153 108 C140 119 122 124 103 120 C89 118 80 113 75 105 Z',
-      'Gebirgsstelze':'M76 104 C84 84 104 76 123 79 C143 82 153 94 154 108 C140 120 121 124 102 120 C88 117 80 112 76 104 Z',
-      'Eisvogel':'M82 108 C80 91 91 74 109 68 C129 61 150 72 157 91 C164 110 150 127 129 131 C108 134 87 124 82 108 Z',
-      'Kernbeißer':'M70 105 C75 83 95 67 118 66 C142 65 159 82 162 101 C164 120 147 132 122 132 C98 132 77 122 70 105 Z',
-      'Gimpel':'M74 106 C76 84 94 68 116 67 C138 66 155 81 158 101 C160 121 143 132 120 132 C98 132 78 122 74 106 Z',
-      'Haussperling':'M70 105 C75 84 94 68 117 67 C139 66 156 82 159 101 C162 119 145 131 122 131 C98 131 77 122 70 105 Z',
-      'Feldsperling':'M73 105 C77 84 95 69 117 68 C138 67 154 82 157 101 C160 119 144 130 122 130 C99 130 80 121 73 105 Z',
-      'Mauersegler':'M86 104 C95 88 111 82 128 84 C143 86 153 95 157 103 C145 112 130 116 115 114 C102 113 92 109 86 104 Z'
-      ,'Amsel':'M64 101 C71 83 92 69 117 67 C141 65 159 80 162 99 C164 116 148 127 125 129 C100 131 77 119 64 101 Z'
-      ,'Singdrossel':'M72 104 C77 85 96 71 117 69 C140 67 156 82 159 100 C161 117 146 128 124 130 C102 131 82 120 72 104 Z'
-      ,'Wacholderdrossel':'M66 103 C73 83 95 69 118 68 C142 67 160 82 162 101 C164 119 147 130 123 131 C99 131 78 120 66 103 Z'
-      ,'Misteldrossel':'M58 103 C65 82 91 65 119 65 C147 65 166 82 169 103 C171 123 150 135 122 135 C94 134 69 121 58 103 Z'
-      ,'Rotdrossel':'M73 105 C78 86 97 72 118 70 C140 69 156 83 159 101 C161 118 146 129 124 130 C102 131 83 120 73 105 Z'
-      ,'Ringdrossel':'M66 104 C72 83 94 69 118 67 C143 66 161 82 163 102 C165 120 147 131 122 132 C98 131 77 120 66 104 Z'
+  function briefmarkenIllustration(art) {
+    const [name] = art;
+    const [body, wing, breast, head, accent, bill] = federfarben[name] || vogelpalette(name, art);
+    const taxon = (art[1] || '').toLowerCase();
+    const is = {
+      hummingbird: /trochil|colibri|hummingbird/i.test(taxon) || /kolibri/i.test(name),
+      owl: /strix|tyto|asio/.test(taxon),
+      heron: /ardea|egretta|ciconia|platalea/.test(taxon),
+      wader: /scolopax|cinclus|gallinago|charadrius|vanellus|recurvirostra/.test(taxon),
+      water: /anas|anser|branta|alopochen|gallinula|fulica/.test(taxon),
+      woodpecker: /dryocopus|dendrocopos|dendrocoptes|dryobates|picus|jynx/.test(taxon),
+      raptor: /accipiter|buteo|falco|milvus|aquila|circus/.test(taxon),
+      swift: /apus|hirundo|delichon/.test(taxon),
+      pigeon: /columba|streptopelia/.test(taxon),
+      corvid: /corvus|pica|garrulus|coloeus|nucifraga|aphelocoma/.test(taxon)
     };
-    if(koerperformen[name])koerperform=koerperformen[name];
-    let fluegelpfad=greif
-      ? 'M68 101 C81 78 108 65 131 70 C148 74 159 86 165 98 C147 91 127 92 108 103 C91 112 77 111 68 101 Z'
-      : flug
-        ? 'M113 100 C95 88 72 69 37 48 C57 81 79 103 103 111 C82 103 62 100 35 103 C65 116 86 121 112 116 C137 120 164 105 204 62 C171 77 143 90 119 101 Z'
-        : eule
-          ? 'M96 99 C96 77 108 64 125 63 C144 64 155 80 155 101 C143 114 126 121 108 116 Z'
-        : specht
-        ? 'M86 104 C91 83 107 69 127 68 C142 71 151 82 154 96 C143 107 126 116 107 120 C96 117 89 112 86 104 Z'
-        : reiher||watvogel
-          ? 'M87 108 C101 93 119 90 136 96 C126 108 112 116 97 117 Z'
-        : wasser
-          ? 'M67 103 C82 87 108 82 134 88 C147 92 155 100 158 108 C143 118 125 122 106 120 C89 117 75 111 67 103 Z'
-          : taube
-            ? 'M72 103 C82 82 105 70 127 73 C143 77 153 88 155 101 C142 115 123 122 103 117 C90 115 79 110 72 103 Z'
-            : rabenvogel
-              ? 'M68 101 C84 79 109 69 134 75 C146 79 155 88 158 99 C143 110 126 116 105 116 C89 114 76 109 68 101 Z'
-              : 'M75 101 C85 88 99 78 116 75 C129 72 141 76 151 84 C146 100 132 113 113 118 C97 117 83 111 75 101 Z';
-    if(kolibri)fluegelpfad='M108 103 C98 79 81 57 56 39 C77 70 88 94 108 112 C98 105 85 101 68 99 C84 113 99 119 116 116 C131 115 147 99 165 73 C143 86 126 97 113 106 Z';
-    const fluegelArten={
-      'Buntspecht':'M85 105 C91 83 108 70 129 70 C144 73 152 85 154 98 C140 109 124 116 105 119 C95 116 88 112 85 105 Z',
-      'Kleinspecht':'M88 104 C95 84 109 74 127 74 C141 77 149 88 151 100 C138 109 124 114 108 117 C98 114 91 110 88 104 Z',
-      'Schwarzspecht':'M82 105 C90 81 109 67 132 68 C147 73 156 87 157 100 C142 111 126 119 104 121 C93 117 86 112 82 105 Z',
-      'Mäusebussard':'M61 103 C75 79 101 66 128 70 C147 73 160 85 166 100 C149 94 130 96 111 107 C92 117 74 114 61 103 Z',
-      'Habicht':'M66 103 C79 82 103 69 128 72 C146 75 158 86 164 99 C147 94 128 96 111 106 C94 115 77 113 66 103 Z',
-      'Sperber':'M69 103 C82 83 105 72 128 75 C145 78 156 89 161 101 C146 96 129 98 111 107 C95 115 80 112 69 103 Z',
-      'Turmfalke':'M67 103 C84 80 109 71 132 76 C146 80 155 89 159 99 C144 94 129 97 111 108 C94 117 78 113 67 103 Z',
-      'Rotmilan':'M59 102 C75 78 101 65 127 69 C146 72 160 84 167 99 C149 92 131 93 111 105 C90 117 72 114 59 102 Z',
-      'Ringeltaube':'M71 103 C77 81 98 66 121 67 C144 67 159 83 162 102 C164 120 147 131 123 131 C100 131 78 121 71 103 Z',
-      'Türkentaube':'M76 104 C82 84 101 70 122 70 C143 70 157 84 160 102 C162 119 146 129 124 129 C103 129 84 120 76 104 Z',
-      'Stockente':'M66 105 C73 83 96 69 121 70 C145 71 162 85 168 102 C158 106 151 116 138 123 C115 132 85 122 66 105 Z',
-      'Eisvogel':'M84 105 C91 84 111 74 132 77 C146 81 153 92 154 103 C140 114 124 120 106 120 C96 117 89 112 84 105 Z',
-      'Buchfink':'M73 103 C85 83 108 73 131 77 C146 81 155 91 157 102 C143 115 125 121 105 119 C91 116 80 111 73 103 Z',
-      'Elster':'M68 103 C83 80 109 70 134 76 C149 81 157 91 160 102 C144 113 126 118 105 117 C89 114 76 110 68 103 Z',
-      'Eichelhäher':'M70 102 C85 80 110 69 134 75 C149 80 157 91 159 102 C143 114 126 119 104 118 C88 115 77 110 70 102 Z',
-      'Mauersegler':'M117 101 C94 87 70 66 36 42 C56 79 79 102 104 112 C81 103 58 101 29 104 C63 119 86 122 111 117 C138 121 168 103 210 54 C173 75 143 91 119 101 Z',
-      'Rauchschwalbe':'M113 101 C95 88 73 69 39 48 C57 80 79 102 103 112 C82 105 61 102 34 104 C64 117 86 122 111 117 C136 121 164 104 205 60 C171 78 142 92 118 101 Z',
-      'Mehlschwalbe':'M113 101 C96 89 75 70 43 50 C60 81 80 102 103 111 C83 105 64 102 39 104 C67 117 88 121 111 116 C135 120 160 104 198 64 C167 80 141 93 118 101 Z'
+    const svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('viewBox', '0 0 240 160');
+    svg.setAttribute('class', 'artenillustration lowpoly-briefmarke');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', `Geometrische Vogelmarke: ${name}`);
+    const add = (tag, attrs, parent = svg) => {
+      const node = document.createElementNS(svgNS, tag);
+      for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, String(value));
+      parent.append(node);
+      return node;
     };
-    if(fluegelArten[name])fluegelpfad=fluegelArten[name];
-    let kopfpfad=eule
-      ? 'M118 66 C119 50 132 39 148 39 C164 39 175 52 174 67 C173 82 163 91 149 92 C134 91 121 82 118 66 Z'
-      : reiher||watvogel
-        ? 'M132 68 C132 56 140 48 151 49 C161 50 167 58 165 68 C164 77 158 83 149 83 C139 82 133 76 132 68 Z'
-        : flug
-          ? 'M124 68 C125 57 134 50 145 51 C156 52 162 60 160 70 C158 78 151 83 142 82 C132 81 126 76 124 68 Z'
-          : taube
-            ? 'M121 67 C121 51 134 42 149 43 C164 44 173 55 170 69 C168 80 161 86 151 87 C137 85 127 78 121 67 Z'
-            : 'M125 69 C127 56 137 47 149 47 C161 47 169 57 168 68 C168 75 165 81 161 85 C147 85 135 79 125 69 Z';
-    if(kolibri)kopfpfad='M122 70 C122 55 133 45 147 46 C160 47 168 57 166 70 C164 82 155 88 143 86 C132 84 124 78 122 70 Z';
-    const kopfformen={
-      'Eisvogel':'M117 66 C117 48 131 38 148 38 C166 39 177 52 174 68 C172 83 161 90 147 89 C130 87 119 80 117 66 Z',
-      'Kernbeißer':'M119 67 C120 49 134 39 151 42 C168 44 175 57 171 72 C168 84 158 89 146 86 C132 83 122 77 119 67 Z',
-      'Gimpel':'M121 67 C121 50 135 41 151 43 C166 45 173 57 170 71 C167 83 158 88 147 86 C134 84 124 77 121 67 Z',
-      'Haussperling':'M124 68 C125 54 137 45 151 46 C165 48 171 59 168 72 C165 82 157 86 147 84 C136 82 127 76 124 68 Z',
-      'Feldsperling':'M124 68 C125 54 137 45 151 46 C165 48 171 59 168 72 C165 82 157 86 147 84 C136 82 127 76 124 68 Z',
-      'Blaumeise':'M123 67 C123 51 136 42 151 44 C165 46 172 57 169 70 C166 81 158 86 147 84 C135 82 126 76 123 67 Z',
-      'Amsel':'M123 68 C124 53 136 44 150 45 C164 46 171 57 168 70 C166 80 157 85 147 84 C135 82 126 77 123 68 Z',
-      'Singdrossel':'M124 68 C125 53 137 44 151 45 C165 46 172 57 169 70 C166 81 157 86 147 84 C136 82 127 77 124 68 Z',
-      'Wacholderdrossel':'M120 68 C121 51 135 41 150 43 C166 45 174 57 171 71 C169 83 159 88 147 86 C133 84 122 78 120 68 Z',
-      'Misteldrossel':'M121 67 C122 50 136 40 152 42 C168 44 176 57 173 72 C170 85 160 90 147 87 C133 84 123 78 121 67 Z',
-      'Rotdrossel':'M124 68 C125 53 137 44 151 45 C165 46 172 57 169 70 C166 81 157 86 147 84 C136 82 127 77 124 68 Z',
-      'Ringdrossel':'M122 67 C123 51 136 42 151 43 C167 44 175 56 172 71 C169 84 159 89 146 86 C133 84 123 78 122 67 Z'
+    const mix = (hex, amount) => {
+      if (!/^#[0-9a-f]{6}$/i.test(hex)) return hex;
+      return '#' + [1,3,5].map(i => {
+        const c = parseInt(hex.slice(i,i+2),16);
+        const v = amount > 0 ? c + (255-c)*amount : c*(1+amount);
+        return Math.round(v).toString(16).padStart(2,'0');
+      }).join('');
     };
-    if(kopfformen[name])kopfpfad=kopfformen[name];
-    const svg=document.createElementNS(svgNS,'svg');svg.setAttribute('viewBox','0 0 240 160');svg.setAttribute('class',`artenillustration form-${form}`);svg.setAttribute('role','img');svg.setAttribute('aria-label',`Feldbuchzeichnung: ${name}`);
-    const add=(tag,attrs)=>{const e=document.createElementNS(svgNS,tag);for(const[k,v]of Object.entries(attrs))e.setAttribute(k,v);svg.append(e);return e};
-    const linie=(d,stroke='#685c48',width=1.2)=>add('path',{d,fill:'none',stroke,'stroke-width':String(width),'stroke-linecap':'round','stroke-linejoin':'round'});
-    const fleck=(d,fill)=>add('path',{d,fill,stroke:'none'});
-    const nummer=++illustrationsnummer,defs=document.createElementNS(svgNS,'defs');svg.prepend(defs);
-    const hell=(f,p)=>/^#[0-9a-f]{6}$/i.test(f)?'#'+[1,3,5].map(k=>Math.round(parseInt(f.slice(k,k+2),16)+(255-parseInt(f.slice(k,k+2),16))*p).toString(16).padStart(2,'0')).join(''):f;
-    const verlauf=(id,oben,mitte,unten)=>{const g=document.createElementNS(svgNS,'linearGradient');g.id=`v${nummer}-${id}`;g.setAttribute('x1','0');g.setAttribute('y1','0');g.setAttribute('x2','.7');g.setAttribute('y2','1');[[0,hell(mitte,.3)],[1,mitte]].forEach(([offset,farbe])=>{const s=document.createElementNS(svgNS,'stop');s.setAttribute('offset',String(offset));s.setAttribute('stop-color',farbe);g.append(s)});defs.append(g);return `url(#${g.id})`};
-    const koerperton=verlauf('body','#fff8e9',koerper,fluegel),fluegelton=verlauf('wing',kopf,fluegel,koerper),brustton=verlauf('breast','#fffaf0',brust,koerper);
-    // A soft wash and small botanical details make each card read like a field guide.
-    add('ellipse',{cx:'119',cy:'82',rx:'96',ry:'64',fill:'#d9e3ce',opacity:'.42'});
-    linie('M18 132 C64 123 108 128 148 121 S198 117 222 109','#806b4e',2.2);
-    linie('M53 128 Q45 115 38 111 M190 119 Q198 106 207 102','#806b4e',1.5);
-    fleck('M35 113 Q31 102 21 104 Q24 115 35 113 M207 103 Q209 92 221 91 Q220 102 207 103','#85956e');
-    linie('M78 118 Q84 127 92 121 M142 119 Q147 126 155 120','#635941',1.7);
-    fleck('M75 100 Q57 95 41 110 L27 126 Q50 118 75 111 Z',fluegel);
-    fleck(koerperform,koerperton);
-    fleck(fluegelpfad,fluegelton);
-    fleck('M114 94 C126 86 140 89 152 98 C157 103 159 108 158 112 C149 119 137 123 124 121 C116 115 112 105 114 94 Z',brustton);
-    if(['Graugans','Kanadagans','Nilgans'].includes(name))
-      fleck('M143 67 C144 78 151 87 160 94 C169 100 173 105 167 112 C158 106 151 100 144 92 C137 84 135 75 138 67 Z',koerperton);
-    fleck(kopfpfad,koerperton);
-    // Fine, curved feather strokes add texture while keeping the small cards legible.
-    linie(greif?'M77 99 Q102 74 133 78 M83 105 Q110 84 141 87 M91 110 Q117 94 148 96':'M83 100 Q103 82 126 82 M88 106 Q108 91 133 89 M96 111 Q116 99 139 96','#fff8e9',1.05);
-    linie('M81 97 Q94 91 104 90 M87 103 Q99 98 110 97 M95 108 Q106 104 117 103',kopf,.8);
-    linie('M70 101 Q56 111 38 122 M78 108 Q59 120 43 128',fluegel,1.05);
-    // Fine warm pencil marks add feather grain without creating a hard outline.
-    for(let i=0;i<8;i++){const x=92+i*5,y=94+(i%3)*3;linie(`M${x} ${y} q 8 -6 16 -7`,i%2?'#e7d8bc':'#7b6952',.55)}
-    // Family-specific field marks retain the bird's identity even before it is discovered.
-    if(['Haubenmeise','Seidenschwanz','Waldkauz'].includes(name))fleck('M132 54 Q139 34 151 47 L159 51 Q147 48 132 59 Z',akzent);
-    if(['Feldlerche','Zaunkönig','Sommergoldhähnchen','Wintergoldhähnchen'].includes(name))fleck('M132 54 Q140 37 149 49 L159 53 Q147 50 132 60 Z',akzent);
-    if(name==='Stockente')fleck('M135 54 Q150 46 163 56 L164 64 Q149 59 136 62 Z','#3a7865');
-    if(['Buntspecht','Grünspecht','Mittelspecht','Kleinspecht','Schwarzspecht'].includes(name))fleck('M139 48 Q151 39 161 49 L161 56 Q150 52 139 57 Z','#c64d3e');
-    if(['Buntspecht','Mittelspecht','Kleinspecht'].includes(name)){
-      fleck('M78 96 Q98 74 119 77 L111 83 Q94 83 83 101 Z','#f6f1e4');
-      for(const [x,y] of [[91,94],[103,87],[112,97],[126,88],[137,100]])add('ellipse',{cx:String(x),cy:String(y),rx:'2.2',ry:'3',fill:'#292d2a'});
-      fleck('M105 118 Q84 127 62 146 L94 128 Z','#272c29');
-    }
-    if(name==='Schwarzspecht'){
-      fleck('M78 96 Q100 73 121 78 L111 85 Q94 85 83 102 Z','#252a28');
-      fleck('M134 49 Q150 35 164 48 L161 55 Q149 51 137 57 Z','#c64d3e');
-      fleck('M104 117 Q82 128 59 148 L94 127 Z','#252a28');
-    }
-    if(name==='Pirol')fleck('M79 91 Q99 84 114 90 L106 111 Q88 108 79 102 Z','#27302d');
-    if(name==='Rotkehlchen'||name==='Gartenrotschwanz')fleck('M121 84 Q140 76 158 90 L153 111 Q137 117 122 104 Z','#c67550');
-    if(name==='Stieglitz')fleck('M139 51 Q153 47 163 59 L160 68 Q148 64 139 59 Z','#bd4d3e');
-    if(name==='Blaumeise')fleck('M132 48 Q148 39 160 51 L161 57 Q146 53 134 59 Z','#557da0');
-    if(name==='Kohlmeise')fleck('M139 69 L143 111 L149 70 Z','#252a27');
-    if(name==='Mönchsgrasmücke')fleck('M132 49 Q148 39 163 51 L161 61 Q147 56 132 61 Z','#262928');
-    if(name==='Kleiber'){
-      fleck('M128 66 Q149 56 169 66 L167 72 Q149 68 130 74 Z','#282c2c');
-      fleck('M84 94 Q108 77 132 80 L145 90 Q120 91 91 108 Z','#667e8a');
-    }
-    if(name==='Eisvogel'){
-      fleck('M126 77 Q145 71 160 80 L157 85 Q141 80 128 84 Z','#292d2b');
-      fleck('M123 88 Q141 86 153 94 L149 100 Q136 94 124 96 Z','#e48a45');
-      fleck('M123 52 Q141 41 156 50 L160 56 Q142 51 126 60 Z','#317f91');
-    }
-    if(name==='Kanadagans'){
-      fleck('M132 50 Q148 42 161 51 L160 70 Q154 78 148 77 L148 62 Q140 57 132 61 Z','#272c2b');
-      fleck('M151 69 Q164 67 168 75 Q162 82 151 78 Z','#f2eee3');
-    }
-    if(name==='Nilgans')fleck('M157 57 Q165 53 168 61 L165 70 L158 68 Z','#9c5442');
-    if(name==='Teichhuhn')fleck('M165 63 Q178 60 185 66 L184 71 Q175 70 165 72 Z','#bf5144');
-    if(name==='Blässhuhn'){
-      fleck('M157 47 Q166 48 169 58 L165 65 L154 62 Z','#f2eee5');
-      fleck('M165 63 Q179 61 186 66 L185 71 Q175 70 165 72 Z','#f2eee5');
-    }
-    if(name==='Nebelkrähe')fleck('M70 97 C83 77 105 67 124 69 L143 82 L133 108 C116 118 92 116 70 105 Z','#9b9e99');
-    if(name==='Tannenhäher')for(const [x,y] of [[91,94],[103,88],[112,101],[123,91],[134,101],[143,94]])add('ellipse',{cx:String(x),cy:String(y),rx:'1.6',ry:'2.3',fill:'#efe8d8'});
-    if(name==='Stieglitz'){
-      fleck('M132 49 Q148 42 160 53 L158 62 Q145 58 132 61 Z','#bd4d3e');
-      fleck('M82 102 Q104 83 132 82 L151 92 Q129 94 104 111 Z','#d0a936');
-    }
-    if(['Buchfink','Bergfink','Gimpel','Grünfink','Erlenzeisig'].includes(name)){
-      fleck('M83 100 Q105 82 130 82 L144 90 Q123 93 99 109 Z','#e9e3d3');
-      if(name==='Buchfink'||name==='Bergfink')fleck('M100 88 Q119 81 137 86 L136 91 Q118 88 103 96 Z','#f5eee0');
-      if(name==='Grünfink'||name==='Erlenzeisig')fleck('M84 103 Q103 87 126 86 L137 91 Q114 95 92 111 Z','#d0be57');
-    }
-    if(name==='Star'){
-      for(const [x,y] of [[91,94],[103,101],[115,90],[126,104],[138,93],[146,106],[108,111],[132,85]])
-        add('path',{d:`M${x} ${y} l 1.2 2.2 2.3 0.4 -1.7 1.5 0.4 2.3 -2.2 -1.1 -2 1.1 0.4 -2.3 -1.8 -1.5 2.4 -0.4 Z`,fill:'#f2ead6'});
-    }
-    if(name==='Schleiereule')linie('M122 55 Q136 39 149 48 Q165 39 175 56 Q176 73 160 81 Q148 91 136 81 Q120 74 122 55 Z','#eee5d3',2.4);
-    if(['Kohlmeise','Blaumeise','Sumpfmeise','Tannenmeise','Haubenmeise','Feldsperling','Haussperling'].includes(name)){
-      fleck('M143 70 Q153 65 161 72 L160 84 Q152 88 143 81 Z','#f5f0e2');
-      linie('M80 91 Q105 79 133 83 M86 96 Q109 87 137 89',name.includes('Meise')?'#f5f0df':'#f1e6d3',1.8);
-    }
-    if(name==='Feldsperling')add('circle',{cx:'154',cy:'68',r:'3.2',fill:'#292923'});
-    if(name==='Haussperling')fleck('M137 79 Q150 76 159 84 L155 96 Q145 94 137 88 Z','#31312d');
-    if(['Eichelhäher','Tannenhäher','Elster'].includes(name)){
-      fleck('M82 96 Q101 81 126 80 L139 89 Q117 90 91 108 Z',name==='Eichelhäher'?'#557e9d':'#292e2d');
-      if(name==='Eichelhäher')for(let x=91;x<122;x+=7)linie(`M${x} 91 l4 7`,'#e4d8c3',1.6);
-      if(name==='Elster')fleck('M104 116 Q84 128 63 145 L92 129 Z','#f8f6ec');
-    }
-    if(/Kalifornienhäher|Kalifornischer Buschhäher/i.test(name)||/aphelocoma/.test(taxon)){
-      // Kalifornienhäher: blauer Kopf, Flügel und langer blauer Schwanz, grauer Rücken, helle Kehle.
-      fleck('M119 48 Q139 34 162 47 L170 65 Q157 78 132 72 L119 61 Z','#2868a8');
-      fleck('M78 95 Q103 73 135 77 L154 92 Q127 91 95 111 Z','#285f9a');
-      fleck('M83 106 Q111 91 142 96 L151 106 Q125 113 99 118 Z','#f0ece1');
-      fleck('M77 105 Q43 119 7 151 Q48 136 84 116 Z','#285f9a');
-      fleck('M140 47 Q155 39 166 53 L165 62 Q153 57 142 61 Z','#367fbd');
-      linie('M91 96 Q112 84 134 86 M96 102 Q117 91 140 94','#d7e5ef',1.4);
-    }
-    if(['Rauchschwalbe','Mehlschwalbe'].includes(name)){
-      fleck('M126 76 Q145 69 162 78 L159 87 Q144 82 130 87 Z','#303636');
-      fleck('M121 86 Q140 84 154 94 L149 105 Q135 98 123 99 Z',name==='Rauchschwalbe'?'#a9543d':'#f2eee4');
-    }
-    if(['Goldammer','Schafstelze','Baumpieper','Wiesenpieper'].includes(name)){
-      fleck('M127 78 Q146 75 158 85 L154 97 Q140 92 126 91 Z',name==='Goldammer'||name==='Schafstelze'?'#d4bd58':'#a98450');
-      if(name==='Baumpieper'||name==='Wiesenpieper')for(const [x,y] of [[124,94],[136,100],[146,92],[151,105]])add('ellipse',{cx:String(x),cy:String(y),rx:'1.5',ry:'3',fill:'#655345'});
-    }
-    if(name==='Schwanzmeise'){
-      fleck('M133 48 Q146 38 159 49 L156 57 Q144 52 133 59 Z','#f7f3e7');
-      fleck('M76 104 L0 137 L73 112 Z','#383b38');
-    }
-    if(name==='Wendehals'){
-      for(const [x,y] of [[91,94],[101,89],[111,99],[121,91],[132,101],[140,92]])add('ellipse',{cx:String(x),cy:String(y),rx:'1.8',ry:'2.8',fill:'#665949'});
-      linie('M82 87 Q104 75 128 82 M85 112 Q105 103 126 108','#6e5948',1.3);
-    }
-    if(['Graureiher','Silberreiher'].includes(name)){
-      fleck('M153 56 C167 49 166 32 156 25 C149 20 151 13 159 8 C155 22 174 27 174 40 C174 54 167 64 160 72 Z',koerper);
-      fleck('M163 12 L201 10 L166 18 Z',schnabel);
-      linie('M98 123 L94 147 M141 123 L138 147 M91 147 L99 147 M135 147 L143 147','#71644d',1.6);
-    }else{
-      linie('M96 121 L94 133 M140 121 L142 133 M90 133 L98 133 M138 133 L146 133','#71644d',1.5);
-    }
-    // A soft facial disk, hooked bill, long bill or crest is more useful than a generic lock icon.
-    if(eule){
-      if(name==='Waldohreule')fleck('M117 48 L122 24 L137 45 Z M158 44 L178 22 L174 53 Z',koerper);
-      add('ellipse',{cx:'140',cy:'65',rx:'10',ry:'14',fill:'none',stroke:brust,'stroke-width':'3'});
-      add('ellipse',{cx:'159',cy:'65',rx:'10',ry:'14',fill:'none',stroke:brust,'stroke-width':'3'});
-      add('circle',{cx:'142',cy:'64',r:'2',fill:'#292923'});add('circle',{cx:'160',cy:'64',r:'2',fill:'#292923'});
-    }
-    if(kolibri)fleck('M163 62 L237 48 L165 68 Z',schnabel);
-    else if((reiher||watvogel)&&name!=='Wasseramsel')fleck('M164 64 Q195 66 221 74 L164 71 Z',schnabel);
-    else if(name==='Wasseramsel')fleck('M166 64 Q177 62 184 68 L183 72 Q175 70 166 72 Z',schnabel);
-    else if(eule)fleck('M169 62 L180 68 L169 74 L165 68 Z',schnabel);
-    else if(name==='Eisvogel'||name==='Gartenbaumläufer')fleck('M169 63 L226 76 L168 80 Z',schnabel);
-    else if(name==='Kernbeißer')fleck('M168 61 Q188 61 199 73 Q187 83 168 78 Z',schnabel);
-    else if(name==='Buntspecht'||name==='Grünspecht'||name==='Mittelspecht'||name==='Kleinspecht'||name==='Schwarzspecht')fleck('M168 64 L201 70 L168 75 Z',schnabel);
-    else if(name==='Kolkrabe'||name==='Rabenkrähe'||name==='Saatkrähe'||name==='Dohle')fleck('M168 62 Q188 61 196 70 Q188 78 168 75 Z',schnabel);
-    else if(name==='Fichtenkreuzschnabel'){
-      fleck('M168 61 Q187 64 195 74 L168 72 Z',schnabel);fleck('M168 72 Q187 74 194 80 L168 77 Z',schnabel);
-    }else if(['Mäusebussard','Turmfalke','Habicht','Rotmilan','Sperber','Neuntöter'].includes(name))fleck('M169 61 Q181 61 181 69 Q177 76 170 73 Q177 71 174 67 Z',schnabel);
-    else if(['Stockente','Graugans','Kanadagans','Nilgans'].includes(name))fleck('M169 61 Q189 61 201 67 L200 73 L169 74 Z',schnabel);
-    else fleck('M168 61 L191 68 L168 73 Z',schnabel);
-    if(['Kohlmeise','Blaumeise','Buchfink','Grünfink','Stieglitz','Haussperling','Feldsperling','Gimpel','Kernbeißer','Goldammer'].includes(name))
-      fleck('M168 62 Q181 62 188 68 L168 73 Z',schnabel);
-    add('circle',{cx:'159',cy:'59',r:'3.2',fill:'#f7f1df',opacity:'.88'});
-    add('circle',{cx:'159.3',cy:'59',r:'2',fill:'#292923'});
+    const polygon = (points, fill, extra = {}) => add('polygon', { points, fill, ...extra });
+    const path = (d, fill, extra = {}) => add('path', { d, fill, ...extra });
+    const defs = add('defs', {});
+    const bodyShape = is.owl
+      ? 'M83 112 Q76 82 96 62 Q119 43 145 60 Q169 78 157 116 Q139 137 108 130 Z'
+      : is.heron || is.wader
+        ? 'M75 111 Q88 88 117 88 Q144 88 158 109 Q145 126 116 127 Q91 126 75 111 Z'
+        : is.hummingbird
+          ? 'M91 105 Q100 83 119 80 Q139 78 150 96 Q151 115 131 122 Q108 125 91 105 Z'
+          : is.raptor
+            ? 'M57 105 Q74 77 112 72 Q149 71 174 99 Q159 124 120 130 Q82 128 57 105 Z'
+            : is.water
+              ? 'M49 105 Q66 79 112 79 Q157 80 181 106 Q159 130 112 130 Q72 127 49 105 Z'
+              : is.woodpecker
+                ? 'M91 116 Q82 90 99 66 Q115 49 137 59 Q157 74 150 111 Q131 137 106 130 Z'
+                : is.swift
+                  ? 'M76 104 Q92 80 126 81 Q151 84 164 105 Q144 121 116 121 Q92 117 76 104 Z'
+                  : is.pigeon
+                    ? 'M62 105 Q68 76 104 65 Q139 56 164 86 Q176 107 154 124 Q113 139 78 119 Z'
+                    : is.corvid
+                      ? 'M57 104 Q69 75 109 66 Q147 60 169 91 L195 100 L169 111 Q142 133 105 127 Q72 122 57 104 Z'
+                      : 'M65 105 Q72 78 107 67 Q140 58 164 87 Q176 106 153 124 Q115 137 81 119 Z';
+    const wingShape = is.swift
+      ? 'M113 101 L35 42 L91 107 L27 105 L111 119 L207 54 L137 107 Z'
+      : is.raptor
+        ? 'M66 103 Q82 72 119 69 Q150 71 169 99 Q139 90 113 113 Q85 122 66 103 Z'
+        : is.owl
+          ? 'M91 102 Q96 68 124 65 Q151 69 155 102 Q127 120 91 102 Z'
+          : is.hummingbird
+            ? 'M111 100 L55 28 L91 93 L66 91 L115 115 L171 54 L132 103 Z'
+            : 'M70 104 Q88 77 119 75 Q145 76 160 101 Q136 121 105 119 Q84 115 70 104 Z';
+    const clip = add('clipPath', { id: 'bird-body' }, defs);
+    add('path', { d: bodyShape }, clip);
+    const wingClip = add('clipPath', { id: 'bird-wing' }, defs);
+    add('path', { d: wingShape }, wingClip);
 
-    // Distinct tail shapes and plumage patterns.
-    if(['Schwanzmeise'].includes(name))fleck('M76 103 L5 132 L72 112 Z',fluegel);
-    if(name==='Fasan')fleck('M75 103 L9 143 L73 113 L31 154 L84 118 Z',fluegel);
-    if(name==='Rotmilan'){
-      fleck('M75 102 L18 143 L73 113 L48 153 L85 118 Z',fluegel);
-      fleck('M12 142 L25 140 L19 150 Z','#f2ead8');
+    // Flat habitat shapes, deliberately restrained so the bird stays dominant.
+    add('circle', { cx: 120, cy: 78, r: 65, fill: '#fff', opacity: '.28' });
+    polygon('18,129 44,104 65,132', mix(accent,.24), { opacity: '.72' });
+    polygon('174,126 201,93 221,129', mix(wing,.16), { opacity: '.65' });
+    polygon('25,135 80,124 119,136 173,123 218,137', '#8a9b70');
+    path('M17 137 Q87 126 143 135 T224 132', 'none', { stroke:'#566b4c', 'stroke-width':2, 'stroke-linecap':'round' });
+
+    // Tail and silhouette vary by bird family rather than forcing every species into one shape.
+    if (is.hummingbird) polygon('98,101 44,137 91,116 63,151 111,119', wing);
+    else if (is.swift) polygon('88,103 25,144 82,116 43,153 105,120', wing);
+    else if (is.corvid || is.pigeon || is.raptor) polygon('83,105 18,145 76,118 48,153 98,120', wing);
+    else polygon('86,106 29,142 80,117 55,148 103,120', wing);
+    path(bodyShape, body);
+    path(wingShape, wing);
+    const bodyFacets = [
+      ['72,100 99,76 118,91 99,119', mix(body,-.2)],
+      ['99,76 128,72 145,94 118,105', mix(body,.18)],
+      ['118,105 145,94 160,108 139,126 111,126', mix(breast,.08)],
+      ['99,119 118,105 111,126 88,122', mix(breast,-.12)],
+      ['128,72 148,83 145,94 128,89', mix(head,.18)]
+    ];
+    for (const [points, fill] of bodyFacets) polygon(points, fill, { 'clip-path':'url(#bird-body)' });
+    const wingFacets = [
+      ['74,103 97,81 112,92 96,112', mix(wing,.2)],
+      ['97,81 124,75 145,91 112,102', mix(wing,-.18)],
+      ['96,112 112,102 145,91 158,104 125,118', mix(wing,.12)],
+      ['112,102 124,75 145,91', mix(accent,.12)]
+    ];
+    for (const [points, fill] of wingFacets) polygon(points, fill, { 'clip-path':'url(#bird-wing)' });
+
+    if (is.heron) {
+      path('M139 82 Q145 64 148 46 Q150 34 160 31 Q168 37 160 48 Q154 61 158 91 Z', head);
+      polygon('149,35 157,12 164,35', mix(head,.12));
+    } else if (is.hummingbird) {
+      path('M135 87 Q140 66 150 57 Q159 52 165 61 Q169 75 153 91 Z', head);
+      // Kolibri: langer, schmaler Schnabel; kompakter Körper und schmale, spitze Flügel.
+      polygon('162,59 238,45 165,66', bill);
+      polygon('163,64 226,49 166,68', mix(bill,.28));
+    } else {
+      add('circle', { cx: is.owl ? 145 : 151, cy: is.owl ? 58 : 57, r: is.owl ? 23 : 19, fill: head });
     }
-    if(name==='Elster')fleck('M76 103 Q44 121 4 153 Q51 133 81 115 Z','#282d2c');
-    if(['Bachstelze','Gebirgsstelze'].includes(name))fleck('M76 105 Q47 120 18 153 Q52 135 81 115 Z','#292d2d');
-    if(['Hausrotschwanz','Gartenrotschwanz'].includes(name))fleck('M76 105 Q49 121 23 149 Q55 133 81 115 Z','#bc5b42');
-    if(['Bachstelze','Gebirgsstelze','Hausrotschwanz','Gartenrotschwanz','Elster','Eichelhäher','Nachtigall','Sprosser'].includes(name))fleck('M75 104 Q52 119 23 146 Q57 132 82 116 Z',fluegel);
-    if(name==='Rauchschwalbe')fleck('M81 103 L13 144 L75 111 L37 154 L94 117 Z',fluegel);
-    if(name==='Mehlschwalbe')fleck('M82 103 L23 139 L74 111 L45 149 L94 117 Z',fluegel);
-    if(name==='Mauersegler')fleck('M89 102 Q63 75 31 52 Q54 91 85 113 L38 119 Q69 126 101 116 Z',fluegel);
-    if(name==='Zaunkönig')fleck('M76 103 Q62 79 72 63 Q88 78 84 105 Z',fluegel);
-    if(name==='Singdrossel'){
-      for(const [x,y] of [[121,91],[134,96],[146,91],[117,103],[131,108],[146,104],[123,116],[139,117]])
-        fleck(`M${x} ${y-3} Q${x+3} ${y-1} ${x+2} ${y+2} Q${x+1} ${y+5} ${x-1} ${y+3} Q${x-3} ${y+1} ${x} ${y-3} Z`,'#665344');
+
+    if (is.owl) {
+      polygon('128,43 130,23 144,43', body);
+      polygon('151,42 169,24 164,50', body);
+      add('ellipse', { cx:137, cy:60, rx:10, ry:13, fill:mix(breast,.18) });
+      add('ellipse', { cx:157, cy:60, rx:10, ry:13, fill:mix(breast,.18) });
+      add('circle', { cx:139, cy:60, r:4, fill:'#272b2a' });
+      add('circle', { cx:158, cy:60, r:4, fill:'#272b2a' });
+    } else {
+      add('circle', { cx:157, cy:55, r:3.4, fill:'#f8f2e7' });
+      add('circle', { cx:158, cy:55, r:2, fill:'#202827' });
     }
-    if(name==='Misteldrossel')for(const [x,y] of [[119,91],[134,96],[149,91],[115,105],[132,109],[149,104],[122,119],[140,120]])
-      add('ellipse',{cx:String(x),cy:String(y),rx:'2.8',ry:'3.6',fill:'#665448',transform:`rotate(-18 ${x} ${y})`});
-    if(name==='Wacholderdrossel'){
-      fleck('M117 47 Q139 38 160 48 L165 62 Q149 57 132 61 L120 58 Z','#858987');
-      fleck('M83 91 Q101 75 119 76 L128 83 L117 91 L98 98 Z','#9c745a');
-      fleck('M151 99 Q161 95 167 101 L164 114 Q156 117 150 111 Z','#8d725a');
-      for(const [x,y] of [[127,99],[140,107],[121,113],[145,118]])fleck(`M${x} ${y-3} Q${x+3} ${y-1} ${x+1} ${y+3} Q${x-1} ${y+4} ${x-2} ${y+1} Z`,'#625448');
+
+    if (!is.hummingbird) {
+      if (is.heron || is.wader) polygon('166,57 231,65 166,70', bill);
+      else if (is.raptor) path('M168 54 Q184 55 184 64 Q180 73 171 70 Q178 66 174 62 Z', bill);
+      else if (is.water) polygon('168,57 195,59 201,66 168,69', bill);
+      else polygon('168,55 190,62 168,69', bill);
     }
-    if(name==='Rotdrossel'){
-      fleck('M117 53 Q137 44 156 51 L161 57 Q141 53 124 62 Z','#e7dfca');
-      fleck('M146 98 Q160 94 166 103 L163 119 Q153 121 145 113 Z','#b9543b');
-      fleck('M143 52 Q157 46 165 56 L164 65 Q154 61 143 62 Z','#b9543b');
+    if (is.heron || is.wader) {
+      path('M106 122 L99 153 M137 122 L141 153', 'none', { stroke:'#a44e39', 'stroke-width':2.4, 'stroke-linecap':'round' });
+      path('M94 153 L103 153 M137 153 L146 153', 'none', { stroke:'#a44e39', 'stroke-width':2, 'stroke-linecap':'round' });
+    } else if (!is.hummingbird && !is.swift) {
+      path('M101 124 L99 143 M137 125 L139 143', 'none', { stroke:'#8c6145', 'stroke-width':2, 'stroke-linecap':'round' });
+      path('M94 143 L104 143 M134 143 L144 143', 'none', { stroke:'#8c6145', 'stroke-width':1.8, 'stroke-linecap':'round' });
     }
-    if(name==='Ringdrossel'){
-      fleck('M120 90 Q138 84 155 94 L153 101 Q139 95 122 99 Z','#e6e3d8');
-      fleck('M142 49 Q155 44 164 53 L164 60 Q153 56 143 59 Z','#e6e3d8');
+    if (is.water) {
+      polygon('94,140 108,140 114,145 99,145', accent);
+      polygon('132,140 146,140 151,145 136,145', accent);
     }
-    if(['Ringeltaube','Türkentaube','Hohltaube','Turteltaube'].includes(name)){
-      linie('M84 91 Q111 77 144 87','#eee6d4',2.3);
-      if(name==='Ringeltaube')fleck('M149 72 Q154 68 160 72 L160 78 Q154 75 149 78 Z','#e8e2d4');
-    }
-    if(['Mauersegler','Rauchschwalbe','Mehlschwalbe'].includes(name))fleck('M108 87 L42 58 L96 94 L140 100 L205 69 L156 107 Z',fluegel);
-    if(wasser){
-      linie('M108 124 L106 140 M133 124 L132 140','#75684f',1.4);
-      fleck('M100 140 L113 142 L108 145 L99 143 Z','#75684f');
-      fleck('M126 140 L139 142 L134 145 L125 143 Z','#75684f');
-    }
-    if(reiher||watvogel){
-      linie('M103 122 L99 151 M139 123 L137 151 M96 151 L102 151 M134 151 L140 151','#71644d',1.45);
-    }else if(greif){
-      linie('M95 123 Q91 130 96 132 M142 123 Q139 130 144 132','#554438',1.8);
-      linie('M94 132 q-3 5 -6 0 M96 132 q2 5 5 1 M142 132 q-3 5 -6 0 M144 132 q2 5 5 1','#554438',1.3);
-    }
+    // A few clean facets on the plumage give every generated species the same low-poly visual language.
+    polygon('91,89 108,78 119,88 105,101', mix(accent,.18), { opacity:'.92' });
+    polygon('121,79 140,83 148,96 130,94', mix(head,.12), { opacity:'.9' });
+    polygon('111,106 132,97 151,109 132,119', mix(breast,.16), { opacity:'.95' });
+    polygon('80,108 98,111 88,124 69,117', mix(wing,-.12), { opacity:'.9' });
     return svg;
   }
 
   const erzeugteArtPNGs = new Map();
-  const artPNGKey = 'vogelbuch-art-pngs-v2';
+  const artPNGKey = 'vogelbuch-art-pngs-v3';
   try {
     const gespeichert = JSON.parse(localStorage.getItem(artPNGKey) || '{}');
     for (const [slug, png] of Object.entries(gespeichert)) if (typeof png === 'string' && png.startsWith('data:image/png')) erzeugteArtPNGs.set(slug, png);
@@ -788,7 +615,7 @@ const sammelbuch = (() => {
   async function erzeugeArtPNG(art) {
     const slug = artSlug(art[0]);
     if (erzeugteArtPNGs.has(slug)) return erzeugteArtPNGs.get(slug);
-    const svg = vogelillustration(art), xml = new XMLSerializer().serializeToString(svg);
+    const svg = briefmarkenIllustration(art), xml = new XMLSerializer().serializeToString(svg);
     const url = URL.createObjectURL(new Blob([xml], { type: 'image/svg+xml;charset=utf-8' }));
     try {
       const bild = new Image(); bild.src = url; await bild.decode();
@@ -830,7 +657,7 @@ const sammelbuch = (() => {
     const slug = artSlug(art[0]), basis = `./assets/${slug}`, eigenesPNG = erzeugteArtPNGs.get(slug);
     const neuErgaenzt = /Automatisch ergänzte Art|Zusätzliche Art aus deiner Reise/.test(art[7] || '');
     if (neuErgaenzt) {
-      const ersatz = () => { bild.remove(); if (!fenster.querySelector('.silhouette, .artenillustration')) fenster.append(vogelillustration(art)); };
+      const ersatz = () => { bild.remove(); if (!fenster.querySelector('.silhouette, .artenillustration')) fenster.append(briefmarkenIllustration(art)); };
       if (eigenesPNG) bild.src = eigenesPNG;
       else erzeugeArtPNG(art).then(png => { if (bild.isConnected) bild.src = png; }).catch(ersatz);
     } else if (eintrag?.foto) bild.src = eintrag.foto;
@@ -845,7 +672,7 @@ const sammelbuch = (() => {
           return;
         }
         bild.remove();
-        if (!fenster.querySelector('.silhouette, .artenillustration')) fenster.append(vogelillustration(art));
+        if (!fenster.querySelector('.silhouette, .artenillustration')) fenster.append(briefmarkenIllustration(art));
       });
     }
     fenster.append(bild);
