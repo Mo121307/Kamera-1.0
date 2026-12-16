@@ -102,7 +102,7 @@ assert.match(html, /id="speicherSchutz"/, 'Speicherschutz-Status muss sichtbar s
 assert.match(html, /createObjectStore\('f'\)/);
 assert.match(html, /vogelbuch-auto-capture-v2/);
 assert.match(html, /id="installApp"/);
-assert.ok(worker.includes('vogelbuch-shell-v29'));
+assert.ok(worker.includes('vogelbuch-shell-v30'));
 assert.match(html,/modusVogelhaus/,'Vogelhausmodus muss auswählbar sein');
 assert.match(html,/Vogelhausmodus pausiert möglicherweise/,'Hintergrundbetrieb muss ehrlich als eingeschränkt angezeigt werden');
 assert.ok(worker.includes('vogelerkennung.js?v=17'));
