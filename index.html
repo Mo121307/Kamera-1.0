@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="./album.css?v=28">
 <link rel="stylesheet" href="./familie.css?v=5">
 <link rel="stylesheet" href="./design.css?v=22">
-<link rel="stylesheet" href="./vogelbuch-revolut.css?v=2">
+<link rel="stylesheet" href="./vogelbuch-revolut.css?v=3">
 </head>
 <body>
 <svg class="symbole" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
@@ -181,6 +181,14 @@
             <div class="reihe" id="zoomfeld" hidden></div>
           </div>
         </div>
+        <details class="settings-akkordeon">
+          <summary><span class="setting-icon" aria-hidden="true">⌖</span><span class="setting-summary-text"><strong>Standort & saisonale Arten</strong><small>Region und Jahreszeit für die Bestimmung</small></span></summary>
+          <div class="settings-detail">
+            <p class="kameratipp">Optional: Mit deiner Freigabe berücksichtigt das Vogelbuch grob deine Region und die Jahreszeit. Gespeichert werden nur gerundete Koordinaten auf diesem Gerät.</p>
+            <button type="button" id="standortProfilTaste">Standort für Artbestimmung freigeben</button>
+            <p id="standortProfilStatus" class="kameratipp" role="status">Die Erkennung funktioniert auch ohne Standortfreigabe.</p>
+          </div>
+        </details>
         <details class="settings-akkordeon">
           <summary><span class="setting-icon" aria-hidden="true"><svg class="icon"><use href="#i-unten"/></svg></span><span class="setting-summary-text"><strong>Licht & Energie</strong><small>Sonnenzeiten und Stromverbrauch</small></span></summary>
           <div class="settings-detail">
@@ -357,7 +365,7 @@
       <button id="fotopruefung" type="button" aria-describedby="fotostand"><svg class="icon" aria-hidden="true"><use href="#i-sichtung"/></svg><span id="fototaste">Foto prüfen</span></button>
     </div>
   </div>
-  <div class="reihe"><button class="haupt" id="eins">Sichern</button><button id="weg">Löschen</button><button id="zu">Schließen</button></div>
+  <div class="reihe"><button class="haupt" id="eins">Sichern</button><button id="bildOptimieren" type="button" hidden>Foto optimieren</button><button id="weg">Löschen</button><button id="zu">Schließen</button></div>
 </dialog>
 
 <dialog id="sichtungsdialog" aria-labelledby="sichtungstitel">
@@ -456,6 +464,31 @@ if(stand.empf)$('#empf').value=stand.empf;$('#serienfotos').checked=true;if(type
 if([5,10,15,30].includes(+stand.pause))$('#pause').value=stand.pause;
 const merken=()=>{try{localStorage.setItem('vk',JSON.stringify({empf:$('#empf').value,serienfotos:$('#serienfotos').checked,stromsparmodus:$('#stromsparmodus').checked,fotoAnzahl:$('#fotoAnzahl').value,fotoAbstand:$('#fotoAbstand').value,pause:$('#pause').value,zoom:stand.zoom,autoZoom:$('#autoZoom').checked,belichtung:$('#belichtung').value,futterBereich:stand.futterBereich||null,futterReferenz:stand.futterReferenz||null,futterWarnung:!!stand.futterWarnung,betriebsmodus}))}catch(e){}};
 let betriebsmodus=stand.betriebsmodus==='vogelhaus'?'vogelhaus':'unterwegs';
+const standortProfilKey='vogelbuch-regionprofil-v1';
+function bestimmeVogelRegion(lat,lon){
+  if(lat>=50.2&&lat<=52.7&&lon>=5.5&&lon<=8.9)return 'nrw';
+  if(lat>=47.2&&lat<=55.2&&lon>=5.5&&lon<=15.6)return 'de';
+  if(lat>=35&&lat<=44.8&&lon>=-10&&lon<=4.5)return 'iberia';
+  if(lat>=49&&lat<=59&&lon>=-8&&lon<=2)return 'uk';
+  if(lat>=42&&lat<=52&&lon>=-5&&lon<=10)return 'west';
+  return 'europa';
+}
+function aktualisiereStandortProfil(){
+  let profil=null;try{profil=JSON.parse(localStorage.getItem(standortProfilKey)||'null')}catch{}
+  $('#standortProfilTaste').textContent=profil?'Standortprofil entfernen':'Standort für Artbestimmung freigeben';
+  $('#standortProfilStatus').textContent=profil?'Region '+profil.region+' gespeichert. Saisonale Hinweise werden dezent berücksichtigt.':'Die Erkennung funktioniert auch ohne Standortfreigabe.';
+}
+$('#standortProfilTaste').addEventListener('click',()=>{
+  if(localStorage.getItem(standortProfilKey)){localStorage.removeItem(standortProfilKey);aktualisiereStandortProfil();return}
+  if(!navigator.geolocation){$('#standortProfilStatus').textContent='Standortfreigabe wird nicht unterstützt.';return}
+  $('#standortProfilStatus').textContent='Warte auf deine Standortfreigabe …';
+  navigator.geolocation.getCurrentPosition(({coords})=>{
+    const profil={lat:Math.round(coords.latitude*2)/2,lon:Math.round(coords.longitude*2)/2,region:bestimmeVogelRegion(coords.latitude,coords.longitude)};
+    try{localStorage.setItem(standortProfilKey,JSON.stringify(profil));aktualisiereStandortProfil()}
+    catch{$('#standortProfilStatus').textContent='Standortprofil konnte nicht gespeichert werden.'}
+  },fehler=>{$('#standortProfilStatus').textContent=fehler.code===1?'Standortfreigabe abgelehnt. Die App funktioniert weiterhin ohne Standort.':'Standort gerade nicht verfügbar.'},{enableHighAccuracy:false,timeout:12000,maximumAge:86400000});
+});
+aktualisiereStandortProfil();
 const serienDefaultKey='vogelbuch-serienfotos-default-v2';
 try{if(localStorage.getItem(serienDefaultKey)!=='1'){$('#serienfotos').checked=true;localStorage.setItem(serienDefaultKey,'1');merken()}}catch{}
 function aktualisiereBetriebsmodus(){
@@ -748,7 +781,7 @@ async function optimiereZoom(feld){
   const sicherX=(.5-rand)/(Math.abs(cx-.5)+feld.w/2),sicherY=(.5-rand)/(Math.abs(cy-.5)+feld.h/2);
   const sicher=Math.max(1,Math.min(sicherX,sicherY));
   const aktuell=spur.getSettings?.().zoom||k.min||1;
-  const motiv=Math.min(.62/Math.max(feld.w,.02),.58/Math.max(feld.h,.02),3,sicher);
+  const motiv=Math.min(.62/Math.max(feld.w,.02),.58/Math.max(feld.h,.02),sicher,k.max/(k.min||1));
   const ziel=Math.max(k.min,Math.min(k.max,(k.min||1)*motiv));
   if(Math.abs(ziel-aktuell)<(k.step||.1))return;
   letzteZoomAnpassung=jetzt;
@@ -994,8 +1027,8 @@ async function knipsen(bewegung,manuell=false){
   try{
     if(manuell&&box){await fokussiereVogel(box);await new Promise(resolve=>setTimeout(resolve,700))}
     const feld=box?{...box}:{x:0,y:0,w:1,h:1},kandidaten=[];
-    for(let i=0;i<(manuell?3:1);i++){
-      if(i)await new Promise(resolve=>setTimeout(resolve,240));
+    for(let i=0;i<(manuell?5:1);i++){
+      if(i)await new Promise(resolve=>setTimeout(resolve,180));
       const blob=await kameraFoto(),werte=await bewerteFoto(blob,feld);
       kandidaten.push({blob,...werte});
     }
@@ -1098,7 +1131,7 @@ function zeige(id,blob){
     if(auswahlModus){k.classList.toggle('gewaehlt');aktualisiereAuswahl();return}
     offen=id;const film=blob.type.startsWith('video'),m=document.createElement(film?'video':'img');
     m.src=url;if(film){m.controls=m.autoplay=m.muted=m.playsInline=true}else m.alt='Aufgenommenes Vogelfoto';
-    $('#inhalt').replaceChildren(m);$('#artwahl').hidden=film;
+    $('#inhalt').replaceChildren(m);$('#artwahl').hidden=film;$('#bildOptimieren').hidden=film;
     if(!film)aktualisiereArtwahl(id);
     $('#gross').showModal();
   };
@@ -1470,7 +1503,7 @@ function starteErkennung(){
   if(ladevorgang)return ladevorgang;
   $('#ki').disabled=true;$('#kitaste').textContent='Vogelerkennung lädt …';
   $('#kistand').textContent='Beim ersten Laden ist eine Internetverbindung nötig.';
-  ladevorgang=import('./vogelerkennung.js?v=14').then(({ladeVogelerkennung})=>ladeVogelerkennung(ARTEN.map(([deutsch,wissenschaftlich,englisch])=>[deutsch,wissenschaftlich,englisch]))).then(pruefen=>{
+  ladevorgang=import('./vogelerkennung.js?v=15').then(({ladeVogelerkennung})=>ladeVogelerkennung(ARTEN.map(([deutsch,wissenschaftlich,englisch])=>[deutsch,wissenschaftlich,englisch]))).then(pruefen=>{
     ki=pruefen;
     kette=kette.then(async()=>{for(const [id,aufnahme] of fotos)if(meta[id]?.hand&&meta[id]?.art)await ki.lernen(aufnahme.blob,meta[id].art,id)}).catch(()=>{});
     $('#kitaste').textContent='Arterkennung ist bereit';
