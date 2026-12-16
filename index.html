@@ -456,6 +456,8 @@ if(stand.empf)$('#empf').value=stand.empf;$('#serienfotos').checked=true;if(type
 if([5,10,15,30].includes(+stand.pause))$('#pause').value=stand.pause;
 const merken=()=>{try{localStorage.setItem('vk',JSON.stringify({empf:$('#empf').value,serienfotos:$('#serienfotos').checked,stromsparmodus:$('#stromsparmodus').checked,fotoAnzahl:$('#fotoAnzahl').value,fotoAbstand:$('#fotoAbstand').value,pause:$('#pause').value,zoom:stand.zoom,autoZoom:$('#autoZoom').checked,belichtung:$('#belichtung').value,futterBereich:stand.futterBereich||null,futterReferenz:stand.futterReferenz||null,futterWarnung:!!stand.futterWarnung,betriebsmodus}))}catch(e){}};
 let betriebsmodus=stand.betriebsmodus==='vogelhaus'?'vogelhaus':'unterwegs';
+const serienDefaultKey='vogelbuch-serienfotos-default-v2';
+try{if(localStorage.getItem(serienDefaultKey)!=='1'){$('#serienfotos').checked=true;localStorage.setItem(serienDefaultKey,'1');merken()}}catch{}
 function aktualisiereBetriebsmodus(){
   const haus=betriebsmodus==='vogelhaus';
   $('#modusUnterwegs').setAttribute('aria-pressed',String(!haus));
