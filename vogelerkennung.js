@@ -38,6 +38,12 @@ export async function ladeVogelerkennung(arten) {
   // NRW-Gartenprofil: häufige Brutvögel erhalten einen kleinen Prioritätsvorteil.
   // Grundlage: NWO-Brutvogelatlas und Artenliste NRW; ein Habitat-/Saisonmodell wäre präziser.
   const deutschlandArten = new Set(arten.map(([name]) => name));
+  let regionProfil=null;try{regionProfil=JSON.parse(localStorage.getItem('vogelbuch-regionprofil-v1')||'null')}catch{}
+  const monat=new Date().getMonth()+1;
+  const saisonPrior=new Map([
+    ...['Mauersegler','Rauchschwalbe','Mehlschwalbe','Nachtigall','Kuckuck','Gartenrotschwanz','Fitis','Zilpzalp','Mönchsgrasmücke','Gartengrasmücke','Neuntöter'].map(name=>[name,{monate:[5,6,7,8],faktor:1.07}]),
+    ...['Bergfink','Erlenzeisig','Rotdrossel','Wacholderdrossel','Seidenschwanz'].map(name=>[name,{monate:[11,12,1,2],faktor:1.06}])
+  ]);
   const nrwPrior = new Map([
     ...['Amsel','Blaumeise','Buchfink','Haussperling','Kohlmeise','Mönchsgrasmücke','Ringeltaube','Rotkehlchen','Zaunkönig','Zilpzalp'].map(name => [name, 1.18]),
     ...['Buntspecht','Elster','Eichelhäher','Feldsperling','Grünfink','Kleiber','Rabenkrähe','Singdrossel','Star','Stieglitz','Türkentaube','Mauersegler','Rauchschwalbe','Mehlschwalbe','Graureiher','Mäusebussard','Turmfalke','Rotmilan'].map(name => [name, 1.10]),
@@ -101,7 +107,11 @@ export async function ladeVogelerkennung(arten) {
       const modellname = namen[index];
       const taxon = normalisiere(modellname);
       const deutsch = katalog.get(taxon) || katalog.get(taxon.split(' ').slice(0, 2).join(' '));
-      const prior = deutsch ? (nrwPrior.get(deutsch) || (deutschlandArten.has(deutsch) ? 1.02 : 1)) : 0.96;
+      const region=regionProfil?.region;
+      const regional=region==='nrw'?(nrwPrior.get(deutsch)||1):(region==='de'&&deutschlandArten.has(deutsch)?1.02:1);
+      const saison=saisonPrior.get(deutsch);
+      const saisonFaktor=saison&&['de','nrw','west','uk'].includes(region)&&saison.monate.includes(monat)?saison.faktor:1;
+      const prior=deutsch?regional*saisonFaktor:.96;
       return { index, wert, deutsch, prior, gewichtet: wert * prior };
     }).filter(e => e.index !== hintergrund).sort((a, b) => b.gewichtet - a.gewichtet);
     const top = rang[0];
@@ -135,7 +145,9 @@ export async function ladeVogelerkennung(arten) {
       alternativen,
       ausserhalb: !direkt,
       gelernt: !!gelernt,
-      nrwProfil: true
+      nrwProfil: regionProfil?.region==='nrw',
+      regionProfil: regionProfil?.region||'nicht freigegeben',
+      saisonProfil: Boolean(regionProfil&&saisonPrior.has(direkt))
     };
   };
 
