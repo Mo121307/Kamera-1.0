@@ -381,3 +381,22 @@ html body .kamera-aktionen #iphoneFotoTaste { grid-column: 1 / -1; }
   html body .profil-kennzahlen article { padding: 13px 9px; border-radius: 15px; }
   html body .profil-kennzahlen span { font-size: 10px; }
 }
+
+/* Kamera: klarer Aufnahmefokus, erweiterte Optionen bleiben eingeklappt */
+html body .revolut-kamerapanel { border: 1px solid var(--rv-line); border-radius: 26px; background: var(--rv-card); box-shadow: 0 12px 34px rgba(20,35,30,.06); overflow: hidden; }
+html body #sucher { background: #101714; }
+html body .kamera-aktionen { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+html body .kamera-aktionen button { min-height: 48px; border-radius: 15px; font: 600 14px var(--rv-font); cursor: pointer; transition: transform .16s var(--rv-ease), box-shadow .16s var(--rv-ease); }
+html body .kamera-aktionen button:active, html body .settings-detail button:active { transform: scale(.98); }
+html body .kamera-aktionen #foto { grid-column: 1 / -1; min-height: 58px; background: var(--rv-green); color: #fff; border: 0; font-size: 15px; box-shadow: 0 7px 18px rgba(0,168,107,.18); }
+html body .kamera-aktionen #foto:disabled { opacity: .48; box-shadow: none; }
+html body .kamera-aktionen #iphoneFotoTaste { grid-column: 1 / -1; }
+html body .settings-akkordeon { border: 1px solid var(--rv-line); border-radius: 17px; background: var(--rv-card); }
+html body .settings-akkordeon > summary { min-height: 56px; cursor: pointer; }
+html body .settings-detail button, html body #bildOptimieren { min-height: 42px; padding: 0 15px; border: 1px solid var(--rv-line); border-radius: 13px; background: var(--rv-chip); color: var(--rv-ink); font: 600 13px var(--rv-font); cursor: pointer; }
+html body #bildOptimieren[hidden] { display: none; }
+html body #gross .reihe button { cursor: pointer; }
+@media (max-width: 520px) {
+  html body .kamera-aktionen { grid-template-columns: 1fr; }
+  html body .kamera-aktionen #foto, html body .kamera-aktionen #iphoneFotoTaste { grid-column: auto; }
+}
