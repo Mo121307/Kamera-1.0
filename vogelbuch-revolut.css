@@ -345,3 +345,39 @@ html body ul[id^="abzeichen"] li.verdient::after {
 @media (prefers-reduced-motion: reduce) {
   html body *, html body *::before, html body *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+
+/* Profil, Navigation und native Fotoaufnahme */
+html body .app-screen[hidden] { display: none !important; }
+html body #screen-profil { padding-bottom: 24px; }
+html body .profil-start {
+  display: flex; align-items: center; gap: 18px; margin: 8px 0 14px; padding: 24px;
+  border: 1px solid #dfe9e3; border-radius: 26px;
+  background: radial-gradient(circle at 90% 10%, #dcebdc 0, transparent 38%), linear-gradient(135deg, #f8fbf7, #edf4ee);
+}
+html body .profil-avatar {
+  display: grid; flex: 0 0 58px; width: 58px; height: 58px; place-items: center;
+  border-radius: 19px; background: #dce9df; font-size: 30px;
+}
+html body .profil-start .rubrik { margin: 0 0 5px; color: #63816c; font-size: 10px; font-weight: 800; letter-spacing: .12em; }
+html body .profil-start h1 { margin: 0; color: #183c30; font-size: clamp(28px, 5vw, 38px); line-height: 1.05; letter-spacing: -.04em; }
+html body .profil-start p:last-child { margin: 7px 0 0; color: #66776c; font-size: 13px; }
+html body .profil-kennzahlen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
+html body .profil-kennzahlen article {
+  display: grid; gap: 4px; min-width: 0; padding: 17px 14px; border: 1px solid #e3ebe5;
+  border-radius: 19px; background: #fff; box-shadow: 0 5px 18px #173a3010;
+}
+html body .profil-kennzahlen strong { color: #1d5942; font-size: clamp(23px, 4vw, 30px); line-height: 1; font-variant-numeric: tabular-nums; }
+html body .profil-kennzahlen span { color: #718077; font-size: 11px; line-height: 1.35; }
+html body #screen-profil .profilbereich { margin-top: 14px; }
+html body #screen-profil .profilbereich-kopf { gap: 14px; }
+html body #screen-profil .profilbereich-kopf p:not(.rubrik) { line-height: 1.55; }
+html body .iphone-foto-taste { background: #e8f0ea !important; color: #174b3d !important; border: 1px solid #d5e4d9 !important; }
+html body .kamera-aktionen #iphoneFotoTaste { grid-column: 1 / -1; }
+@media (max-width: 480px) {
+  html body .profil-start { align-items: flex-start; gap: 12px; padding: 18px 15px; border-radius: 21px; }
+  html body .profil-avatar { flex-basis: 46px; width: 46px; height: 46px; border-radius: 15px; font-size: 24px; }
+  html body .profil-kennzahlen { gap: 7px; }
+  html body .profil-kennzahlen article { padding: 13px 9px; border-radius: 15px; }
+  html body .profil-kennzahlen span { font-size: 10px; }
+}
